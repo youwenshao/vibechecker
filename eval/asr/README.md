@@ -27,6 +27,16 @@ uv run python -m vibechecker_eval.asr freeze eval/data/asr-speechocean-adult/inv
 
 Run Parakeet INT8 locally using the pinned weights and `infer --parakeet-threads 2`. Run the Qwen3 llama.cpp launcher below on the same inventory. Score against the published prompts as a read-speech diagnostic and keep the report separate from the held-out comparison. [Aggregate measurements](../reports/asr-v0/read-speech-development.md)
 
+## Scottish reference review
+
+The VCTK intake reads bounded ranges from the University of Edinburgh's original ZIP and caches them under ignored `eval/data`. It uses microphone 1 and stages mono 16 kHz PCM WAVs with the original and converted audio hashes. It excludes normalized prompts appearing for at least 15 Scottish speakers, then walks a seeded window of the publisher's audio file order until it has 320 prompt words per speaker. Each remaining selected prompt appears once across the review set. [Publisher archive and license](https://datashare.ed.ac.uk/items/30e7453c-9ea8-48b4-8e18-f96d0dc62928)
+
+```powershell
+uv run python ops/media/vctk_review.py eval/data/asr-corpora/vctk eval/data/asr-vctk-scottish-review
+```
+
+The command produces `review.json` and the local WAV files. Use the published prompt as a starting point for listening to each clip. Record a reviewer identifier and the verbatim reference for usable clips. The review file becomes an evaluation intake only after curator approval, verification of cross-source speaker links, and a protocol revision admitting the source. Recalculate the word coverage from the reviewed references before freezing.
+
 ## Record model evidence
 
 `infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For the loopback llama.cpp models, use the launcher below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
