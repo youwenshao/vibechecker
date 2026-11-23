@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "id": "csci",
+  "title": "Computer Science",
+  "intake": "2025-26",
+  "requirements": {
+    "id": "csci-root",
+    "title": "Computer Science and programme-specific core",
+    "source": {
+      "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+      "page": 1
+    },
+    "verifiedBy": null,
+    "verifiedAt": null,
+    "kind": "allOf",
+    "children": [
+      {
+        "id": "csci-faculty",
+        "title": "Engineering faculty package",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+          "page": 1
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "csci-engg1110",
+            "title": "ENGG1110 / ESTR1002",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1110",
+              "ESTR1002"
+            ]
+          },
+          {
+            "id": "csci-engg1111",
+            "title": "ENGG1111",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "ENGG1111"
+          },
+          {
+            "id": "csci-engg1120",
+            "title": "ENGG1120 / ESTR1005",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1120",
+              "ESTR1005"
+            ]
+          },
+          {
+            "id": "csci-engg1125",
+            "title": "ENGG1125 / ESTR1007",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1125",
+              "ESTR1007"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "csci-foundation",
+        "title": "Computer Science foundation",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+          "page": 1
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "csci-engg1130",
+            "title": "ENGG1130 / ESTR1006",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1130",
+              "ESTR1006"
+            ]
+          },
+          {
+            "id": "csci-csci1130",
+            "title": "CSCI1130 / ESTR1102",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI1130",
+              "ESTR1102"
+            ]
+          },
+          {
+            "id": "csci-engg2440",
+            "title": "ENGG2440 / ESTR2004",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG2440",
+              "ESTR2004"
+            ]
+          },
+          {
+            "id": "csci-engg2760",
+            "title": "ENGG2760 / ESTR2018",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG2760",
+              "ESTR2018"
+            ]
+          },
+          {
+            "id": "csci-engg2780",
+            "title": "ENGG2780 / ESTR2020",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG2780",
+              "ESTR2020"
+            ]
+          },
+          {
+            "id": "csci-science",
+            "title": "Faculty foundation science choice",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "chooseUnits",
+            "from": {
+              "codes": [
+                "CHEM1380",
+                "ENGG1310",
+                "ESTR1003",
+                "LSCI1001",
+                "LSCI1003",
+                "PHYS1003",
+                "PHYS1110"
+              ]
+            },
+            "minUnits": 3,
+            "minCourses": 1
+          }
+        ]
+      },
+      {
+        "id": "csci-required",
+        "title": "Computer Science required courses",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Academic-Counselling_BCSE_2026.pdf",
+          "page": 19
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "csci-ceng3420",
+            "title": "CENG3420",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Academic-Counselling_BCSE_2026.pdf",
+              "page": 19
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CENG3420"
+          },
+          {
+            "id": "csci-csci2100",
+            "title": "CSCI2100 / ESTR2102",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Academic-Counselling_BCSE_2026.pdf",
+              "page": 19
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI2100",
+              "ESTR2102"
+            ]
+          },
+          {
+            "id": "csci-csci3100",
+            "title": "CSCI3100",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CSCI3100"
+          },
+          {
+            "id": "csci-csci3130",
+            "title": "CSCI3130",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CSCI3130"
+          },
+          {
+            "id": "csci-csci3150",
+            "title": "CSCI3150 / ESTR3102",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI3150",
+              "ESTR3102"
+            ]
+          },
+          {
+            "id": "csci-csci3160",
+            "title": "CSCI3160 / ESTR3104",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI3160",
+              "ESTR3104"
+            ]
+          },
+          {
+            "id": "csci-csci3180",
+            "title": "CSCI3180 / ESTR3106",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI3180",
+              "ESTR3106"
+            ]
+          },
+          {
+            "id": "csci-csci3250",
+            "title": "CSCI3250",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Academic-Counselling_BCSE_2026.pdf",
+              "page": 21
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CSCI3250"
+          },
+          {
+            "id": "csci-csci3251",
+            "title": "CSCI3251",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Academic-Counselling_BCSE_2026.pdf",
+              "page": 21
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CSCI3251"
+          },
+          {
+            "id": "csci-engg2020",
+            "title": "ENGG2020 / ESTR2104",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-2023.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG2020",
+              "ESTR2104"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "csci-capstone",
+        "title": "Computer Science capstone",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+          "page": 1
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "csci-csci4998",
+            "title": "CSCI4998 / ESTR4998",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI4998",
+              "ESTR4998"
+            ]
+          },
+          {
+            "id": "csci-csci4999",
+            "title": "CSCI4999 / ESTR4999",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/CSCIN-sp.pdf",
+              "page": 1
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI4999",
+              "ESTR4999"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "csci-stream",
+        "title": "17 units of Computer Science major electives",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Academic-Counselling_BCSE_2026.pdf",
+          "page": 22
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "manual",
+        "note": "Confirm eligible elective courses and any stream conditions against the intake study scheme."
+      },
+      {
+        "id": "csci-discipline-english",
+        "title": "Discipline English",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "English language course list and notes"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "csci-eltu2014",
+            "title": "ELTU2014 / ELTU2005",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "English language Years 2 and approved alternatives"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ELTU2014",
+              "ELTU2005"
+            ]
+          },
+          {
+            "id": "csci-eltu3014",
+            "title": "ELTU3014 / ELTU3024 / ELTU3414 / ELTU3416 / ELTU3502 / ELTU3503",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "English language Year 3 and approved alternatives"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ELTU3014",
+              "ELTU3024",
+              "ELTU3414",
+              "ELTU3416",
+              "ELTU3502",
+              "ELTU3503"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "csci-four-areas",
+        "title": "University General Education — designated areas",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2030&lang=en&seq=1",
+          "page": "Designated areas table"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "chooseUnits",
+        "from": {
+          "patterns": [
+            {
+              "subject": "UGEA"
+            },
+            {
+              "subject": "UGEC"
+            },
+            {
+              "subject": "UGED"
+            }
+          ]
+        },
+        "minUnits": 7,
+        "buckets": [
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGEA"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          },
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGEC"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          },
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGED"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          }
+        ]
+      }
+    ]
+  },
+  "programmeNames": [
+    "Computer Science",
+    "CSCIN",
+    "UG Computer Science"
+  ]
+}

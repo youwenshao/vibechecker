@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "id": "new-asia",
+  "title": "New Asia College General Education",
+  "intake": "2026-27",
+  "requirements": {
+    "id": "new-asia-root",
+    "title": "New Asia College General Education",
+    "source": {
+      "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2040&lang=en&seq=1",
+      "page": "College General Education § (b)"
+    },
+    "verifiedBy": null,
+    "verifiedAt": null,
+    "kind": "allOf",
+    "children": [
+      {
+        "id": "new-asia-gena1112",
+        "title": "GENA1112",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2040&lang=en&seq=1",
+          "page": "College General Education § (b)"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "course",
+        "code": "GENA1112"
+      },
+      {
+        "id": "new-asia-gena1114",
+        "title": "GENA1114 / GENA1115 / GENA1116 / GENA1117",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2040&lang=en&seq=1",
+          "page": "College General Education § (b)"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "equivalent",
+        "codes": [
+          "GENA1114",
+          "GENA1115",
+          "GENA1116",
+          "GENA1117"
+        ]
+      },
+      {
+        "id": "new-asia-elective",
+        "title": "New Asia College General Education elective",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2040&lang=en&seq=1",
+          "page": "New Asia College elective course list and restrictions"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "chooseUnits",
+        "from": {
+          "codes": [
+            "GENA2112",
+            "GENA2122",
+            "GENA2142",
+            "GENA2152",
+            "GENA2192",
+            "GENA2212",
+            "GENA2232",
+            "GENA2262",
+            "GENA2272",
+            "GENA2292",
+            "GENA2322",
+            "GENA2332",
+            "GENA2342",
+            "GENA2362",
+            "GENA2372",
+            "GENA2392",
+            "GENA3070"
+          ]
+        },
+        "minUnits": 2,
+        "minCourses": 1,
+        "caps": [
+          {
+            "from": {
+              "all": true
+            },
+            "maxUnits": 3,
+            "maxCourses": 1
+          }
+        ],
+        "excludeFor": [
+          {
+            "programme": "chll",
+            "from": {
+              "codes": [
+                "GENA2142"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "new-asia-assembly",
+        "title": "New Asia College assembly attendance",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2040&lang=en&seq=1",
+          "page": "College General Education § (b)"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "manual",
+        "note": "Verify the zero-credit assembly attendance requirement for each applicable term with New Asia College."
+      }
+    ]
+  }
+}

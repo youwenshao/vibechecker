@@ -1,0 +1,12 @@
+{
+  "name": "@vibechecker/cusis-requirements",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "zod": "^4.0.0" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "~6.0.3", "vitest": "^4.0.0" }
+}

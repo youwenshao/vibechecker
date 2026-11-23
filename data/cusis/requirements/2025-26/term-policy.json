@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "intake": "2025-26",
+  "source": {
+    "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1733&lang=en&seq=1",
+    "page": "Regulations 5.1–5.3"
+  },
+  "regularMin": 9,
+  "regularMax": 18,
+  "summerMax": 6,
+  "annualMax": 39,
+  "firstProbationMax": 12,
+  "extendedProbationMax": 9
+}

@@ -41,6 +41,8 @@ The initial snapshot covers the 2026–27 timetable and v3 catalog-only records.
 
 Use fast-check to verify that returned plans have zero timetable conflicts and satisfy all known prerequisites. Cover each pilot programme with fixture students. The latency gates are p95 under 500 ms for a term solve and under 3 s for a degree plan. If the TypeScript solver misses those gates, fall back to a CP-SAT service and record the decision here.
 
+Phase C uses New Asia College as the pilot college for fixtures and keeps the intake rule files in draft review. The TypeScript solvers use the pinned catalog for the measured gates. [Rule data and review status](../../data/cusis/requirements/README.md) · [Solver inputs and results](../../packages/cusis-solver/README.md) · [Latency evidence](../plans/autocusis-evidence.md#phase-c--requirements-and-solver)
+
 ## Phase D · Turn runner and tools
 
 `apps/autocusis/lib/agent` exposes `runTurn(conversation, input, signal): AsyncIterable<TurnEvent>`. The model handles conversation and translates preferences into typed input. Catalog, requirements and solver results determine facts, feasibility and the structured data rendered in the plan panel.

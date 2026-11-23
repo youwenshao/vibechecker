@@ -4,6 +4,8 @@
   "type": "module",
   "dependencies": {
     "@vibechecker/cusis-catalog": "workspace:*",
+    "@vibechecker/cusis-requirements": "workspace:*",
+    "@vibechecker/cusis-solver": "workspace:*",
     "@vibechecker/server-kit": "workspace:*"
   }
 }

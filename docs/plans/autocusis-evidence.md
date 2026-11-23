@@ -25,3 +25,19 @@ The local ingest loaded 382 v3 subject files from EagleZhen's pinned commit `7bb
 | Detector database verification | The existing Phase 0, 1 and 2 SQL checks passed after applying the catalog migration. |
 | `uv run --locked --no-sync pytest` | Ubuntu passed 111 tests, including the MLX CPU and PyTorch numerical tests. The Metal case skipped. CUDA was unavailable on this host. |
 | `pnpm --filter @vibechecker/web e2e` | All 18 existing Playwright cases passed against the production build. |
+
+## Phase C · Requirements and solver
+
+The versioned 2025–26 and 2026–27 drafts cover CSCI, AIST, CHLL, University Core and New Asia College GE. The default loader rejects drafts until each rule has a human reviewer and date. CSCI and AIST elective eligibility follows a manual review path because the public materials give the credit totals and refer students to their intake Study Schemes for course lists. [Rule sources and review scope](../../data/cusis/requirements/README.md)
+
+`pnpm cusis:bench` used all 8,983 courses at catalog SHA `7bb3f42aa0b0f050848fc9690d1f97ae03df401f`, Node 24.19.0 on Windows, and an Intel Core Ultra 7 258V. Each fixture solved a six-course published timetable and generated a degree sequence across a horizon of eight terms. The measurements exclude catalog loading and include 30 samples per fixture after five warmups.
+
+| Fixture | Timetable p95 | Degree p95 | Degree assignments | Estimated assignments |
+| --- | ---: | ---: | ---: | ---: |
+| CSCI second-year | 1.99 ms | 281.88 ms | 19 | 6 |
+| AIST second-year | 1.42 ms | 369.98 ms | 24 | 13 |
+| CHLL capstone | 16.62 ms | 585.90 ms | 15 | 3 |
+
+The TypeScript implementation met the 500 ms timetable and 3 s degree gates for all fixtures. The degree timings cover partial plans with unresolved audits, including rules that need programme review.
+
+`pnpm verify` passed with eight rule tests and 14 solver tests. The fast-check cases compared 120 generated timetable inputs against exhaustive search and checked prerequisite order and conflicts on 100 generated degree inputs. The 18 existing Playwright cases passed. Ubuntu passed 111 Python tests with the CPU backend dependencies installed and skipped the Metal case. CUDA hardware was unavailable on this host.

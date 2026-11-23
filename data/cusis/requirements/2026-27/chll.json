@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "id": "chll",
+  "title": "Chinese Language and Literature",
+  "intake": "2026-27",
+  "requirements": {
+    "id": "chll-root",
+    "title": "Chinese Language and Literature and programme-specific core",
+    "source": {
+      "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+      "page": "2026-27 entry | Four-year curriculum"
+    },
+    "verifiedBy": null,
+    "verifiedAt": null,
+    "kind": "allOf",
+    "children": [
+      {
+        "id": "chll-faculty",
+        "title": "Arts faculty package",
+        "source": {
+          "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+          "page": "2026-27 entry | Faculty package"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "chooseUnits",
+        "from": {
+          "codes": [
+            "ANTH1020",
+            "ARTS1009",
+            "ARTS1010",
+            "BMBL1001",
+            "CHES1101",
+            "CHES1102",
+            "CHLL1900",
+            "CHLL1902",
+            "CHLL1903",
+            "CURE1000",
+            "CURE1400",
+            "CURE1110",
+            "ENGE1000",
+            "FAAS1900",
+            "HIST1000",
+            "HIST1700",
+            "HIST1701",
+            "JASP1090",
+            "LING1000",
+            "MUSC1000",
+            "PHIL1110",
+            "THEO1000",
+            "TRAN1000"
+          ]
+        },
+        "minUnits": 9,
+        "minCourses": 3,
+        "caps": [
+          {
+            "from": {
+              "codes": [
+                "CHES1101",
+                "CHES1102"
+              ]
+            },
+            "maxUnits": 3,
+            "maxCourses": 1
+          },
+          {
+            "from": {
+              "codes": [
+                "CHLL1900",
+                "CHLL1902",
+                "CHLL1903"
+              ]
+            },
+            "maxUnits": 3,
+            "maxCourses": 1
+          },
+          {
+            "from": {
+              "codes": [
+                "CURE1000",
+                "CURE1400"
+              ]
+            },
+            "maxUnits": 3,
+            "maxCourses": 1
+          },
+          {
+            "from": {
+              "codes": [
+                "HIST1000",
+                "HIST1700",
+                "HIST1701"
+              ]
+            },
+            "maxUnits": 3,
+            "maxCourses": 1
+          }
+        ]
+      },
+      {
+        "id": "chll-basic",
+        "title": "Chinese Language and Literature required courses",
+        "source": {
+          "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+          "page": "2026-27 entry | Required courses"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "chll-chll1110",
+            "title": "CHLL1110",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL1110"
+          },
+          {
+            "id": "chll-chll1211",
+            "title": "CHLL1211",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL1211"
+          },
+          {
+            "id": "chll-chll1401",
+            "title": "CHLL1401",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL1401"
+          },
+          {
+            "id": "chll-chll2121",
+            "title": "CHLL2121",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL2121"
+          },
+          {
+            "id": "chll-chll2131",
+            "title": "CHLL2131",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL2131"
+          },
+          {
+            "id": "chll-chll2212",
+            "title": "CHLL2212",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL2212"
+          },
+          {
+            "id": "chll-chll2302",
+            "title": "CHLL2302",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL2302"
+          },
+          {
+            "id": "chll-chll2350",
+            "title": "CHLL2350",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL2350"
+          },
+          {
+            "id": "chll-chll2403",
+            "title": "CHLL2403",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL2403"
+          }
+        ]
+      },
+      {
+        "id": "chll-capstone",
+        "title": "Chinese Language and Literature capstone",
+        "source": {
+          "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+          "page": "2026-27 entry | Required courses"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "chll-chll4001",
+            "title": "CHLL4001",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL4001"
+          },
+          {
+            "id": "chll-chll4002",
+            "title": "CHLL4002",
+            "source": {
+              "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+              "page": "2026-27 entry | Required courses"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLL4002"
+          }
+        ]
+      },
+      {
+        "id": "chll-specialty",
+        "title": "Chinese Language and Literature specialty courses",
+        "source": {
+          "url": "https://www.chi.cuhk.edu.hk/en/study/ba-hons-in-chinese-language-and-literature/study-schemes-and-courses/4year-curriculum/",
+          "page": "2026-27 entry | Specialty courses"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "chooseUnits",
+        "from": {
+          "codes": [
+            "CHLL3121",
+            "CHLL3131",
+            "CHLL3141",
+            "CHLL3142",
+            "CHLL3143",
+            "CHLL3144",
+            "CHLL3145",
+            "CHLL3146",
+            "CHLL3151",
+            "CHLL3161",
+            "CHLL3162",
+            "CHLL4121",
+            "CHLL4141",
+            "CHLL4151",
+            "CHLL4161",
+            "CHLL3221",
+            "CHLL3222",
+            "CHLL3231",
+            "CHLL3232",
+            "CHLL3233",
+            "CHLL4224",
+            "CHLL4241",
+            "CHLL4242",
+            "CHLL4243",
+            "CHLL4251",
+            "CHLL4253",
+            "CHLL3310",
+            "CHLL3311",
+            "CHLL3313",
+            "CHLL3314",
+            "CHLL3315",
+            "CHLL3316",
+            "CHLL3317",
+            "CHLL3321",
+            "CHLL3322",
+            "CHLL3323",
+            "CHLL3324",
+            "CHLL3341",
+            "CHLL3351",
+            "CHLL4310",
+            "CHLL4311",
+            "CHLL4312",
+            "CHLL4313",
+            "CHLL4314",
+            "CHLL4315",
+            "CHLL4320",
+            "CHLL4322",
+            "CHLL4330",
+            "CHLL4332",
+            "CHLL4340",
+            "CHLL4341",
+            "CHLL4342",
+            "CHLL4343",
+            "CHLL3402",
+            "CHLL3405",
+            "CHLL3406",
+            "CHLL3407",
+            "CHLL3408",
+            "CHLL3411",
+            "CHLL3414",
+            "CHLL4401",
+            "CHLL4402",
+            "CHLL4403",
+            "CHLL4404",
+            "CHLL4407",
+            "CHLL4408",
+            "CHLL4410",
+            "CHLL4411",
+            "CHLL4415",
+            "CHLL4416"
+          ]
+        },
+        "minUnits": 24,
+        "buckets": [
+          {
+            "from": {
+              "codes": [
+                "CHLL3121",
+                "CHLL3131",
+                "CHLL3141",
+                "CHLL3142",
+                "CHLL3143",
+                "CHLL3144",
+                "CHLL3145",
+                "CHLL3146",
+                "CHLL3151",
+                "CHLL3161",
+                "CHLL3162",
+                "CHLL4121",
+                "CHLL4141",
+                "CHLL4151",
+                "CHLL4161",
+                "CHLL3221",
+                "CHLL3222",
+                "CHLL3231",
+                "CHLL3232",
+                "CHLL3233",
+                "CHLL4224",
+                "CHLL4241",
+                "CHLL4242",
+                "CHLL4243",
+                "CHLL4251",
+                "CHLL4253"
+              ]
+            },
+            "minCourses": 1
+          },
+          {
+            "from": {
+              "codes": [
+                "CHLL3310",
+                "CHLL3311",
+                "CHLL3313",
+                "CHLL3314",
+                "CHLL3315",
+                "CHLL3316",
+                "CHLL3317",
+                "CHLL3321",
+                "CHLL3322",
+                "CHLL3323",
+                "CHLL3324",
+                "CHLL3341",
+                "CHLL3351",
+                "CHLL4310",
+                "CHLL4311",
+                "CHLL4312",
+                "CHLL4313",
+                "CHLL4314",
+                "CHLL4315",
+                "CHLL4320",
+                "CHLL4322",
+                "CHLL4330",
+                "CHLL4332",
+                "CHLL4340",
+                "CHLL4341",
+                "CHLL4342",
+                "CHLL4343",
+                "CHLL3402",
+                "CHLL3405",
+                "CHLL3406",
+                "CHLL3407",
+                "CHLL3408",
+                "CHLL3411",
+                "CHLL3414",
+                "CHLL4401",
+                "CHLL4402",
+                "CHLL4403",
+                "CHLL4404",
+                "CHLL4407",
+                "CHLL4408",
+                "CHLL4410",
+                "CHLL4411",
+                "CHLL4415",
+                "CHLL4416"
+              ]
+            },
+            "minCourses": 1
+          }
+        ]
+      },
+      {
+        "id": "chll-discipline-english",
+        "title": "Discipline English",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "English language course list and notes"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "chll-eltu2011",
+            "title": "ELTU2011 / ELTU2005 / ELTU2006 / ELTU2007 / ELTU2412",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "English language Years 2 and approved alternatives"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ELTU2011",
+              "ELTU2005",
+              "ELTU2006",
+              "ELTU2007",
+              "ELTU2412"
+            ]
+          },
+          {
+            "id": "chll-eltu3010",
+            "title": "ELTU3010 / ELTU3011 / ELTU3413 / ELTU3414 / ELTU3416 / ELTU3502 / ELTU3503",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "English language Year 3 and approved alternatives"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ELTU3010",
+              "ELTU3011",
+              "ELTU3413",
+              "ELTU3414",
+              "ELTU3416",
+              "ELTU3502",
+              "ELTU3503"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chll-four-areas",
+        "title": "University General Education — designated areas",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2039&lang=en&seq=1",
+          "page": "Designated areas table"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "chooseUnits",
+        "from": {
+          "patterns": [
+            {
+              "subject": "UGEA"
+            },
+            {
+              "subject": "UGEB"
+            },
+            {
+              "subject": "UGEC"
+            }
+          ]
+        },
+        "minUnits": 7,
+        "buckets": [
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGEA"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          },
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGEB"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          },
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGEC"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          }
+        ]
+      }
+    ]
+  },
+  "programmeNames": [
+    "Chinese Language and Literature",
+    "CHLLN"
+  ]
+}

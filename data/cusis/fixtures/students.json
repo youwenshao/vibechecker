@@ -1,0 +1,54 @@
+[
+  {
+    "id": "csci-second-year",
+    "programme": "csci",
+    "intake": "2025-26",
+    "college": "new-asia",
+    "completed": [
+      { "code": "ENGG1110", "units": 3 },
+      { "code": "ENGG1111", "units": 0 },
+      { "code": "ENGG1120", "units": 3 },
+      { "code": "ENGG1125", "units": 3 },
+      { "code": "ENGG2440", "units": 3 },
+      { "code": "CSCI1130", "units": 3 }
+    ],
+    "chain": ["CSCI2100", "CSCI3160"],
+    "timetableTerm": "2430",
+    "timetableCourses": ["CSCI1020", "CSCI3120", "CSCI3250", "CSCI3251", "ENGG1310", "ENGG2020"]
+  },
+  {
+    "id": "aist-second-year",
+    "programme": "aist",
+    "intake": "2025-26",
+    "college": "new-asia",
+    "completed": [
+      { "code": "ENGG1110", "units": 3 },
+      { "code": "ENGG1120", "units": 3 },
+      { "code": "ENGG2440", "units": 3 },
+      { "code": "AIST1000", "units": 1 },
+      { "code": "AIST1110", "units": 3 },
+      { "code": "CSCI2100", "units": 3 }
+    ],
+    "chain": ["CSCI3230", "AIST4010"],
+    "timetableTerm": "2430",
+    "timetableCourses": ["AIST2601", "AIST2602", "AIST3020", "AIST3510", "CSCI1020", "CSCI3120"]
+  },
+  {
+    "id": "chll-capstone",
+    "programme": "chll",
+    "intake": "2026-27",
+    "college": "new-asia",
+    "completed": [
+      { "code": "CHLL1110", "units": 3 },
+      { "code": "CHLL1211", "units": 3 },
+      { "code": "CHLL1401", "units": 3 },
+      { "code": "CHLL2121", "units": 3 },
+      { "code": "CHLL2131", "units": 3 },
+      { "code": "CHLL3310", "units": 3 },
+      { "code": "CHLL3121", "units": 3 }
+    ],
+    "chain": ["CHLL4001", "CHLL4002"],
+    "timetableTerm": "2420",
+    "timetableCourses": ["CHLL1902", "CHLL2212", "CHLL4001", "CHLT1306", "CHLT2882", "ELTU1001"]
+  }
+]

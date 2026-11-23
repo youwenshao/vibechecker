@@ -1,0 +1,20 @@
+{
+  "name": "@vibechecker/cusis-solver",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vibechecker/cusis-catalog": "workspace:*",
+    "@vibechecker/cusis-requirements": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fast-check": "4.11.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.0.0"
+  }
+}

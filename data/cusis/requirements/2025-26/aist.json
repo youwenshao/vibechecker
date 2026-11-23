@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "id": "aist",
+  "title": "Artificial Intelligence: Systems and Technologies",
+  "intake": "2025-26",
+  "requirements": {
+    "id": "aist-root",
+    "title": "Artificial Intelligence and programme-specific core",
+    "source": {
+      "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+      "page": 14
+    },
+    "verifiedBy": null,
+    "verifiedAt": null,
+    "kind": "allOf",
+    "children": [
+      {
+        "id": "aist-faculty",
+        "title": "Engineering faculty package",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+          "page": 14
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "aist-engg1110",
+            "title": "ENGG1110 / ESTR1002",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 14
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1110",
+              "ESTR1002"
+            ]
+          },
+          {
+            "id": "aist-engg1111",
+            "title": "ENGG1111",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 14
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "ENGG1111"
+          },
+          {
+            "id": "aist-engg1120",
+            "title": "ENGG1120 / ESTR1005",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 14
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1120",
+              "ESTR1005"
+            ]
+          },
+          {
+            "id": "aist-engg1125",
+            "title": "ENGG1125 / ESTR1007",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 14
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1125",
+              "ESTR1007"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aist-foundation",
+        "title": "Artificial Intelligence foundation",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+          "page": 15
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "aist-engg1130",
+            "title": "ENGG1130 / ESTR1006",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 15
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG1130",
+              "ESTR1006"
+            ]
+          },
+          {
+            "id": "aist-phys1003",
+            "title": "PHYS1003 / PHYS1110",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 15
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "PHYS1003",
+              "PHYS1110"
+            ]
+          },
+          {
+            "id": "aist-aist1110",
+            "title": "AIST1110",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 15
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "AIST1110"
+          },
+          {
+            "id": "aist-engg2440",
+            "title": "ENGG2440 / ESTR2004",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 16
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG2440",
+              "ESTR2004"
+            ]
+          },
+          {
+            "id": "aist-engg2760",
+            "title": "ENGG2760 / ESTR2018",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 16
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG2760",
+              "ESTR2018"
+            ]
+          },
+          {
+            "id": "aist-engg2780",
+            "title": "ENGG2780 / ESTR2020",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 16
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ENGG2780",
+              "ESTR2020"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aist-required",
+        "title": "Artificial Intelligence required courses",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+          "page": 18
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "aist-aist1000",
+            "title": "AIST1000",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 15
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "AIST1000"
+          },
+          {
+            "id": "aist-csci2100",
+            "title": "CSCI2100 / ESTR2102",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 16
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI2100",
+              "ESTR2102"
+            ]
+          },
+          {
+            "id": "aist-aist3030",
+            "title": "AIST3030 / ESTR3114",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 33
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "AIST3030",
+              "ESTR3114"
+            ]
+          },
+          {
+            "id": "aist-csci3160",
+            "title": "CSCI3160 / ESTR3104",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 33
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI3160",
+              "ESTR3104"
+            ]
+          },
+          {
+            "id": "aist-csci3230",
+            "title": "CSCI3230 / ESTR3108",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 33
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "CSCI3230",
+              "ESTR3108"
+            ]
+          },
+          {
+            "id": "aist-csci3320",
+            "title": "CSCI3320",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 18
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CSCI3320"
+          },
+          {
+            "id": "aist-aist4010",
+            "title": "AIST4010 / ESTR4140",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 34
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "AIST4010",
+              "ESTR4140"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aist-practicum",
+        "title": "Artificial Intelligence practicum",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+          "page": 17
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "aist-aist2601",
+            "title": "AIST2601",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 17
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "AIST2601"
+          },
+          {
+            "id": "aist-aist2602",
+            "title": "AIST2602",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 17
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "AIST2602"
+          }
+        ]
+      },
+      {
+        "id": "aist-capstone",
+        "title": "Artificial Intelligence capstone",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+          "page": 34
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "aist-aist4998",
+            "title": "AIST4998 / ESTR4998",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 34
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "AIST4998",
+              "ESTR4998"
+            ]
+          },
+          {
+            "id": "aist-aist4999",
+            "title": "AIST4999 / ESTR4999",
+            "source": {
+              "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+              "page": 34
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "AIST4999",
+              "ESTR4999"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aist-stream",
+        "title": "22 units of Artificial Intelligence major electives",
+        "source": {
+          "url": "https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/AcademicCounselling_AIST_2025.pdf",
+          "page": 19
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "manual",
+        "note": "Confirm eligible elective courses and any stream conditions against the intake study scheme."
+      },
+      {
+        "id": "aist-discipline-english",
+        "title": "Discipline English",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "English language course list and notes"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "aist-eltu2014",
+            "title": "ELTU2014 / ELTU2005",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "English language Years 2 and approved alternatives"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ELTU2014",
+              "ELTU2005"
+            ]
+          },
+          {
+            "id": "aist-eltu3014",
+            "title": "ELTU3014 / ELTU3024 / ELTU3414 / ELTU3416 / ELTU3502 / ELTU3503",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "English language Year 3 and approved alternatives"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "equivalent",
+            "codes": [
+              "ELTU3014",
+              "ELTU3024",
+              "ELTU3414",
+              "ELTU3416",
+              "ELTU3502",
+              "ELTU3503"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aist-four-areas",
+        "title": "University General Education — designated areas",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=2030&lang=en&seq=1",
+          "page": "Designated areas table"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "chooseUnits",
+        "from": {
+          "patterns": [
+            {
+              "subject": "UGEA"
+            },
+            {
+              "subject": "UGEC"
+            },
+            {
+              "subject": "UGED"
+            }
+          ]
+        },
+        "minUnits": 7,
+        "buckets": [
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGEA"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          },
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGEC"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          },
+          {
+            "from": {
+              "patterns": [
+                {
+                  "subject": "UGED"
+                }
+              ]
+            },
+            "minUnits": 2,
+            "minCourses": 1,
+            "minCourseUnits": 2
+          }
+        ]
+      }
+    ]
+  },
+  "programmeNames": [
+    "Artificial Intelligence: Systems and Technologies",
+    "AISTN",
+    "UG AISTN"
+  ]
+}

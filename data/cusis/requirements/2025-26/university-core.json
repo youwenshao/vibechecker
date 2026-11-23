@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "id": "university-core",
+  "title": "University Core",
+  "intake": "2025-26",
+  "requirements": {
+    "id": "university-core-root",
+    "title": "Common University Core requirements",
+    "source": {
+      "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+      "page": "Summary and course list for 2022–23 entrants onward"
+    },
+    "verifiedBy": null,
+    "verifiedAt": null,
+    "kind": "allOf",
+    "children": [
+      {
+        "id": "university-chinese",
+        "title": "University Chinese",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "Chinese Language"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "university-chlt1001",
+            "title": "CHLT1001",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "Chinese Language"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLT1001"
+          },
+          {
+            "id": "university-chlt1002",
+            "title": "CHLT1002",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "Chinese Language"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "CHLT1002"
+          }
+        ]
+      },
+      {
+        "id": "university-eltu1001",
+        "title": "ELTU1001 / ELTU1002",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "English Language Year 1"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "equivalent",
+        "codes": [
+          "ELTU1001",
+          "ELTU1002"
+        ]
+      },
+      {
+        "id": "university-ge-foundation",
+        "title": "General Education Foundation",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "General Education"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "allOf",
+        "children": [
+          {
+            "id": "university-ugfh1000",
+            "title": "UGFH1000",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "General Education"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "UGFH1000"
+          },
+          {
+            "id": "university-ugfn1000",
+            "title": "UGFN1000",
+            "source": {
+              "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+              "page": "General Education"
+            },
+            "verifiedBy": null,
+            "verifiedAt": null,
+            "kind": "course",
+            "code": "UGFN1000"
+          }
+        ]
+      },
+      {
+        "id": "university-ugcp1001",
+        "title": "UGCP1001",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "Understanding China and Hong Kong constitutional order"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "course",
+        "code": "UGCP1001"
+      },
+      {
+        "id": "university-ugcp1002",
+        "title": "UGCP1002",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "Understanding China and Hong Kong constitutional order"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "course",
+        "code": "UGCP1002"
+      },
+      {
+        "id": "university-engg1003",
+        "title": "ENGG1003 / ENGG1004",
+        "source": {
+          "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1938&lang=en&seq=1",
+          "page": "Digital Literacy and Computational Thinking"
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "equivalent",
+        "codes": [
+          "ENGG1003",
+          "ENGG1004"
+        ]
+      },
+      {
+        "id": "university-pe",
+        "title": "Physical Education in two different terms",
+        "source": {
+          "url": "https://www.peu.cuhk.edu.hk/images/content/pe-courses/New_Curr_Study_Scheme_22_e.pdf",
+          "page": 1
+        },
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "kind": "chooseUnits",
+        "from": {
+          "codes": [
+            "PHED1010",
+            "PHED1011",
+            "PHED1012",
+            "PHED1015",
+            "PHED1016",
+            "PHED1020",
+            "PHED1017",
+            "PHED1018",
+            "PHED1220",
+            "PHED1021",
+            "PHED1022",
+            "PHED1023",
+            "PHED1024",
+            "PHED1025",
+            "PHED1026",
+            "PHED1027",
+            "PHED1028",
+            "PHED1029",
+            "PHED1038",
+            "PHED1030",
+            "PHED1031",
+            "PHED1032",
+            "PHED1170",
+            "PHED1033",
+            "PHED1034",
+            "PHED1040",
+            "PHED1041",
+            "PHED1042",
+            "PHED1180",
+            "PHED1043",
+            "PHED1044",
+            "PHED1140",
+            "PHED1045",
+            "PHED1046",
+            "PHED1150",
+            "PHED1122",
+            "PHED1130",
+            "PHED1210"
+          ]
+        },
+        "minUnits": 2,
+        "minCourses": 2,
+        "distinctTerms": 2
+      }
+    ]
+  },
+  "overlays": [
+    {
+      "id": "university-graduation-units",
+      "title": "Total credit units for the standard four-year degree",
+      "source": {
+        "url": "https://rgsntl.rgs.cuhk.edu.hk/aqs_prd_applx/Public/Handbook/view_document.aspx?id=1733&lang=en&seq=1",
+        "page": "Annex I, major programmes"
+      },
+      "verifiedBy": null,
+      "verifiedAt": null,
+      "kind": "chooseUnits",
+      "from": {
+        "all": true
+      },
+      "minUnits": 123
+    }
+  ]
+}
