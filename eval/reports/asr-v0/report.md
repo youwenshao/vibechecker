@@ -16,7 +16,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | qwen3-asr-1.7b | 21.78% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | granite-speech-5.0-2b | 39.96% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | cohere-transcribe-03-2026 | 32.98% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
-| canary-qwen-2.5b | — | — | — | Pending measurement |
+| canary-qwen-2.5b | 26.43% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | parakeet-tdt-0.6b-v2 | 27.27% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | sov-transcribe-1 | — | — | — | Pending measurement |
 | whisper-large-v3 | 30.23% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
@@ -27,6 +27,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 |---|---:|---:|---:|---:|---:|
 | qwen3-asr-1.7b | 11.70% | 19.15% | 27.03% | 16.81% | 40.98% |
 | cohere-transcribe-03-2026 | 23.40% | 12.77% | 28.83% | 30.97% | 90.16% |
+| canary-qwen-2.5b | 23.40% | 13.83% | 25.23% | 23.89% | 57.38% |
 | granite-speech-5.0-2b | 41.49% | 15.96% | 24.32% | 32.74% | 116.39% |
 | parakeet-tdt-0.6b-v2 | 22.34% | 13.83% | 30.63% | 32.74% | 39.34% |
 | whisper-large-v3 | 24.47% | 14.89% | 17.12% | 26.55% | 93.44% |
@@ -49,6 +50,10 @@ Recognition time covers audio decoding and chunking after server startup. No ven
 Cohere Transcribe INT8 processed the same five AppTek development clips. The local sherpa-onnx 2.0.3 configuration returned text, with a pooled WER of 32.98% and a 95% speaker-group interval of 19.84–56.45%. Decoding and recognition took 57.07 seconds across 285.9 audio seconds. The complete local invocation took 82.61 seconds including startup and file verification. The run used four CPU threads in a network-isolated Linux container on an Intel Core Ultra 7 258V and incurred no hosted charges. [Pinned model and configuration](../../asr/README.md#local-cohere-int8-comparison)
 
 [Long-recording development diagnostics](long-development.md) track public input, runtime and timestamp coverage. The [adult read-English diagnostic](read-speech-development.md) records matched local results against publisher prompts. The [source audit](../../asr/LICENSES.md#apptek-coverage-audit) records independent-group coverage after accounting for development exposure.
+
+## Canary-Qwen local CPU measurement · 24 November 2026
+
+Canary-Qwen 2.5B Q8_0 returned text for all five AppTek clips. It made 125 word errors across 473 reference words, for 26.43% WER and a pooled 95% speaker-group interval of 18.31–39.49%. The four-thread run used transcribe.cpp 0.4.2 in a network-isolated Linux container. Other runs shared the host, so the measurements describe accuracy on these clips. [Pinned model and reproduction](../../asr/README.md#local-canary-qwen-q8-comparison)
 
 ## Additional accent sources under review
 

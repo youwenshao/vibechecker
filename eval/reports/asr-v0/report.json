@@ -507,7 +507,170 @@
       },
       "passed": false
     },
-    "canary-qwen-2.5b": null,
+    "canary-qwen-2.5b": {
+      "artifact": "c83f9b11c0c41167c7f126b0456e2cbbf336737c8b1c8b25280910422557bd52",
+      "prediction_digest": "cf96804f7a29a37a08c40eeaeeed564f7f4ac854e3e7b71eba729f59b044b240",
+      "domain": "local-linux",
+      "dev_wer": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 125,
+        "rate": 0.2642706131078224,
+        "interval95": [
+          0.1830708661417323,
+          0.39487179487179486
+        ]
+      },
+      "dev_accent_wer": {
+        "chinese": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 22,
+          "rate": 0.23404255319148937,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 13,
+          "rate": 0.13829787234042554,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 111,
+          "errors": 28,
+          "rate": 0.25225225225225223,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 113,
+          "errors": 27,
+          "rate": 0.23893805309734514,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 61,
+          "errors": 35,
+          "rate": 0.5737704918032787,
+          "interval95": null
+        }
+      },
+      "dev_recognition_seconds": 351.00981781992596,
+      "accent_wer": {
+        "chinese": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        }
+      },
+      "source_wer": {},
+      "worst_slice_wer": null,
+      "worst_accent_ratio": null,
+      "prospective_wer": {
+        "recordings": 0,
+        "groups": 0,
+        "words": 0,
+        "errors": 0,
+        "rate": null,
+        "interval95": null
+      },
+      "glossary": {
+        "plain": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        },
+        "glossary": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        }
+      },
+      "silence": {
+        "seconds": 0,
+        "words": 0,
+        "words_per_minute": null
+      },
+      "long_form": {},
+      "serving_runtime_seconds": null,
+      "cost_per_audio_hour": null,
+      "missing_predictions": {
+        "plain": 0,
+        "glossary": 0
+      },
+      "gates": {
+        "complete_comparison": false,
+        "accent_wer": false,
+        "accent_ratio": false,
+        "prospective_wer": false,
+        "glossary": false,
+        "silence": false,
+        "long_form": false,
+        "runtime": false,
+        "cost": false
+      },
+      "passed": false
+    },
     "parakeet-tdt-0.6b-v2": {
       "artifact": "30148d1328db1090e1b0769e410b42673982f17545702cd6b70a21cf92943a5b",
       "prediction_digest": "4aa5b9f0f7a93c94ea562f7f50961402f3d869666a6fca388fcce976a4809deb",
