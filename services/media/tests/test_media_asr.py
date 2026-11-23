@@ -8,6 +8,7 @@ import pytest
 from vibechecker_media.asr import (
     AsrError,
     DeepSeekAsr,
+    LlamaCppSpeech,
     ParakeetTdtV2,
     Recognition,
     Scribe,
@@ -111,6 +112,34 @@ def test_scribe_requests_native_timing_and_glossary():
         )
     assert len(result.words) == 2
     assert result.words[1].end_ms == 790
+
+
+def test_llama_cpp_sends_model_specific_requests_to_loopback():
+    requests = []
+
+    def request(req):
+        assert str(req.url) == "http://127.0.0.1:9797/v1/audio/transcriptions"
+        assert req.method == "POST"
+        assert b'filename="chunk.wav"' in req.content and b"RIFF" in req.content
+        requests.append(req.content)
+        return httpx.Response(200, json={"text": "Linear algebra."})
+
+    with httpx.Client(transport=httpx.MockTransport(request)) as client:
+        provider = LlamaCppSpeech(client, "granite-speech-5.0-2b")
+        chunk = AudioChunk(0, b"\0" * 640)
+        assert provider.recognize(chunk, ()) == Recognition("Linear algebra.")
+        assert provider.recognize(chunk, ("linear algebra", "Cartesian plane")) == Recognition(
+            "Linear algebra."
+        )
+        qwen = LlamaCppSpeech(client, "qwen3-asr-1.7b")
+        assert qwen.recognize(chunk, ()) == Recognition("Linear algebra.")
+        with pytest.raises(AsrError, match="^glossary_unsupported$"):
+            qwen.recognize(chunk, ("linear algebra",))
+    plain, glossary, qwen_request = requests
+    assert provider.instruction.encode() in plain
+    assert b"Keywords:" not in plain
+    assert provider.instruction.encode() + b" Keywords: linear algebra, Cartesian plane" in glossary
+    assert b"qwen3-asr-1.7b-q8" in qwen_request and b'name="prompt"' not in qwen_request
 
 
 def test_provider_failure_hides_response_content():

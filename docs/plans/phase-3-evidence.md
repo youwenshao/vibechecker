@@ -28,6 +28,10 @@ The long-recording development trial processed 7,200 seconds of verified mono Op
 
 The timestamp adapter regression test passed with the media suite. In Linux, the full Python suite passed 136 tests with one MLX skip. `pnpm verify` and all 22 Playwright tests passed. The lecture and study browser tests used test backends. `asr report --enforce` still returned exit status 1 for the current development inventory.
 
+The Qwen3-ASR 1.7B and Granite Speech 5.0 2B configurations completed the same five AppTek clips in network-isolated CPU runs. They measured 21.78% and 39.96% WER. Both use pinned Q8_0 weights and text-only transcription through a local llama.cpp server. The shared runtime is one ASR failure domain. The updated development scorecard still closes release admission. [Matched measurements](../../eval/reports/asr-v0/report.md#granite-and-qwen3-local-cpu-measurements--24-november-2026)
+
+After adding both model configurations, `pnpm verify` and all 22 Playwright tests passed. The Linux Python suite passed 137 tests with one MLX skip.
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.

@@ -16,6 +16,7 @@ from vibechecker_media.asr import (
     AsrError,
     AssemblyAsr,
     DeepSeekAsr,
+    LlamaCppSpeech,
     ParakeetTdtV2,
     Scribe,
     WhisperLargeV3,
@@ -47,6 +48,7 @@ BUILT_IN = (
     "scribe-v3",
     "assemblyai-stt-3.7",
     "deepseek-asr",
+    *LlamaCppSpeech.models,
 )
 
 
@@ -119,6 +121,10 @@ def _recognizer(args, client):
         return DeepSeekAsr(client, _credentials("DEEPSEEK_API_KEY"))
     if args.candidate == "assemblyai-stt-3.7":
         return AssemblyAsr(client, _credentials("ASSEMBLYAI_API_KEY"))
+    if args.candidate in LlamaCppSpeech.models:
+        if args.device != "cpu" or args.precision != "int8" or args.model_dir is not None:
+            raise AsrError("unsupported_model_configuration")
+        return LlamaCppSpeech(client, args.candidate)
     if args.model_dir is None:
         raise AsrError("missing_local_model")
     if args.candidate == "parakeet-tdt-0.6b-v2":
@@ -259,7 +265,14 @@ def _markdown(report):
         for name, result in developed.items():
             rates = [percent(slice_["rate"]) for slice_ in result["dev_accent_wer"].values()]
             lines.append(f"| {name} | " + " | ".join(rates) + " |")
-    lines += ["", "The JSON report includes per-slice counts, 95% intervals and gate outcomes.", ""]
+    lines += [
+        "",
+        (
+            "The JSON report includes observation counts and gate outcomes. Confidence intervals "
+            "require at least two independent groups in a comparison."
+        ),
+        "",
+    ]
     return "\n".join(lines)
 
 

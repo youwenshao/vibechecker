@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic, sleep
-from typing import Protocol
+from typing import ClassVar, Protocol
 
 import httpx
 
@@ -245,6 +245,40 @@ class DeepSeekAsr:
             "POST",
             "https://api.deepseek.com/v1/tools/asr",
             headers={"Authorization": f"Bearer {self.key}"},
+            files={"file": _wav(chunk)},
+        )
+        return Recognition(_text(response))
+
+
+class LlamaCppSpeech:
+    """ASR via a local llama.cpp transcription server."""
+
+    models: ClassVar[dict[str, tuple[str, str | None]]] = {
+        "granite-speech-5.0-2b": (
+            "granite-speech-5.0-2b-q8",
+            "transcribe the speech with proper punctuation and capitalization.",
+        ),
+        "qwen3-asr-1.7b": ("qwen3-asr-1.7b-q8", None),
+    }
+
+    def __init__(self, client: httpx.Client, model: str):
+        self.client = client
+        self.model_id, self.instruction = self.models[model]
+        self.supports_glossary = self.instruction is not None
+
+    def recognize(self, chunk: AudioChunk, terms: tuple[str, ...]) -> Recognition:
+        data = {"model": self.model_id, "temperature": "0"}
+        if self.instruction is not None:
+            data["prompt"] = self.instruction
+            if terms:
+                data["prompt"] += f" Keywords: {', '.join(terms)}"
+        elif terms:
+            raise AsrError("glossary_unsupported")
+        response = json_response(
+            self.client,
+            "POST",
+            "http://127.0.0.1:9797/v1/audio/transcriptions",
+            data=data,
             files={"file": _wav(chunk)},
         )
         return Recognition(_text(response))

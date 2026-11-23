@@ -43,4 +43,6 @@ Break-even lecture hours equal self-hosted minus hosted fixed monthly costs divi
 
 The local Parakeet diagnostic processed two hours of verified Opus in 373.99 seconds, including startup. This is about 19.25 audio hours per hour of observed local wall time with two ONNX intra-op threads. The run incurred no hosted charges and did not measure electricity, billed compute, DeepSeek or storage. It cannot be used as a GPU utilization or M6 capacity estimate. [Development diagnostics](long-development.md)
 
+On the separate 285.9-second AppTek development set, the local Qwen3 and Granite configurations processed about 2.93× and 1.82× real time before startup, respectively. Both ran on the existing Windows host in a four-CPU Linux container on 24 November 2026. The wall times characterize this five-clip workload. Recurring billed compute and usable serving capacity are still unmeasured. [Matched development comparison](report.md#granite-and-qwen3-local-cpu-measurements--24-november-2026)
+
 GPU utilization, billable retries, the two-hour serving trial, DeepSeek token counts and M6 headroom are pending. Primary, fallback and quotas remain unset until the frozen RFC 007 comparisons and cost checks pass.

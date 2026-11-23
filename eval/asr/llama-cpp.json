@@ -1,0 +1,26 @@
+{
+  "runtime": {
+    "release": "b12651",
+    "commit": "f5e6915c28f10330885fcb9243a93ae98d3115ab",
+    "archive": "llama-b12651-bin-ubuntu-x64.tar.gz",
+    "sha256": "17b242259181d5b1b1f7719aba27929700a8b0dab39bfaef1b971a992b397b38"
+  },
+  "models": {
+    "granite-speech-5.0-2b": {
+      "repository": "ibm-granite/granite-speech-5.0-2b-GGUF",
+      "revision": "3205b0b3adbd6c4982fb502f40503d668b63b145",
+      "weights": "granite-speech-5.0-2b-Q8_0.gguf",
+      "weights_sha256": "4972786fa455b71ee1f020e8ae1b147ca6cd2b1e5b0818048011d7f1da242790",
+      "projector": "mmproj-model-f16.gguf",
+      "projector_sha256": "c0d108e1a3cf345b22c411245fc2762319f1c6b6e56bb15bdffe748c9342ca7d"
+    },
+    "qwen3-asr-1.7b": {
+      "repository": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+      "revision": "3b2c29585c2180452ccb14d3b6b58127f352400d",
+      "weights": "Qwen3-ASR-1.7B-Q8_0.gguf",
+      "weights_sha256": "cd5f5ce9d7c9c03ff47d54d7f2726e63a39e61e3001640c5d08b6e4d3aed1e6d",
+      "projector": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+      "projector_sha256": "24eaf9a96fa94fe36ed0c1de68d44cccdb3f2229ee614e5b1b5bab951bc37883"
+    }
+  }
+}

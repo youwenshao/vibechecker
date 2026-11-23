@@ -16,7 +16,7 @@ Run `uv run python ops/media/apptek_dev.py` to fetch one excerpt per accent from
 
 ## Record model evidence
 
-`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3` and `parakeet-tdt-0.6b-v2`. The local candidates use the media package's `whisper` and `parakeet` extras. Download the pinned [Systran Whisper large-v3 conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) or the [Parakeet int8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85) and pass the local directory with `--model-dir`. The hosted paths read their credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call.
+`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For the loopback llama.cpp models, use the launcher below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
@@ -31,6 +31,21 @@ uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.js
 ```
 
 The command writes aggregate JSON and Markdown. `--enforce` returns a failure status until the release gates have a passing primary and fallback in independent domains. Development, source and held-out statistics use distinct fields.
+
+## Local Granite and Qwen3 comparison
+
+The [asset manifest](llama-cpp.json) pins the x86-64 Linux llama.cpp runtime archive, IBM's Granite Q8_0 with an F16 audio projector, and ggml-org's Qwen3-ASR Q8_0 with a Q8_0 projector. Acquire the listed files at those revisions. Install the locked workspace and FFmpeg before entering the network-isolated environment. The launcher verifies all three assets for the chosen model, starts an in-memory loopback server with logging disabled, passes the development inventory to `infer`, and stops the server when the comparison ends. Four CPU threads, one slot, deterministic decoding and the 30-second VAD cap apply to both candidates. The saved configuration digest is the `artifact` in `candidate.json`. [IBM model card](https://huggingface.co/ibm-granite/granite-speech-5.0-2b) · [Qwen3-ASR GGUF](https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF) · [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b12651)
+
+```bash
+uv run --offline --no-sync python ops/media/llama_asr_eval.py granite-speech-5.0-2b \
+  --model-dir /models/granite-speech-5.0-2b-q8 \
+  --runtime-archive /runtime/llama-b12651-bin-ubuntu-x64.tar.gz \
+  --inventory eval/data/asr-apptek-five/frozen.json \
+  --audio-root eval/data/asr-apptek-five \
+  --output eval/data/asr-apptek-five/granite-q8-linux
+```
+
+Run Qwen3-ASR with the same inventory and runtime archive, the `qwen3-asr-1.7b` candidate, its own model directory, and a fresh output directory. Both configurations return text. The Granite request adds a keyword list for recordings with an annotated glossary. The five-clip AppTek inventory has no glossary annotations. Word alignment and a glossary comparison on technical lectures still need separate evaluation.
 
 ## Local long-recording diagnostics
 
