@@ -1,6 +1,6 @@
 # Narration evaluation · tts-v0
 
-**Release eligibility is closed.** Five of the eleven configurations completed the development comparison. Held-out synthesis, student preference, human timing labels and the locked Phase 3 recognizer are pending. Production voice and quota remain unset. [RFC-008 protocol](../../../docs/rfcs/008-narrated-study-videos.md) · [All candidate configurations and access](candidates.md)
+**Release eligibility is closed.** Seven of the eleven configurations completed the development comparison. Held-out synthesis, student preference, human timing labels and the locked Phase 3 recognizer are pending. Production voice and quota remain unset. [RFC-008 protocol](../../../docs/rfcs/008-narrated-study-videos.md) · [All candidate configurations and access](candidates.md)
 
 The [frozen English script bank](../../tts/README.md) contains 12 development and 12 held-out scripts with accepted technical-term and number spellings.
 
@@ -15,14 +15,16 @@ We synthesized each of the 12 original English development scripts per configura
 | Eleven Flash v2.5 | 12/12 | 52/53 | 10/10 | 0.481 s | 0.880 s | 3.82 |
 | Kokoro-82M INT8 | 12/12 | 52/53 | 10/10 | 2.734 s | 3.213 s | 19.14 |
 | Magpie TTS F16 | 12/12 | 49/53 | 10/10 | 24.954 s | 26.804 s | 161.25 |
+| Qwen3-TTS 1.7B Q8_0, Ryan | 12/12 | 47/53 | 9/10 | 46.419 s | 74.365 s | 320.65 |
+| VoxCPM2 Q8_0, original narrator | 12/12 | 51/53 | 9/10 | 91.763 s | 112.686 s | 671.28 |
 
-Requests ran sequentially. The p95 is the nearest-rank observation, which is the maximum at this sample size. Turbo returned first audio in a median 0.592 seconds. Kokoro loaded once before its timed calls. Magpie included model load in each call. These timings cover synthesis over the short development scripts. [Aggregate data](report.json) · [Cost and scope](cost.md)
+Each configuration processed one script at a time. The p95 is the nearest-rank observation, which is the maximum at this sample size. Turbo returned first audio in a median 0.592 seconds. Kokoro loaded once before its timed calls. Magpie, Qwen3 and VoxCPM2 included model load in each call. Qwen3 and VoxCPM2 overlapped in separate four-CPU containers on the same host and loaded weights from Windows-mounted paths. The timings cover synthesis on the short scripts under those observed conditions. [Aggregate data](report.json) · [Cost and scope](cost.md)
 
-All three ElevenLabs configurations passed the caption parser and aligned all 1,214 alphanumeric source characters across 12 scripts. The unsynchronized Turbo diagnostic returned 12 audio responses with zero native alignment frames. The synchronized run used the provider's alignment option and joined chunk-relative timings. Kokoro supplied 1,685 positive-duration phoneme timings and a zero-duration punctuation marker at the end of each script. The tested Magpie CLI returned audio without native timings. Both local configurations need separate caption alignment. Human timing labels are needed to measure precision. [Voice provenance](voices.md) · [Turbo synchronization](https://elevenlabs.io/docs/eleven-api/guides/how-to/websockets/realtime-tdd)
+All three ElevenLabs configurations passed the caption parser and aligned all 1,214 alphanumeric source characters across 12 scripts. The unsynchronized Turbo diagnostic returned 12 audio responses with zero native alignment frames. The synchronized run used the provider's alignment option and joined chunk-relative timings. Kokoro supplied 1,685 positive-duration phoneme timings and a zero-duration punctuation marker at the end of each script. The Magpie, Qwen3 and VoxCPM2 CLIs returned audio without native timings. Local candidates need separate caption alignment. The held-out timing benchmark now has 48 frozen phrases across 12 scripts. Human labels and corresponding alignment estimates remain pending. [Voice provenance](voices.md) · [Turbo synchronization](https://elevenlabs.io/docs/eleven-api/guides/how-to/websockets/realtime-tdd) · [Timing measurement](../../tts/README.md#held-out-caption-anchors)
 
 ## Blind listening
 
-Ten offline forms cover all 120 development script and candidate-pair combinations once, with balanced A/B presentation and opaque filenames. The scorer reports paired aggregate preferences and clarity with uncertainty by participant and script. Chromium playback, local CSV export and ingestion passed with test entries. No student responses have been collected. [Evaluation procedure](../../tts/README.md)
+Twenty-one offline forms cover all 252 development script and candidate-pair combinations once, with balanced A/B presentation and opaque filenames. The scorer reports paired aggregate preferences and clarity with uncertainty by participant and script. Chromium decoded both new candidates' playback files, and local CSV export and ingestion passed with test entries. Student responses are pending. [Evaluation procedure](../../tts/README.md)
 
 Two short eSpeak NG readings with scene-level cues verified the local composition path. That voice is a development fixture outside the candidate pool. [Render evidence](../../../docs/plans/phase-4-evidence.md)
 

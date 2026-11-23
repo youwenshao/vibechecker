@@ -241,9 +241,10 @@ def _wav_synthesis(command: Callable[[str, Path], list[str]], revision: str):
 
 
 def _magpie(executable: Path):
+    executable = executable.resolve()
     return _wav_synthesis(
         lambda text, wav: [
-            str(executable.resolve()),
+            str(executable),
             "synthesize",
             text,
             "--device",
@@ -377,8 +378,8 @@ def run_development(
     candidate: str,
     assets: Path | None,
     magpie: Path | None,
-    gguf_assets: Path | None,
-    gguf_executable: Path | None,
+    gguf_assets: Path | None = None,
+    gguf_executable: Path | None = None,
 ):
     scripts = read_bank(bank)
     root = output / candidate

@@ -282,11 +282,133 @@
           "precision": "f16",
           "measurement": "new CLI process per script"
         }
+      },
+      "qwen3-tts-ryan-q8": {
+        "scripts": 12,
+        "completed": 12,
+        "statuses": {
+          "complete": 12
+        },
+        "asr_scored": 12,
+        "terms_recovered": 47,
+        "reference_terms": 53,
+        "recall": 0.8867924528301887,
+        "numbers_recovered": 9,
+        "reference_numbers": 10,
+        "number_recall": 0.9,
+        "audio_seconds": 115.04,
+        "synthesis_wall_seconds": 614.7945370829548,
+        "wall_seconds_per_narrated_minute": 320.6508364479945,
+        "request_wall_seconds": {
+          "samples": 12,
+          "median": 46.41925338449073,
+          "p95_nearest_rank": 74.36520301899873
+        },
+        "first_audio_seconds": {
+          "samples": 0,
+          "median": null,
+          "p95_nearest_rank": null
+        },
+        "reported_credits": null,
+        "credit_headers": 0,
+        "submitted_characters": 1488,
+        "reported_model_revisions": [
+          "a72e6c6575d67652488cdffc1c863215a9899978"
+        ],
+        "timing": {
+          "format": "none",
+          "units_timed": 0,
+          "reference_units": null,
+          "valid_timelines": 0,
+          "caption_usable_scripts": null
+        },
+        "configuration": {
+          "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+          "upstream_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+          "export": "sakasegawa/Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF",
+          "revision": "a72e6c6575d67652488cdffc1c863215a9899978",
+          "runtime": "speech.cpp 0.11.2",
+          "runtime_archive_sha256": "e04de4380d8a0f1bdd61b1c61b7075363a7cadc78d31d40f64187750b0c39a7d",
+          "executable_sha256": "e34eeb083306e7b01ecf16be89eb901f6308d6c6c20ee6f2ecd545aa22e1580e",
+          "runtime_libraries": {
+            "libspeech.so.4": "9e28a25382044a808da7dd506b0533e944981b09f1acedc0b7d36c75c49bd198"
+          },
+          "assets": {
+            "Qwen3-TTS-12Hz-1.7B-CustomVoice-Q8_0.gguf": "1bc0ef69547c003507b6536639a6080c8856382f4d0963b15d4475528330592d"
+          },
+          "voice": "ryan",
+          "language": "en",
+          "precision": "Q8_0",
+          "device": "cpu",
+          "threads": 4,
+          "seed": 20261124,
+          "measurement": "new CLI process per script"
+        }
+      },
+      "voxcpm2-q8": {
+        "scripts": 12,
+        "completed": 12,
+        "statuses": {
+          "complete": 12
+        },
+        "asr_scored": 12,
+        "terms_recovered": 51,
+        "reference_terms": 53,
+        "recall": 0.9622641509433962,
+        "numbers_recovered": 9,
+        "reference_numbers": 10,
+        "number_recall": 0.9,
+        "audio_seconds": 93.6,
+        "synthesis_wall_seconds": 1047.201421591919,
+        "wall_seconds_per_narrated_minute": 671.2829625589225,
+        "request_wall_seconds": {
+          "samples": 12,
+          "median": 91.76264240051387,
+          "p95_nearest_rank": 112.68558371096151
+        },
+        "first_audio_seconds": {
+          "samples": 0,
+          "median": null,
+          "p95_nearest_rank": null
+        },
+        "reported_credits": null,
+        "credit_headers": 0,
+        "submitted_characters": 1488,
+        "reported_model_revisions": [
+          "7ea3060b0878d56dc14325b24daadd18de7a943c"
+        ],
+        "timing": {
+          "format": "none",
+          "units_timed": 0,
+          "reference_units": null,
+          "valid_timelines": 0,
+          "caption_usable_scripts": null
+        },
+        "configuration": {
+          "model": "openbmb/VoxCPM2",
+          "export": "ggml-org/VoxCPM2-GGUF",
+          "revision": "7ea3060b0878d56dc14325b24daadd18de7a943c",
+          "runtime": "llama.cpp b12651",
+          "runtime_archive_sha256": "17b242259181d5b1b1f7719aba27929700a8b0dab39bfaef1b971a992b397b38",
+          "executable_sha256": "9a7171d544cf693896cc675d14ebc9c03336870c0b0be99c06b6e6028fdc3b1f",
+          "assets": {
+            "VoxCPM2-Q8_0.gguf": "b09cd3afab454f23922632fd474aa0d5d667e128e8bf36e81e77ec7e71fac64b",
+            "mmproj-VoxCPM2-BF16.gguf": "2d0be367461d11e12a8544487491936a8f1d61d70d5313bb25dd50a4693be2ee"
+          },
+          "voice_description": "A calm adult narrator with clear American English and an even pace",
+          "temperature": 1.0,
+          "frame_limit": 560,
+          "precision": "Q8_0",
+          "device": "cpu",
+          "threads": 4,
+          "seed": 20261124,
+          "measurement": "new CLI process per script"
+        }
       }
     },
     "listening_pilot": {
-      "forms": 10,
-      "unique_script_pairs": 120,
+      "forms": 21,
+      "unique_script_pairs": 252,
       "balance": "equal number of left and right assignments per candidate pair",
       "student_responses": 0,
       "browser_verified_with_test_ratings": true
@@ -297,5 +419,11 @@
       "alignment_responses": 0,
       "credit_headers": 0
     }
+  },
+  "held_out_caption_anchors": {
+    "anchors_sha256": "1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569",
+    "held_out_scripts": 12,
+    "phrases": 48,
+    "human_labeled_phrases": 0
   }
 }
