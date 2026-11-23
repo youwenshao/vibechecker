@@ -964,6 +964,22 @@ dialog .text-link { margin-top: 18px; }
 .lecture-dialog p { margin-block: 10px 18px; }
 .lecture-dialog::backdrop { background: rgb(23 21 18 / 0.57); }
 
+.study-source { display: grid; gap: 14px; min-width: 0; }
+.study-source legend { font-weight: 650; margin-bottom: 10px; }
+.study-source > div { display: flex; flex-wrap: wrap; gap: 8px 22px; min-height: 44px; }
+.study-source > label, .study-scenes label { display: grid; gap: 6px; font-weight: 600; }
+.study-source :is(input[type="text"], textarea, select), .study-scenes textarea {
+  display: block; width: min(100%, 700px); padding: 10px 12px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+}
+.study-source textarea, .study-scenes textarea { resize: vertical; font-weight: 400; }
+.study-source .btn { justify-self: start; }
+.study-scenes { display: grid; gap: 12px; }
+.study-scenes li { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--paper); }
+.study-scene-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.study-scenes li > p { overflow-wrap: anywhere; color: var(--muted); }
+.study-result p { max-width: 65ch; }
+
 @media (max-width: 600px) {
   .lecture-settings { grid-template-columns: 1fr; }
   .lecture-paragraph { grid-template-columns: 1fr; gap: 3px; }

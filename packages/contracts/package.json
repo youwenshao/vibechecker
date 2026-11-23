@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/inference.ts",
     "./transcription": "./src/transcription.ts",
-    "./storyboard": "./src/storyboard.ts"
+    "./storyboard": "./src/storyboard.ts",
+    "./study-video": "./src/study-video.ts"
   },
   "scripts": {
     "generate": "node --experimental-strip-types export.ts"

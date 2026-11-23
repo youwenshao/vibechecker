@@ -22,3 +22,9 @@ DeepSeek's Open Platform policy describes personal information storage in mainla
 The worker requests audio deletion as soon as processing finishes. A scheduled sweep covers abandoned uploads and deletion retries within the 24-hour retention window. Transcripts, notes and translations share an encrypted envelope with a renewable 180-day lifetime. Lecture and account deletion cascade to the envelope. Job progress streams contain only identifiers, stages, counters and fixed error codes. PDF, DOCX, Markdown and SRT downloads are generated in the owner's browser.
 
 The web runtime enables new uploads only when the signed inference capability endpoint confirms release eligibility. Before enabling that capability, confirm the final vendors' account settings and publish the applicable processor retention terms on both localized privacy pages.
+
+## Study video processing
+
+The video editor sends the chosen topic or source excerpt to DeepSeek to draft a storyboard. The draft is returned to the browser for review. The draft quota receipt keeps only an account ID, an opaque request ID and a timestamp. The signed render queue holds the reviewed storyboard and narration in an encrypted envelope until completion or cleanup. The selected narration provider receives the reviewed script. The worker keeps intermediate files in its temporary directory and uses only fixed codes and counters in progress events.
+
+The MP4 has a private 30-day lifetime and a short-lived signed download link. Deletion removes the library row and requests Storage deletion. The scheduled Storage sweep cleans up expired and orphaned outputs. Account deletion cascades to study-video metadata, draft receipts and quota records.

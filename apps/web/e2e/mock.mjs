@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { createHash, randomUUID } from "node:crypto";
-import { handleMedia } from "./media.mjs";
+import { handleMedia, seedStudyLecture } from "./media.mjs";
+import { handleStudy } from "./study.mjs";
 
 const engineVersion = "e2e-quick";
 const stored = new Map();
@@ -74,6 +75,7 @@ createServer(async (req, res) => {
   const input = raw && req.headers["content-type"]?.includes("json") ? JSON.parse(raw) : {};
   const user = users.get(tokens.get(req.headers.authorization?.slice(7)));
   if (await handleMedia(req, res, url, bytes, json, input, user)) return;
+  if (await handleStudy(req, res, url, bytes, json, input, user)) return;
   if(pathname.startsWith("/auth/v1/admin/users/")) {
     const id=pathname.split("/").at(-1);
     if(req.method==="GET") return json(users.get(id));
@@ -81,6 +83,7 @@ createServer(async (req, res) => {
     const old=users.get(id); users.delete(id); return json(old);
   }
   switch (pathname) {
+    case "/study-test/seed-lecture": return json({ id: seedStudyLecture(input.owner) });
     case "/inbox": return json(inbox.get(searchParams.get("email")) ?? null);
     case "/auth/v1/otp": {
       if(!input.gotrue_meta_security?.captcha_token || !input.code_challenge) {res.statusCode=400;return json({});}
@@ -137,6 +140,7 @@ createServer(async (req, res) => {
       const action = {
         "browser-test-token": "quick_check", "browser-deep-token": "deep_check",
         "auth-test-token": "auth_check", "lecture-test-token": "transcriptions_check",
+        "study-test-token": "study_videos_check",
       }[token];
       return json({ success: Boolean(action), hostname: "127.0.0.1", action });
     }

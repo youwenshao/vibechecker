@@ -7,7 +7,7 @@ from typing import Literal, TypedDict
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-Purpose = Literal["transcript", "transcription-request"]
+Purpose = Literal["transcript", "transcription-request", "study-render"]
 
 
 class Envelope(TypedDict):

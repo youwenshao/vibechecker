@@ -3,6 +3,16 @@ import { createCipheriv, createHash, createHmac, randomBytes, randomUUID } from 
 const inferenceSecret = "e2e-only-inference-signing-secret-32-bytes";
 const pendingUploads = new Map(), stored = new Map(), jobs = new Map();
 
+export function seedStudyLecture(owner) {
+  const id = randomUUID();
+  const paragraphs = [{ startMs: 0, endMs: 10000, text: "Fourier transforms describe frequencies." }];
+  jobs.set(id, {
+    owner, id, created_at: new Date().toISOString(), status: "complete", audio_seconds: 10,
+    envelope: transcriptEnvelope({ jobId: id, language: "en", durationMs: 10000, segments: [], paragraphs }, owner, id),
+  });
+  return id;
+}
+
 function transcriptEnvelope(value, owner, id) {
   const context = "transcript/" + owner + "/" + id;
   const key = randomBytes(32);

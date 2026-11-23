@@ -21,6 +21,7 @@ const env = {
   CF_ACCESS_CLIENT_ID: "mock-primary",
   CF_ACCESS_CLIENT_SECRET: "mock-primary-secret",
   FALLBACK_INFERENCE_URL: mock,
+  STUDY_INFERENCE_URL: mock,
 };
 export default defineConfig({
   testDir: "./e2e", fullyParallel: true, forbidOnly: !!process.env.CI, retries: 0,

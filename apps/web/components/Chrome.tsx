@@ -11,7 +11,7 @@ export function Wordmark({ href, label }: { href?: string; label?: string }) {
   return href ? <a className="wordmark" href={href} aria-label={label}>{body}</a> : <span className="wordmark">{body}</span>;
 }
 
-export type NavSection = "history" | "methodology" | "lectures";
+export type NavSection = "history" | "methodology" | "lectures" | "videos";
 
 export function Masthead({ current }: { current?: NavSection }) {
   const t = useTranslations("chrome");
@@ -26,6 +26,7 @@ export function Masthead({ current }: { current?: NavSection }) {
       <a href={`/${locale}/history`} aria-current={here("history")}><Icon name="clock" />{t("history")}</a>
       <a href={`/${locale}/lectures`} aria-current={here("lectures")}><Icon name="book" />{t("lectures")}</a>
       <a href={`/${locale}/methodology`} aria-current={here("methodology")}><Icon name="book" />{t("methodology")}</a>
+      <a href={"/" + locale + "/videos"} aria-current={here("videos")}><Icon name="film" />{t("videos")}</a>
       <a href={switched} lang={other} hrefLang={other}><Icon name="globe" />{t("locale")}</a>
     </nav>
     <span className="beta"><span className="dot"><StampedMark /></span>{t("beta")}</span>

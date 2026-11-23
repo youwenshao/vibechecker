@@ -26,7 +26,7 @@ export default async function Policy({
   const lecture = policy === "privacy" ? await getTranslations({ locale, namespace: "lectures" }) : null;
   const processors = lecture ? await lectureCapability() : null;
   const sections =
-    policy === "privacy" ? ["data", "purpose", "lectures", "transfers", "rights"] : ["use", "limits", "beta"];
+    policy === "privacy" ? ["data", "purpose", "lectures", "study", "transfers", "rights"] : ["use", "limits", "beta"];
   return (
     <SectionPage locale={locale} className="method-page policy-page">
       <h1>{t(policy)}</h1>

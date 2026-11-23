@@ -47,7 +47,7 @@ export async function lectureCapability(signal?: AbortSignal) {
   return null;
 }
 
-export function mediaStorage() {
+export function mediaStorage(bucketName = bucket) {
   return createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: {
@@ -55,7 +55,7 @@ export function mediaStorage() {
         ...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
       }),
     },
-  }).storage.from(bucket);
+  }).storage.from(bucketName);
 }
 
 export function uploadEndpoint() {

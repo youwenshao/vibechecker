@@ -2,12 +2,16 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import { AnalyzeRequest, InferenceEvent } from "./src/inference.ts";
 import { Storyboard } from "./src/storyboard.ts";
+import { StudyDraftRequest, StudyRenderRequest, StudyVideoEvent } from "./src/study-video.ts";
 import { Transcript, TranscriptionEvent, TranscriptionJobRequest } from "./src/transcription.ts";
 
 for (const [name, schema] of Object.entries({
   AnalyzeRequest,
   InferenceEvent,
   Storyboard,
+  StudyDraftRequest,
+  StudyRenderRequest,
+  StudyVideoEvent,
   Transcript,
   TranscriptionEvent,
   TranscriptionJobRequest,

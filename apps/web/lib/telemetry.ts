@@ -1,6 +1,6 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 
-const operations = ["checks", "history", "sign-in", "transcriptions"] as const;
+const operations = ["checks", "history", "sign-in", "transcriptions", "study-videos"] as const;
 type Operation = (typeof operations)[number];
 
 // Build a new event from a closed vocabulary. Arbitrary errors, breadcrumbs,

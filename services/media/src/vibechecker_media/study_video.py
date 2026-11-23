@@ -247,6 +247,7 @@ def render_study_video(
     destination: Path,
     *,
     sign: Callable[[Path, Path], None],
+    progress: Callable[[str, int | None], None] = lambda _stage, _percent: None,
 ) -> Path:
     """Write the final video only after composition and credential signing succeed."""
     from .study_visuals import VisualRenderError, render_study_scene
@@ -264,8 +265,9 @@ def render_study_video(
         ]
         if sum(frames) > _MAX_FRAMES:
             raise StudyVideoError("narration_too_long")
-        clips = []
+        panels, clips = [], []
         for index, scene in enumerate(storyboard.scenes):
+            progress("animating", index * 100 // len(storyboard.scenes))
             scene_dir = work / f"scene-{index}"
             scene_dir.mkdir()
             _write_captions(
@@ -275,14 +277,17 @@ def render_study_video(
                 narration[index].captions,
             )
             try:
-                panel = render_study_scene(scene, scene_dir, frames[index])
+                panels.append(render_study_scene(scene, scene_dir, frames[index]))
             except VisualRenderError:
                 raise StudyVideoError("animation_failed") from None
+        for index, panel in enumerate(panels):
+            progress("composing", index * 100 // len(panels))
             clip = work / f"clip-{index}.mp4"
-            _compose_scene(panel, chosen[index].file, frames[index], scene_dir, clip)
+            _compose_scene(panel, chosen[index].file, frames[index], work / f"scene-{index}", clip)
             clips.append(clip)
         video = _merge(work, clips, narration, frames)
         signed = work / "signed.mp4"
+        progress("signing", None)
         try:
             sign(video, signed)
         except Exception:  # noqa: BLE001 - SDK failures can carry input paths or private material.
@@ -291,3 +296,29 @@ def render_study_video(
             raise StudyVideoError("signing_failed")
         signed.replace(target)
     return target
+
+
+def study_duration_ms(path: Path) -> int:
+    result = _process(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            *_FILE_INPUT,
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(path.resolve()),
+        ],
+        path.parent,
+    )
+    try:
+        duration = math.ceil(float(result.stdout.strip()) * 1000)
+    except (ValueError, OverflowError):
+        raise StudyVideoError("composition_failed") from None
+    if not 1 <= duration <= 90_000:
+        raise StudyVideoError("composition_failed")
+    return duration
