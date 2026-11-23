@@ -1,6 +1,6 @@
 # Phase 4 · Study video evidence
 
-The [narration protocol](../rfcs/008-narrated-study-videos.md) is frozen before candidate synthesis or student ratings. The [initial narration report](../../eval/reports/tts-v0/report.md) records missing evidence and keeps release closed.
+The [narration protocol](../rfcs/008-narrated-study-videos.md) was frozen before candidate synthesis or student ratings. The [narration report](../../eval/reports/tts-v0/report.md) records the development comparison and keeps release closed.
 
 ## Storyboard and renderer
 
@@ -9,7 +9,7 @@ The [narration protocol](../rfcs/008-narrated-study-videos.md) is frozen before 
 - The Manim CPU smoke test rendered all nine primitives, including a TeX equation and Traditional Chinese labels. FFmpeg combined two scenes with non-repeating muted backgrounds, timed captions and the visible “AI-narrated” label. The output had 240 frames at 1080 × 1920, eight seconds of H.264 and AAC, and an embedded C2PA manifest. The SDK verified the claim signature using the upstream test certificate. The certificate carries no production trust. [C2PA Python test fixtures](https://github.com/contentauth/c2pa-python/tree/v0.39.0/tests/fixtures)
 - The initial background catalog consists of three original procedural graphics. Each catalog entry records provenance, permitted use, attribution, duration and the generated file's SHA-256. No externally sourced clips or voice imitations were used.
 
-The initial smoke narration used eSpeak NG on local CPU with one cue per scene. Candidate models' timing quality, student preference, technical-term recovery, recurring costs and production credential trust remain unverified.
+The initial smoke narration used eSpeak NG on local CPU with one cue per scene. The subsequent English development comparison measures technical-term recovery with provisional Parakeet, native timing coverage and synthesis cost and latency. Student preferences, human caption anchors, worker cost at production volume and production credential trust remain open.
 
 ## Editor, queue and download
 
@@ -18,7 +18,8 @@ The initial smoke narration used eSpeak NG on local CPU with one cue per scene. 
 - The worker uploads to a private MP4 bucket under an attempt-specific key. Owners receive links valid for at most 120 seconds. Results expire after 30 days. Deleting a video removes the row and attempts immediate Storage deletion. The scheduled sweep removes expired or orphaned objects, including outputs from a lost lease or deleted account.
 - Isolated Supabase Postgres 17 passed the migration suite and 34 new pgTAP assertions, including quota, idempotence, encryption, lease fencing, unsigned Storage denial and account cascade. Two concurrent draft reservations with one remaining slot returned one reservation and one quota refusal.
 - A network-isolated local CPU run used the real worker, Manim, FFmpeg and a test C2PA certificate with HTTP doubles for the queue and Storage. It decrypted a lease, produced all five NDJSON stages, uploaded the signed eight-second file to the current attempt's key and finished with the measured duration. The SDK verified the uploaded file's claim signature.
-- All 22 Playwright tests passed with two workers. The new tests cover saved-lecture ownership, editing and rendering, NDJSON progress, signed MP4 download, deletion, and a narrow zh-HK viewport. The Linux Python suite passed 130 tests with one MLX skip. The editor and library use test backends in the browser suite.
+- All 22 Playwright tests passed with two workers. They cover saved-lecture ownership, editing and rendering, NDJSON progress, signed MP4 download, deletion, and a narrow zh-HK viewport. The editor and library use test backends in the browser suite. The Linux Python suite passed 135 tests with one MLX skip, including five narration evaluation tests.
+- A local Chromium session decoded normalized speech clips and exported a 12-row CSV from the blind form using test ratings. The analysis unit test covers ties, both presentation orders, aggregate confidence intervals and duplicate detection. The student study has no participant responses yet.
 
 ## Production admission
 

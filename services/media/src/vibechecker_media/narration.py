@@ -31,6 +31,14 @@ class TimedSpeech:
     character_credits: int | None
 
 
+@dataclass(frozen=True, repr=False)
+class NativeSpeech:
+    mp3: bytes
+    alignment: dict | None
+    character_credits: int | None
+    revision: str | None
+
+
 def _display_columns(character: str) -> int:
     return 2 if unicodedata.east_asian_width(character) in {"F", "W"} else 1
 
@@ -110,6 +118,16 @@ class ElevenLabsNarration:
 
     def synthesize(self, text: str, *, locale: Literal["en", "zh-HK"]) -> TimedSpeech:
         text = text.strip()
+        speech = self.request_speech(text, locale=locale)
+        try:
+            captions = character_captions(text, speech.alignment)
+        except NarrationError:
+            raise NarrationError("caption_timing_unavailable", speech.character_credits) from None
+        return TimedSpeech(speech.mp3, captions, speech.character_credits)
+
+    def request_speech(self, text: str, *, locale: Literal["en", "zh-HK"]) -> NativeSpeech:
+        """Return decoded audio and provider timings for measurement and caption parsing."""
+        text = text.strip()
         if not text or len(text) > 280:
             raise NarrationError("invalid_narration")
         if locale != "en" and (locale != "zh-HK" or self.model != "eleven_v4"):
@@ -144,8 +162,10 @@ class ElevenLabsNarration:
                 raise ValueError
         except (binascii.Error, KeyError, TypeError, ValueError):
             raise NarrationError("narration_provider_response", credits) from None
-        try:
-            captions = character_captions(text, data.get("alignment"))
-        except NarrationError:
-            raise NarrationError("caption_timing_unavailable", credits) from None
-        return TimedSpeech(mp3, captions, credits)
+        alignment = data.get("alignment")
+        return NativeSpeech(
+            mp3,
+            alignment if isinstance(alignment, dict) else None,
+            credits,
+            response.headers.get("x-model-version"),
+        )

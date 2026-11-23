@@ -21,10 +21,281 @@
     }
   },
   "missing_evidence": [
-    "measured_candidate_configurations",
+    "remaining_candidate_measurements",
+    "held_out_synthesis",
     "student_listener_preferences",
     "locked_asr_round_trip",
     "caption_timing_accuracy",
     "recurring_cost_and_worker_latency"
-  ]
+  ],
+  "development_comparison": {
+    "date": "2026-11-24",
+    "protocol": "RFC-008",
+    "split": "development",
+    "script_bank": "b7c3a309b9d6a1da68e7a26eaf107189a5f87409228462a2a6ece383c198414c",
+    "round_trip": "parakeet-tdt-0.6b-v2-int8-cpu",
+    "candidates": {
+      "eleven_v4": {
+        "scripts": 12,
+        "completed": 12,
+        "statuses": {
+          "complete": 12
+        },
+        "asr_scored": 12,
+        "terms_recovered": 51,
+        "reference_terms": 53,
+        "recall": 0.9622641509433962,
+        "numbers_recovered": 10,
+        "reference_numbers": 10,
+        "number_recall": 1.0,
+        "audio_seconds": 107.36,
+        "synthesis_wall_seconds": 37.75223019986879,
+        "wall_seconds_per_narrated_minute": 21.098489306931143,
+        "request_wall_seconds": {
+          "samples": 12,
+          "median": 2.9701171499909833,
+          "p95_nearest_rank": 4.3611840000376105
+        },
+        "first_audio_seconds": {
+          "samples": 0,
+          "median": null,
+          "p95_nearest_rank": null
+        },
+        "reported_credits": 595,
+        "credit_headers": 12,
+        "submitted_characters": 1488,
+        "reported_model_revisions": [],
+        "timing": {
+          "format": "characters",
+          "units_timed": 1214,
+          "reference_units": 1214,
+          "valid_timelines": 12,
+          "caption_usable_scripts": 12
+        },
+        "configuration": {
+          "model": "eleven_v4",
+          "voice": "JBFqnCBsd6RMkjVDRZzb",
+          "endpoint": "REST text-to-dialogue with timestamps",
+          "language": "en",
+          "format": "mp3_44100_128",
+          "speed": "provider default",
+          "concurrency": 1
+        }
+      },
+      "eleven_v4_turbo": {
+        "scripts": 12,
+        "completed": 12,
+        "statuses": {
+          "complete": 12
+        },
+        "asr_scored": 12,
+        "terms_recovered": 51,
+        "reference_terms": 53,
+        "recall": 0.9622641509433962,
+        "numbers_recovered": 10,
+        "reference_numbers": 10,
+        "number_recall": 1.0,
+        "audio_seconds": 108.19933333333333,
+        "synthesis_wall_seconds": 17.915719300042838,
+        "wall_seconds_per_narrated_minute": 9.934840861643359,
+        "request_wall_seconds": {
+          "samples": 12,
+          "median": 1.4434929499984719,
+          "p95_nearest_rank": 1.7993533000117168
+        },
+        "first_audio_seconds": {
+          "samples": 12,
+          "median": 0.5923393499688245,
+          "p95_nearest_rank": 0.73490220005624
+        },
+        "reported_credits": null,
+        "credit_headers": 0,
+        "submitted_characters": 1488,
+        "reported_model_revisions": [],
+        "timing": {
+          "format": "characters",
+          "units_timed": 1214,
+          "reference_units": 1214,
+          "valid_timelines": 12,
+          "caption_usable_scripts": 12
+        },
+        "configuration": {
+          "model": "eleven_v4_turbo",
+          "voice": "JBFqnCBsd6RMkjVDRZzb",
+          "endpoint": "WebSocket text-to-dialogue, sync_alignment=true",
+          "language": "en",
+          "format": "mp3_44100_128",
+          "speed": "provider default",
+          "concurrency": 1
+        }
+      },
+      "eleven_flash_v2_5": {
+        "scripts": 12,
+        "completed": 12,
+        "statuses": {
+          "complete": 12
+        },
+        "asr_scored": 12,
+        "terms_recovered": 52,
+        "reference_terms": 53,
+        "recall": 0.9811320754716981,
+        "numbers_recovered": 10,
+        "reference_numbers": 10,
+        "number_recall": 1.0,
+        "audio_seconds": 98.40629166666666,
+        "synthesis_wall_seconds": 6.257395099964924,
+        "wall_seconds_per_narrated_minute": 3.815240871687782,
+        "request_wall_seconds": {
+          "samples": 12,
+          "median": 0.4811445499653928,
+          "p95_nearest_rank": 0.8799910999368876
+        },
+        "first_audio_seconds": {
+          "samples": 0,
+          "median": null,
+          "p95_nearest_rank": null
+        },
+        "reported_credits": 297,
+        "credit_headers": 12,
+        "submitted_characters": 1488,
+        "reported_model_revisions": [],
+        "timing": {
+          "format": "characters",
+          "units_timed": 1214,
+          "reference_units": 1214,
+          "valid_timelines": 12,
+          "caption_usable_scripts": 12
+        },
+        "configuration": {
+          "model": "eleven_flash_v2_5",
+          "voice": "JBFqnCBsd6RMkjVDRZzb",
+          "endpoint": "REST text-to-speech with timestamps",
+          "language": "en",
+          "format": "mp3_44100_128",
+          "speed": "provider default",
+          "concurrency": 1
+        }
+      },
+      "kokoro-onnx-int8": {
+        "scripts": 12,
+        "completed": 12,
+        "statuses": {
+          "complete": 12
+        },
+        "asr_scored": 12,
+        "terms_recovered": 52,
+        "reference_terms": 53,
+        "recall": 0.9811320754716981,
+        "numbers_recovered": 10,
+        "reference_numbers": 10,
+        "number_recall": 1.0,
+        "audio_seconds": 101.22108333333334,
+        "synthesis_wall_seconds": 32.29288858408108,
+        "wall_seconds_per_narrated_minute": 19.14199345865723,
+        "request_wall_seconds": {
+          "samples": 12,
+          "median": 2.734425763046602,
+          "p95_nearest_rank": 3.21320645295782
+        },
+        "first_audio_seconds": {
+          "samples": 0,
+          "median": null,
+          "p95_nearest_rank": null
+        },
+        "reported_credits": null,
+        "credit_headers": 0,
+        "submitted_characters": 1488,
+        "reported_model_revisions": [
+          "model-files-v1.1"
+        ],
+        "timing": {
+          "format": "phonemes",
+          "units_timed": 1685,
+          "reference_units": null,
+          "valid_timelines": 12,
+          "caption_usable_scripts": null
+        },
+        "configuration": {
+          "model": "Kokoro-82M v1.0",
+          "release": "model-files-v1.1",
+          "voice": "af_heart",
+          "runtime": "0.6.1",
+          "onnxruntime": "1.32.0",
+          "assets": {
+            "kokoro-v1.0.int8.onnx": "ae315a79b623f244700e4afb9246c46a26066782e049ba174bf3ba433970ee9c",
+            "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+          },
+          "language": "en-us",
+          "speed": 1.0,
+          "device": "cpu"
+        }
+      },
+      "magpie-nemo-f16": {
+        "scripts": 12,
+        "completed": 12,
+        "statuses": {
+          "complete": 12
+        },
+        "asr_scored": 12,
+        "terms_recovered": 49,
+        "reference_terms": 53,
+        "recall": 0.9245283018867925,
+        "numbers_recovered": 10,
+        "reference_numbers": 10,
+        "number_recall": 1.0,
+        "audio_seconds": 108.76245833333334,
+        "synthesis_wall_seconds": 292.29896708304295,
+        "wall_seconds_per_narrated_minute": 161.24992293970223,
+        "request_wall_seconds": {
+          "samples": 12,
+          "median": 24.954462333524134,
+          "p95_nearest_rank": 26.804181203013286
+        },
+        "first_audio_seconds": {
+          "samples": 0,
+          "median": null,
+          "p95_nearest_rank": null
+        },
+        "reported_credits": null,
+        "credit_headers": 0,
+        "submitted_characters": 1488,
+        "reported_model_revisions": [
+          "19806879b16d3f2ccf28fb112b1bcd16a3c7923e"
+        ],
+        "timing": {
+          "format": "none",
+          "units_timed": 0,
+          "reference_units": null,
+          "valid_timelines": 0,
+          "caption_usable_scripts": null
+        },
+        "configuration": {
+          "model": "nvidia/magpie_tts_multilingual_357m",
+          "revision": "19806879b16d3f2ccf28fb112b1bcd16a3c7923e",
+          "codec": "nvidia/nemo-nano-codec-22khz-1.89kbps-21.5fps",
+          "codec_revision": "fc00890b604aa2de298d2641ffc6c5f6caf8c4d7",
+          "runtime": "NeMo-Speech.cpp 0.3.0",
+          "voice": "Aria",
+          "language": "en-US",
+          "seed": 20261124,
+          "device": "cpu",
+          "precision": "f16",
+          "measurement": "new CLI process per script"
+        }
+      }
+    },
+    "listening_pilot": {
+      "forms": 10,
+      "unique_script_pairs": 120,
+      "balance": "equal number of left and right assignments per candidate pair",
+      "student_responses": 0,
+      "browser_verified_with_test_ratings": true
+    },
+    "turbo_unsynchronized_diagnostic": {
+      "scripts": 12,
+      "audio_responses": 12,
+      "alignment_responses": 0,
+      "credit_headers": 0
+    }
+  }
 }

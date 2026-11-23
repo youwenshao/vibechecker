@@ -1,0 +1,359 @@
+"""Synthesize the frozen RFC-008 development set with a bounded credit budget."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import wave
+from dataclasses import asdict, dataclass
+from importlib.metadata import version
+from pathlib import Path
+from time import perf_counter
+
+import httpx
+from vibechecker_media.narration import ELEVENLABS_GEORGE, ElevenLabsNarration, NarrationError
+
+BANK_HASH = "b7c3a309b9d6a1da68e7a26eaf107189a5f87409228462a2a6ece383c198414c"
+KOKORO_FILES = {
+    "kokoro-v1.0.int8.onnx": "ae315a79b623f244700e4afb9246c46a26066782e049ba174bf3ba433970ee9c",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+}
+HOSTED = ("eleven_v4", "eleven_v4_turbo", "eleven_flash_v2_5")
+CANDIDATES = (*HOSTED, "kokoro-onnx-int8", "magpie-nemo-f16")
+MAGPIE_REVISION = "19806879b16d3f2ccf28fb112b1bcd16a3c7923e"
+MAGPIE_CODEC_REVISION = "fc00890b604aa2de298d2641ffc6c5f6caf8c4d7"
+OUT_ROOT = Path("eval/data/tts-v0")
+
+
+class EvaluationError(Exception):
+    pass
+
+
+def digest(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def read_bank(path: Path, split: str = "development") -> list[dict]:
+    source = path.read_text(encoding="utf-8")
+    if hashlib.sha256(source.encode()).hexdigest() != BANK_HASH:
+        raise EvaluationError("script bank hash mismatch")
+    return [item for item in json.loads(source)["scripts"] if item["split"] == split]
+
+
+def write_json(path: Path, data: object):
+    partial = path.with_suffix(path.suffix + ".partial")
+    partial.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    partial.replace(path)
+
+
+def local_key() -> str:
+    if key := os.getenv("ELEVENLABS_API_KEY"):
+        return key
+    path = Path(".env.local")
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            if line.startswith("ELEVENLABS_API_KEY="):
+                return line.partition("=")[2].strip().strip("\"'")
+    raise EvaluationError("ElevenLabs key unavailable")
+
+
+def included_balance(client: httpx.Client, key: str, budget: int):
+    headers = {"xi-api-key": key}
+    try:
+        subscription = client.get("https://api.elevenlabs.io/v1/user/subscription", headers=headers)
+        voice = client.get(
+            f"https://api.elevenlabs.io/v1/voices/{ELEVENLABS_GEORGE}", headers=headers
+        )
+        account = subscription.raise_for_status().json()
+        if (
+            account["can_extend_character_limit"] is not False
+            or account["character_limit"] - account["character_count"] < budget
+            or voice.raise_for_status().json().get("category") != "premade"
+        ):
+            raise ValueError
+    except (httpx.HTTPError, TypeError, ValueError, KeyError):
+        raise EvaluationError(
+            "included balance and premade voice could not both be verified"
+        ) from None
+
+
+@dataclass(repr=False)
+class Sample:
+    audio: bytes
+    format: str
+    timing: dict | list | None = None
+    credits: int | None = None
+    revision: str | None = None
+    first_audio_seconds: float | None = None
+
+
+def turbo_speech(key: str, text: str) -> Sample:
+    from websockets.exceptions import WebSocketException
+    from websockets.sync.client import connect
+
+    url = (
+        "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input"
+        "?model_id=eleven_v4_turbo&output_format=mp3_44100_128&sync_alignment=true"
+    )
+    start = perf_counter()
+    chunks, timing = [], []
+    elapsed = None
+    try:
+        with connect(
+            url,
+            additional_headers={"xi-api-key": key},
+            open_timeout=8,
+            close_timeout=2,
+            max_size=4_000_000,
+            proxy=None,
+        ) as socket:
+            socket.send(json.dumps({"voices": [ELEVENLABS_GEORGE]}))
+            socket.send(json.dumps({"inputs": [{"text": text, "voice_id": ELEVENLABS_GEORGE}]}))
+            socket.send('{"close_socket":true}')
+            revision = socket.response.headers.get("x-model-version")
+            for _ in range(256):
+                message = json.loads(socket.recv(timeout=max(0.01, 40 - (perf_counter() - start))))
+                if audio := message.get("audio"):
+                    if elapsed is None:
+                        elapsed = perf_counter() - start
+                    chunks.append(base64.b64decode(audio, validate=True))
+                if frame := message.get("alignment"):
+                    timing.append(frame)
+                if message.get("is_final") is True and chunks:
+                    return Sample(
+                        b"".join(chunks),
+                        "mp3",
+                        timing,
+                        revision=revision,
+                        first_audio_seconds=elapsed,
+                    )
+                if message.get("error") or perf_counter() - start >= 40:
+                    break
+    except (WebSocketException, ValueError, OSError, TypeError):
+        raise EvaluationError("stream failed") from None
+    raise EvaluationError("stream ended without final audio")
+
+
+def _wav_bytes(values, sample_rate: int) -> bytes:
+    from io import BytesIO
+
+    import numpy as np
+
+    data = BytesIO()
+    with wave.open(data, "wb") as audio:
+        audio.setparams((1, 2, sample_rate, 0, "NONE", "not compressed"))
+        audio.writeframes((np.clip(values, -1, 1) * 32767).astype("<i2").tobytes())
+    return data.getvalue()
+
+
+def _kokoro(directory: Path):
+    from kokoro_onnx import Kokoro
+
+    for file, expected in KOKORO_FILES.items():
+        if digest(directory / file) != expected:
+            raise EvaluationError("Kokoro artifact checksum mismatch")
+    synth = Kokoro(str(directory / "kokoro-v1.0.int8.onnx"), str(directory / "voices-v1.0.bin"))
+
+    def generate(text):
+        audio, rate, frames = synth.create_timed(text, voice="af_heart", speed=1.0, lang="en-us")
+        timing = [asdict(item) for item in frames] if frames else None
+        return Sample(_wav_bytes(audio, rate), "wav", timing, revision="model-files-v1.1")
+
+    return generate
+
+
+def _hosted(client: httpx.Client, key: str, model: str):
+    if model == "eleven_v4_turbo":
+        return lambda text: turbo_speech(key, text)
+    adapter = ElevenLabsNarration(client, key, model)
+
+    def generate(text):
+        speech = adapter.request_speech(text, locale="en")
+        return Sample(
+            speech.mp3, "mp3", speech.alignment, speech.character_credits, speech.revision
+        )
+
+    return generate
+
+
+def _magpie(executable: Path):
+    executable = executable.resolve()
+
+    def generate(text):
+        with tempfile.TemporaryDirectory(prefix="magpie-eval-") as directory:
+            wav = Path(directory) / "sample.wav"
+            try:
+                subprocess.run(
+                    [
+                        str(executable),
+                        "synthesize",
+                        text,
+                        "--device",
+                        "cpu",
+                        "--voice",
+                        "Aria",
+                        "--language",
+                        "en-US",
+                        "--seed",
+                        "20261124",
+                        "--output",
+                        str(wav),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=180,
+                )
+                audio = wav.read_bytes()
+            except (OSError, subprocess.SubprocessError):
+                raise EvaluationError("Magpie synthesis failed") from None
+            return Sample(audio, "wav", revision=MAGPIE_REVISION)
+
+    return generate
+
+
+def configuration(candidate: str) -> dict:
+    if candidate == "magpie-nemo-f16":
+        return {
+            "model": "nvidia/magpie_tts_multilingual_357m",
+            "revision": MAGPIE_REVISION,
+            "codec": "nvidia/nemo-nano-codec-22khz-1.89kbps-21.5fps",
+            "codec_revision": MAGPIE_CODEC_REVISION,
+            "runtime": "NeMo-Speech.cpp 0.3.0",
+            "voice": "Aria",
+            "language": "en-US",
+            "seed": 20261124,
+            "device": "cpu",
+            "precision": "f16",
+            "measurement": "new CLI process per script",
+        }
+    if candidate == "kokoro-onnx-int8":
+        return {
+            "model": "Kokoro-82M v1.0",
+            "release": "model-files-v1.1",
+            "voice": "af_heart",
+            "runtime": version("kokoro-onnx"),
+            "onnxruntime": version("onnxruntime"),
+            "assets": KOKORO_FILES,
+            "language": "en-us",
+            "speed": 1.0,
+            "device": "cpu",
+        }
+    endpoint = {
+        "eleven_v4": "REST text-to-dialogue with timestamps",
+        "eleven_v4_turbo": "WebSocket text-to-dialogue, sync_alignment=true",
+        "eleven_flash_v2_5": "REST text-to-speech with timestamps",
+    }
+    return {
+        "model": candidate,
+        "voice": ELEVENLABS_GEORGE,
+        "endpoint": endpoint[candidate],
+        "language": "en",
+        "format": "mp3_44100_128",
+        "speed": "provider default",
+        "concurrency": 1,
+    }
+
+
+def run_development(
+    bank: Path,
+    output: Path,
+    candidate: str,
+    assets: Path | None,
+    magpie: Path | None,
+):
+    scripts = read_bank(bank)
+    root = output / candidate
+    root.mkdir(parents=True, exist_ok=True)
+    frozen = {
+        "script_bank": BANK_HASH,
+        "split": "development",
+        "configuration": configuration(candidate),
+    }
+    state = root / "configuration.json"
+    if state.exists() and json.loads(state.read_text(encoding="utf-8")) != frozen:
+        raise EvaluationError("existing measurement configuration differs")
+    write_json(state, frozen)
+    unseen = [row for row in scripts if not (root / (row["id"] + ".json")).exists()]
+    if not unseen:
+        print(f"{candidate}: all first attempts recorded")
+        return
+    with httpx.Client(timeout=35, trust_env=False) as client:
+        if candidate in HOSTED:
+            key = local_key()
+            # Reserve capacity at the full character count. No usage extension and no automatic retries.
+            included_balance(client, key, sum(len(row["text"]) for row in unseen))
+            generate = _hosted(client, key, candidate)
+        elif candidate == "kokoro-onnx-int8" and assets is not None:
+            generate = _kokoro(assets)
+        elif candidate == "magpie-nemo-f16" and magpie is not None:
+            generate = _magpie(magpie)
+        else:
+            raise EvaluationError("local candidate assets required")
+        for row in unseen:
+            meta = root / (row["id"] + ".json")
+            info = {
+                "script": row["id"],
+                "status": "attempt_started",
+                "input_characters": len(row["text"]),
+            }
+            try:
+                # An interrupted attempt is left for review, with no implicit repeat charge.
+                with meta.open("x", encoding="utf-8") as marker:
+                    json.dump(info, marker)
+            except FileExistsError:
+                continue
+            start = perf_counter()
+            try:
+                result = generate(row["text"])
+            except (NarrationError, EvaluationError) as error:
+                info.update(
+                    status="provider_failure",
+                    credits=getattr(error, "character_credits", None),
+                    seconds=perf_counter() - start,
+                )
+                write_json(meta, info)
+                print(f"{candidate}: {row['id']} failed")
+                continue
+            seconds = perf_counter() - start
+            audio = root / (row["id"] + "." + result.format)
+            audio.write_bytes(result.audio)
+            info.update(
+                status="complete",
+                seconds=seconds,
+                format=result.format,
+                audio_sha256=digest(audio),
+                timing=result.timing,
+                credits=result.credits,
+                revision=result.revision,
+                first_audio_seconds=result.first_audio_seconds,
+            )
+            write_json(meta, info)
+            print(f"{candidate}: {row['id']} recorded")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("candidate", choices=CANDIDATES)
+    parser.add_argument("--bank", type=Path, default=Path("eval/tts/scripts.json"))
+    parser.add_argument("--output", type=Path, default=OUT_ROOT)
+    parser.add_argument("--kokoro-assets", type=Path)
+    parser.add_argument("--magpie-executable", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        run_development(
+            args.bank, args.output, args.candidate, args.kokoro_assets, args.magpie_executable
+        )
+    except (EvaluationError, OSError) as error:
+        parser.exit(1, f"Evaluation could not proceed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

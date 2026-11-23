@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narration listening study</title>
+<style>
+  body { margin: 0; color: #171512; background: #faf8f4; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 48rem; margin: 2rem auto; padding: 0 1rem 2rem; }
+  fieldset { margin: 1rem 0; padding: 1rem; border: 1px solid #9b958a; border-radius: .65rem; background: white; }
+  .playback { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .9rem; }
+  .choice { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: .75rem 0; }
+  audio { width: 100%; margin-block: .25rem; }
+  input, select, button { font: inherit; }
+  button { padding: .65rem 1rem; border: 1px solid #171512; background: #d8ff3e; border-radius: .5rem; cursor: pointer; }
+  :focus-visible { outline: 3px solid #54409a; outline-offset: 3px; }
+</style>
+<main>
+  <h1>Narration listening study</h1>
+  <p>Take part under the study’s consent instructions. Use the same headphones and volume for every pair. Play both samples before rating clarity and choosing which is easier to follow.</p>
+  <p>Use only your assigned participant code. The ratings stay on this device until you return the downloaded CSV according to the study instructions.</p>
+  <form id="form">
+    <label for="listener">Assigned participant code</label>
+    <input id="listener" required autocomplete="off" pattern="[a-zA-Z0-9_\-]{3,40}" maxlength="40">
+    <div id="tasks"></div>
+    <button type="submit">Download ratings CSV</button>
+  </form>
+</main>
+<script id="data" type="application/json">__TASKS__</script>
+<script>
+  const tasks = JSON.parse(document.querySelector('#data').textContent);
+  const assessment = (name) => {
+    const select = document.createElement('select');
+    select.name = name;
+    select.required = true;
+    select.add(new Option('Select clarity', ''));
+    const ratings = ['Very unclear', 'Unclear', 'Adequate', 'Clear', 'Very clear'];
+    ratings.forEach((label, i) => select.add(new Option(label, i + 1)));
+    return select;
+  };
+  const taskList = document.querySelector('#tasks');
+  tasks.forEach((row, index) => {
+    const pair = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = 'Pair ' + (index + 1);
+    pair.append(legend);
+    const playback = document.createElement('div');
+    playback.className = 'playback';
+    for (const sample of ['a', 'b']) {
+      const panel = document.createElement('div');
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = row[sample];
+      audio.setAttribute('aria-label', 'Sample ' + sample.toUpperCase());
+      const label = document.createElement('label');
+      label.textContent = 'Clarity of sample ' + sample.toUpperCase() + ' ';
+      label.append(assessment(row.task + '-' + sample));
+      panel.append(audio, label);
+      playback.append(panel);
+    }
+    const title = document.createElement('p');
+    title.textContent = 'Which narration was easier to follow?';
+    const choices = document.createElement('div');
+    choices.className = 'choice';
+    for (const [value, description] of [['A', 'Sample A'], ['B', 'Sample B'], ['tie', 'Tie']]) {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = row.task;
+      radio.value = value;
+      radio.required = true;
+      label.append(radio, ' ' + description);
+      choices.append(label);
+    }
+    pair.append(playback, title, choices);
+    taskList.append(pair);
+  });
+  document.querySelector('#form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const choices = new FormData(event.target);
+    const listener = document.querySelector('#listener').value;
+    const lines = tasks.map(({ task }) => [listener, task, choices.get(task), choices.get(task + '-a'), choices.get(task + '-b')].join(','));
+    const url = URL.createObjectURL(new Blob(['listener,task,preference,clarity_a,clarity_b\n', lines.join('\n'), '\n'], { type: 'text/csv' }));
+    const download = document.createElement('a');
+    download.href = url;
+    download.download = 'ratings.csv';
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+</script>
+</html>

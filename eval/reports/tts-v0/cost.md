@@ -1,12 +1,15 @@
 # Narration cost model · tts-v0
 
-On 24 November 2026, two executions used an account with included credits and usage extension disabled. The provider reported 46 credits for Eleven v4 and 23 for Flash v2.5. There were no new subscriptions or Modal GPU runs.
+The 24 November 2026 development comparison submitted 1,488 characters per hosted configuration at concurrency one. The existing ElevenLabs account had included credits and usage extension disabled. The runs used no new subscription or Modal GPU time.
 
-| Configuration | Narrated MP3 | Listed API rate | Illustrative cost per narrated minute |
-| --- | ---: | ---: | ---: |
-| Eleven v4 | 7.967 s | $0.08 per 1,000 input characters | $0.0687 |
-| Flash v2.5 | 7.706 s | $0.04 per 1,000 input characters | $0.0355 |
+| Hosted configuration | Narration | Credits on responses | Listed rate per 1,000 characters | At list rate for 12 scripts | At list rate per narrated minute |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eleven v4 | 107.36 s | 595 | $0.08 | $0.11904 | $0.0665 |
+| Eleven v4 Turbo, synchronized alignment | 108.20 s | Unavailable | $0.04 | $0.05952 | $0.0330 |
+| Eleven Flash v2.5 | 98.41 s | 297 | $0.04 | $0.05952 | $0.0363 |
 
-The illustration multiplies the 114-character input by the listed rate and divides by the MP3 duration in minutes. These are one-script estimates in USD. Subscription minimums and unused credits change effective cost. The CLI measured MP3 duration with FFprobe. [ElevenLabs API pricing, checked 24 November 2026](https://elevenlabs.io/pricing/api) · [Probe observations](report.md)
+The illustrations use published rates in USD and the normalized audio duration. Account minimums, unused credits and retries can change effective cost. Turbo supplied no per-request credit headers. Twelve separate unsynchronized Turbo diagnostic requests also used the included allowance. Two earlier one-script probes reported 46 credits for v4 and 23 for Flash. [ElevenLabs API pricing](https://elevenlabs.io/pricing/api) · [Synthesis measurements and diagnostics](report.md)
 
-Production cost also includes DeepSeek storyboard generation and repairs, narration failures and retries, alignment where required, billed CPU render and cold-start time, credential signing, private storage and download egress. Measure these on a representative workload with the selected voice before assigning a monthly quota.
+The local runs used an existing Intel Core Ultra 7 258V host with a four-CPU container cap. They incurred zero vendor charges. Converting the local timings into recurring cost still requires electricity or billed worker rates, concurrency, utilization and startup measurements. Kokoro loaded once before the timed calls. Magpie started a new local process per script, including model load. [Latency observations](report.md)
+
+The quota calculation also needs storyboard generation and repair, billable narration failures and retries, forced alignment where required, CPU rendering and cold starts, credential signing, private storage and download egress. Use the [eligible voice](../../../docs/rfcs/008-narrated-study-videos.md) and representative workload measurements to set that budget.
