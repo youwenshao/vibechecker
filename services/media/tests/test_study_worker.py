@@ -87,7 +87,16 @@ def test_worker_encrypts_input_and_never_accepts_a_stale_upload(monkeypatch, acc
     assert cleanups == ([] if accepted else [claim.object_key])
 
 
-def test_study_release_binds_cost_limits_and_the_asr_round_trip(tmp_path):
+@pytest.mark.parametrize(
+    "provider,model,voice_id,provenance",
+    [
+        ("elevenlabs", "eleven_v4", "JBFqnCBsd6RMkjVDRZzb", "premade"),
+        ("kokoro", "kokoro-onnx-int8", "af_heart", "stock"),
+    ],
+)
+def test_study_release_binds_cost_limits_and_the_asr_round_trip(
+    tmp_path, provider, model, voice_id, provenance
+):
     asr = tmp_path / "asr.json"
     asr.write_text(
         json.dumps(
@@ -106,7 +115,7 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(tmp_path):
         encoding="utf-8",
     )
     tts = tmp_path / "tts.json"
-    voice = {"voice_id": "JBFqnCBsd6RMkjVDRZzb", "locales": ["en"]}
+    voice = {"voice_id": voice_id, "locales": ["en"]}
     config = {
         "protocol": "RFC-008",
         "release_ready": True,
@@ -117,17 +126,24 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(tmp_path):
         "monthly_renders": 1,
         "selected_voice": {
             **voice,
-            "provider": "elevenlabs",
-            "provenance": "premade",
-            "model": "eleven_v4",
+            "provider": provider,
+            "provenance": provenance,
+            "model": model,
         },
-        "candidates": {"eleven_v4": {**voice, "passed": True}},
+        "candidates": {model: {**voice, "passed": True}},
     }
     tts.write_text(json.dumps(config), encoding="utf-8")
     release = read_study_release(str(tts), str(asr))
     assert release.monthly_renders == 1 and release.locales == ("en",)
+    assert release.model == model
     tts.write_text(
         json.dumps({**config, "asr_round_trip_model": "whisper-large-v3"}), encoding="utf-8"
     )
     with pytest.raises(ValueError, match="unavailable or ineligible"):
         read_study_release(str(tts), str(asr))
+    if provider == "kokoro":
+        config["selected_voice"]["locales"] = ["zh-HK"]
+        config["candidates"][model]["locales"] = ["zh-HK"]
+        tts.write_text(json.dumps(config), encoding="utf-8")
+        with pytest.raises(ValueError, match="unavailable or ineligible"):
+            read_study_release(str(tts), str(asr))

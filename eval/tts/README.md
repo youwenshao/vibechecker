@@ -29,6 +29,10 @@ For Qwen3 and VoxCPM2, acquire the pinned GGUF files and x86-64 Linux CPU runtim
 
 The local commands require FFmpeg, FFprobe and the CPU packages pinned in [tts-eval.Dockerfile](../../ops/media/tts-eval.Dockerfile). To use that image, build from the repository root and mount services/media/src at `/media` and eval/src at `/eval-src`. Mount the script bank and model files read-only and the ignored measurements directory with write access. Run the same modules with `python -m` inside the container and give the mounted paths as arguments. The scoring command uses provisional local Parakeet. It normalizes playback copies to mono PCM at 24 kHz with a common loudness target. Scores count exact normalized phrase matches, treating equivalent spellings at the same location as one match.
 
+## Local Kokoro serving check
+
+The study worker uses `vibechecker_media.kokoro_narration.KokoroNarration` with the pinned development weights and fixed English stock voice. Its constructor verifies both asset hashes and the runtime versions. `synthesize(text, locale="en")` returns the PCM WAV and verified caption cues used by the compositor. The two-thread serving audio has its own measured timing. Use this exact path when generating any held-out Kokoro clips and keep the existing anchor scorecard. [Serving evidence](../reports/tts-v0/kokoro-caption-development.json)
+
 ## Blind development pilot
 
     uv run python -m vibechecker_eval.tts_metrics prepare-listening --output eval/data/tts-v0/blind-development

@@ -24,6 +24,8 @@ Exclude F5-TTS, XTTS-v2, VibeVoice, Chatterbox and OpenAI TTS as specified in th
 
 Publish aggregate results and the cost model in [eval/reports/tts-v0](../../eval/reports/tts-v0). Keep per-listener and per-item material outside version control. Initial technical smoke runs may use original text and existing credits with no production effect.
 
+The English Kokoro serving configuration uses the pinned v1.0 INT8 checkpoint, the `af_heart` stock voice and kokoro-onnx 0.6.1 with two ONNX CPU threads. Caption edges use the native phoneme timings. The aligner requires the complete spoken phoneme sequence to agree with the supplied text, then matches each text boundary to an exact prefix or suffix. It refuses inconsistent or ambiguous timing. Use the serving configuration for the held-out audio, caption and cost comparisons.
+
 ## Voice and background rights
 
 Only stock voices with documented use rights, original fictional voices designed with a permitted service, or original characters licensed in writing by consenting voice actors are eligible. Users cannot submit a voice, request an imitation of a real person or copyrighted character, or upload a voiceprint. Record each voice's source, provider, consent or stock terms, allowed use and lifecycle.

@@ -28,6 +28,12 @@ Twenty-one offline forms cover all 252 development script and candidate-pair com
 
 Two short eSpeak NG readings with scene-level cues verified the local composition path. That voice is a development fixture outside the candidate pool. [Render evidence](../../../docs/plans/phase-4-evidence.md)
 
+## Local Kokoro caption and render check
+
+The pinned two-thread Kokoro worker regenerated the 12 English development scripts and produced 35 readable, nonoverlapping cues. The caption text matched across all 12 saved and regenerated clips. Eleven clip timelines matched exactly. The largest observed differences were 21 ms at a cue start and 22 ms at a cue end. The regenerated WAVs had different hashes than the earlier development WAVs. Held-out listeners and human timing labels need audio from this exact serving configuration. [Aggregate timing checks](kokoro-caption-development.json)
+
+A network-isolated worker processed a two-scene English storyboard end to end with Kokoro and local HTTP doubles. It rendered 365 frames at 1080 × 1920, with timed captions and the AI-narrated label. The C2PA SDK verified the signature and media hash with a test certificate. Model loading, captioning and rendering used no hosted narration. [Phase 4 worker evidence](../../../docs/plans/phase-4-evidence.md)
+
 ## Earlier technical probes · 24 November 2026
 
 One original 114-character English script was submitted once per model in the existing ElevenLabs account. The voice endpoint classified George as premade. No prospective lecture material was used.

@@ -4,15 +4,23 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
+from .kokoro_narration import KOKORO_MODEL, KOKORO_VOICE
 from .narration import ELEVENLABS_GEORGE, ElevenModel
 from .release import read_release
+
+STUDY_STOCK_VOICES = {
+    ("elevenlabs", "eleven_v4", ELEVENLABS_GEORGE, "premade"),
+    ("elevenlabs", "eleven_flash_v2_5", ELEVENLABS_GEORGE, "premade"),
+    ("kokoro", KOKORO_MODEL, KOKORO_VOICE, "stock"),
+}
 
 
 @dataclass(frozen=True)
 class StudyRelease:
     version: str
-    model: ElevenModel
+    model: ElevenModel | Literal["kokoro-onnx-int8"]
     locales: tuple[str, ...]
     monthly_drafts: int
     monthly_renders: int
@@ -32,10 +40,8 @@ def read_study_release(path: str, asr_path: str) -> StudyRelease:
             or report["asr_release_version"] != asr.version
             or report["asr_round_trip_model"] != asr.primary
             or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", version)
-            or voice["provider"] != "elevenlabs"
-            or voice["voice_id"] != ELEVENLABS_GEORGE
-            or voice["provenance"] != "premade"
-            or model not in {"eleven_v4", "eleven_flash_v2_5"}
+            or (voice["provider"], model, voice["voice_id"], voice["provenance"])
+            not in STUDY_STOCK_VOICES
             or candidate["passed"] is not True
             or candidate["voice_id"] != voice["voice_id"]
             or candidate["locales"] != locales
@@ -43,7 +49,7 @@ def read_study_release(path: str, asr_path: str) -> StudyRelease:
             or not 1 <= len(locales) <= 2
             or len(set(locales)) != len(locales)
             or not set(locales) <= {"en", "zh-HK"}
-            or (model == "eleven_flash_v2_5" and locales != ["en"])
+            or (model in {"eleven_flash_v2_5", KOKORO_MODEL} and locales != ["en"])
             or any(type(value) is not int or not 0 < value < 2**31 for value in (drafts, renders))
         ):
             raise ValueError

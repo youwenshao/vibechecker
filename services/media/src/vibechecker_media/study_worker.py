@@ -6,7 +6,7 @@ import base64
 import os
 import tempfile
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from functools import partial
 from pathlib import Path
 from threading import Event, Thread
@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .envelope import open_media
 from .generated_storyboard import Storyboard
 from .generated_study_render import StudyRenderRequest
+from .kokoro_narration import KOKORO_MODEL, KokoroNarration
 from .narration import ElevenLabsNarration, NarrationError, TimedSpeech
 from .queue import Id, QueueUnavailable
 from .study_backgrounds import load_backgrounds
@@ -156,7 +157,7 @@ class StudyWorker:
         queue: StudyQueue,
         release: StudyRelease,
         key: bytes,
-        narration: ElevenLabsNarration,
+        narration: ElevenLabsNarration | KokoroNarration,
         backgrounds: tuple[Background, ...],
         sign: Callable[[Path, Path], None],
     ):
@@ -217,8 +218,8 @@ class StudyWorker:
                     speech: TimedSpeech = self.narration.synthesize(
                         scene.narration, locale=storyboard.locale
                     )
-                    audio = work / f"{index}.mp3"
-                    audio.write_bytes(speech.mp3)
+                    audio = work / f"{index}.{speech.format}"
+                    audio.write_bytes(speech.audio)
                     tracks.append(NarratedScene(audio, speech.captions))
                 video = render_study_video(
                     storyboard,
@@ -273,29 +274,28 @@ def configured_study_queue() -> Iterator[StudyQueue]:
 
 @contextmanager
 def configured_study_worker() -> Iterator[StudyWorker]:
-    try:
-        release = read_study_release(
-            os.environ["STUDY_RELEASE_REPORT"], os.environ["MEDIA_RELEASE_REPORT"]
-        )
-        key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
-        if len(key) != 32:
-            raise ValueError
-        provider_key = os.environ["ELEVENLABS_API_KEY"]
-        sign = partial(
-            sign_study_video,
-            key_pem=os.environ["STUDY_C2PA_KEY_PEM"].encode(),
-            cert_chain_pem=os.environ["STUDY_C2PA_CERT_CHAIN_PEM"],
-            timestamp_url=os.getenv("STUDY_C2PA_TIMESTAMP_URL") or None,
-        )
-        backgrounds = load_backgrounds(Path(os.environ["STUDY_BACKGROUND_CATALOG"]))
-    except (KeyError, ValueError, StudyVideoError):
-        raise StudyConfiguration from None
-    with configured_study_queue() as queue, httpx.Client(timeout=45, trust_env=False) as provider:
-        yield StudyWorker(
-            queue,
-            release,
-            key,
-            ElevenLabsNarration(provider, provider_key, release.model),
-            backgrounds,
-            sign,
-        )
+    with ExitStack() as resources:
+        try:
+            release = read_study_release(
+                os.environ["STUDY_RELEASE_REPORT"], os.environ["MEDIA_RELEASE_REPORT"]
+            )
+            key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
+            if len(key) != 32:
+                raise ValueError
+            sign = partial(
+                sign_study_video,
+                key_pem=os.environ["STUDY_C2PA_KEY_PEM"].encode(),
+                cert_chain_pem=os.environ["STUDY_C2PA_CERT_CHAIN_PEM"],
+                timestamp_url=os.getenv("STUDY_C2PA_TIMESTAMP_URL") or None,
+            )
+            backgrounds = load_backgrounds(Path(os.environ["STUDY_BACKGROUND_CATALOG"]))
+            if release.model == KOKORO_MODEL:
+                narration = KokoroNarration(Path(os.environ["STUDY_KOKORO_ASSETS"]))
+            else:
+                provider_key = os.environ["ELEVENLABS_API_KEY"]
+                provider = resources.enter_context(httpx.Client(timeout=45, trust_env=False))
+                narration = ElevenLabsNarration(provider, provider_key, release.model)
+        except (KeyError, ValueError, NarrationError, StudyVideoError):
+            raise StudyConfiguration from None
+        queue = resources.enter_context(configured_study_queue())
+        yield StudyWorker(queue, release, key, narration, backgrounds, sign)

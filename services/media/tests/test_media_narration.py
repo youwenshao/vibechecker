@@ -1,8 +1,11 @@
 import base64
 import json
+from itertools import pairwise
+from types import SimpleNamespace
 
 import httpx
 import pytest
+from vibechecker_media.kokoro_narration import phoneme_captions
 from vibechecker_media.narration import ELEVENLABS_GEORGE, ElevenLabsNarration, NarrationError
 
 
@@ -64,3 +67,34 @@ def test_missing_alignment_fails_without_leaking_content_and_preserves_credits()
     ):
         ElevenLabsNarration(client, "fixture", "eleven_v4").synthesize("Private text", locale="en")
     assert refusal.value.character_credits == 5
+
+
+def timings(phones):
+    return [
+        SimpleNamespace(phoneme=phone, start=i / 20, end=(i + 1) / 20)
+        for i, phone in enumerate(phones)
+    ]
+
+
+def test_native_phonemes_bound_readable_captions_and_keep_decimal_tokens():
+    text = "We set the residual threshold to 2.75 before the solver finishes. Then we compare it."
+    frames = timings(text.lower())
+    cues = phoneme_captions(text, str.lower, frames, len(frames) / 20)
+    assert " ".join(cue.text for cue in cues) == text
+    assert any("2.75" in cue.text for cue in cues)
+    assert cues[0].start_ms == 0
+    assert all(first.end_ms <= second.start_ms for first, second in pairwise(cues))
+    assert cues[-1].end_ms == round(frames[-2].end * 1000)
+
+
+def test_native_phonemes_reject_disagreeing_caption_edges():
+    text = "This sentence has a well-defined opening. The comparison follows."
+    frames = timings("abcd")
+
+    def phonemize(value):
+        if value == text:
+            return "abcd"
+        return "abc" if value.startswith("This") else "cd"
+
+    with pytest.raises(NarrationError, match="^caption_timing_unavailable$"):
+        phoneme_captions(text, phonemize, frames, len(frames) / 20)

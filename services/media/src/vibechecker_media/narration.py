@@ -26,9 +26,16 @@ class NarrationError(Exception):
 
 @dataclass(frozen=True, repr=False)
 class TimedSpeech:
-    mp3: bytes
+    audio: bytes
     captions: tuple[Caption, ...]
     character_credits: int | None
+    format: Literal["mp3", "wav"] = "mp3"
+
+    @property
+    def mp3(self) -> bytes:
+        if self.format != "mp3":
+            raise AttributeError("the narration is not MP3 audio")
+        return self.audio
 
 
 @dataclass(frozen=True, repr=False)
@@ -53,7 +60,10 @@ def _caption_break(text: str, start: int) -> int:
             return last_break if last_break > start else index
         if char.isspace() or width > 1:
             last_break = index + 1
-        if columns >= 22 and char in ".!?。！？":
+        sentence_end = char in "。！？" or (
+            char in ".!?" and (index + 1 == len(text) or text[index + 1].isspace())
+        )
+        if columns >= 22 and sentence_end:
             return index + 1
     return len(text)
 

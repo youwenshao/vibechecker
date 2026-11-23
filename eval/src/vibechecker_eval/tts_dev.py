@@ -17,13 +17,10 @@ from pathlib import Path
 from time import perf_counter
 
 import httpx
+from vibechecker_media.kokoro_narration import KOKORO_FILES, KOKORO_MODEL, KOKORO_VOICE
 from vibechecker_media.narration import ELEVENLABS_GEORGE, ElevenLabsNarration, NarrationError
 
 BANK_HASH = "b7c3a309b9d6a1da68e7a26eaf107189a5f87409228462a2a6ece383c198414c"
-KOKORO_FILES = {
-    "kokoro-v1.0.int8.onnx": "ae315a79b623f244700e4afb9246c46a26066782e049ba174bf3ba433970ee9c",
-    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
-}
 HOSTED = ("eleven_v4", "eleven_v4_turbo", "eleven_flash_v2_5")
 GGUF = {
     "qwen3-tts-ryan-q8": {
@@ -59,7 +56,7 @@ GGUF = {
         "frame_limit": 560,
     },
 }
-CANDIDATES = (*HOSTED, "kokoro-onnx-int8", "magpie-nemo-f16", *GGUF)
+CANDIDATES = (*HOSTED, KOKORO_MODEL, "magpie-nemo-f16", *GGUF)
 MAGPIE_REVISION = "19806879b16d3f2ccf28fb112b1bcd16a3c7923e"
 MAGPIE_CODEC_REVISION = "fc00890b604aa2de298d2641ffc6c5f6caf8c4d7"
 OUT_ROOT = Path("eval/data/tts-v0")
@@ -198,7 +195,7 @@ def _kokoro(directory: Path):
     synth = Kokoro(str(directory / "kokoro-v1.0.int8.onnx"), str(directory / "voices-v1.0.bin"))
 
     def generate(text):
-        audio, rate, frames = synth.create_timed(text, voice="af_heart", speed=1.0, lang="en-us")
+        audio, rate, frames = synth.create_timed(text, voice=KOKORO_VOICE, speed=1.0, lang="en-us")
         timing = [asdict(item) for item in frames] if frames else None
         return Sample(_wav_bytes(audio, rate), "wav", timing, revision="model-files-v1.1")
 
@@ -344,11 +341,11 @@ def configuration(candidate: str) -> dict:
             "precision": "f16",
             "measurement": "new CLI process per script",
         }
-    if candidate == "kokoro-onnx-int8":
+    if candidate == KOKORO_MODEL:
         return {
             "model": "Kokoro-82M v1.0",
             "release": "model-files-v1.1",
-            "voice": "af_heart",
+            "voice": KOKORO_VOICE,
             "runtime": version("kokoro-onnx"),
             "onnxruntime": version("onnxruntime"),
             "assets": KOKORO_FILES,
@@ -403,7 +400,7 @@ def run_development(
             # Reserve capacity at the full character count. No usage extension and no automatic retries.
             included_balance(client, key, sum(len(row["text"]) for row in unseen))
             generate = _hosted(client, key, candidate)
-        elif candidate == "kokoro-onnx-int8" and assets is not None:
+        elif candidate == KOKORO_MODEL and assets is not None:
             generate = _kokoro(assets)
         elif candidate == "magpie-nemo-f16" and magpie is not None:
             generate = _magpie(magpie)

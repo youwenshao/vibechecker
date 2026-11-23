@@ -20,7 +20,9 @@ base = modal.Image.debian_slim(python_version="3.12").pip_install(
 if enabled:
     from vibechecker_media.study_release import read_study_release
 
-    read_study_release(os.environ["STUDY_RELEASE_REPORT"], os.environ["MEDIA_RELEASE_REPORT"])
+    release = read_study_release(
+        os.environ["STUDY_RELEASE_REPORT"], os.environ["MEDIA_RELEASE_REPORT"]
+    )
     for variable, target in release_files.items():
         base = base.add_local_file(os.environ[variable], target, copy=True)
     base = base.env(release_files)
@@ -47,6 +49,28 @@ render_image = (
     )
     .env({"STUDY_BACKGROUND_CATALOG": "/opt/study/backgrounds/catalog.json"})
 )
+if enabled:
+    from pathlib import Path
+
+    from vibechecker_media.kokoro_narration import (
+        KOKORO_FILES,
+        KOKORO_MODEL,
+        KOKORO_RUNTIME,
+        verify_kokoro_assets,
+    )
+
+    if release.model == KOKORO_MODEL:
+        local_assets = Path(os.environ["STUDY_KOKORO_ASSETS"])
+        verify_kokoro_assets(local_assets)
+        image_assets = "/opt/study/kokoro"
+        render_image = render_image.pip_install(
+            *(f"{package}=={required}" for package, required in KOKORO_RUNTIME.items())
+        )
+        for name in KOKORO_FILES:
+            render_image = render_image.add_local_file(
+                str(local_assets / name), f"{image_assets}/{name}", copy=True
+            )
+        render_image = render_image.env({"STUDY_KOKORO_ASSETS": image_assets})
 dispatch_image = base.add_local_python_source("vibechecker_media")
 
 
