@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from vibechecker_eval import asr
+from vibechecker_eval import asr, asr_sherpa
 from vibechecker_eval.asr import main
 from vibechecker_eval.asr_data import (
     Candidate,
@@ -12,6 +12,8 @@ from vibechecker_eval.asr_data import (
     validate_splits,
 )
 from vibechecker_eval.asr_metrics import score, wer
+from vibechecker_eval.registry import sha256
+from vibechecker_media.asr import AsrError
 
 
 def recording(index, *, session=None, speaker=None, **options):
@@ -111,6 +113,19 @@ def test_read_prompt_source_can_only_be_used_for_local_development():
         recording(1, source="speechocean762", development_only=True, allowed_hosted=["scribe-v3"])
     with pytest.raises(ValueError, match="cannot be held out"):
         recording(1, source="speechocean762", development_only=True, split="test")
+
+
+def test_cohere_refuses_unpinned_configuration_and_weights(tmp_path, monkeypatch):
+    model_file = tmp_path / "encoder.int8.onnx"
+    model_file.write_bytes(b"pinned checkpoint")
+    configuration = tmp_path / "cohere.json"
+    configuration.write_text(json.dumps({"files": {model_file.name: sha256(model_file)}}))
+    monkeypatch.setattr(asr_sherpa, "CONFIGURATION", configuration)
+    with pytest.raises(AsrError, match="unsupported_model_configuration"):
+        asr_sherpa.CohereTranscribe(tmp_path, "c" * 64)
+    model_file.write_bytes(b"modified checkpoint")
+    with pytest.raises(AsrError, match="invalid_model_checkpoint"):
+        asr_sherpa.CohereTranscribe(tmp_path, sha256(configuration))
 
 
 def test_missing_held_out_data_cannot_pass_and_report_does_not_contain_text():

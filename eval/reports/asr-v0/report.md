@@ -15,7 +15,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | nemotron-3.5-transcribe | — | — | — | Pending measurement |
 | qwen3-asr-1.7b | 21.78% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | granite-speech-5.0-2b | 39.96% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
-| cohere-transcribe-03-2026 | — | — | — | Pending measurement |
+| cohere-transcribe-03-2026 | 32.98% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | canary-qwen-2.5b | — | — | — | Pending measurement |
 | parakeet-tdt-0.6b-v2 | 27.27% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | sov-transcribe-1 | — | — | — | Pending measurement |
@@ -26,6 +26,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | Candidate | Chinese | Indian | Scottish | Southern US | General American |
 |---|---:|---:|---:|---:|---:|
 | qwen3-asr-1.7b | 11.70% | 19.15% | 27.03% | 16.81% | 40.98% |
+| cohere-transcribe-03-2026 | 23.40% | 12.77% | 28.83% | 30.97% | 90.16% |
 | granite-speech-5.0-2b | 41.49% | 15.96% | 24.32% | 32.74% | 116.39% |
 | parakeet-tdt-0.6b-v2 | 22.34% | 13.83% | 30.63% | 32.74% | 39.34% |
 | whisper-large-v3 | 24.47% | 14.89% | 17.12% | 26.55% | 93.44% |
@@ -43,8 +44,16 @@ Both models processed the same five frozen AppTek development clips and 473 refe
 
 Recognition time covers audio decoding and chunking after server startup. No vendor charges were incurred. These runs collected text only. Granite supports keyword prompts. A term-recall comparison still requires an annotated glossary. The General American excerpt is a single clip with 61 reference words and 28 submitted speech chunks. Insertions accounted for 57 of Granite's 71 errors there. Per-accent confidence intervals require additional independent groups. The release decision still requires the frozen and prospective comparisons and two passing failure domains.
 
-[Long-recording development diagnostics](long-development.md) track public input, runtime and timestamp coverage. The [adult read-English diagnostic](read-speech-development.md) records matched local Parakeet and Qwen3 results against publisher prompts. The [source audit](../../asr/LICENSES.md#apptek-coverage-audit) records independent-group coverage after accounting for development exposure.
+## Cohere local CPU measurement · 24 November 2026
+
+Cohere Transcribe INT8 processed the same five AppTek development clips. The local sherpa-onnx 2.0.3 configuration returned text, with a pooled WER of 32.98% and a 95% speaker-group interval of 19.84–56.45%. Decoding and recognition took 57.07 seconds across 285.9 audio seconds. The complete local invocation took 82.61 seconds including startup and file verification. The run used four CPU threads in a network-isolated Linux container on an Intel Core Ultra 7 258V and incurred no hosted charges. [Pinned model and configuration](../../asr/README.md#local-cohere-int8-comparison)
+
+[Long-recording development diagnostics](long-development.md) track public input, runtime and timestamp coverage. The [adult read-English diagnostic](read-speech-development.md) records matched local results against publisher prompts. The [source audit](../../asr/LICENSES.md#apptek-coverage-audit) records independent-group coverage after accounting for development exposure.
 
 ## Additional accent sources under review
 
 The Scottish VCTK intake contains 875 private WAVs totaling 6,149 prompt words across 19 adult speakers. The material is staged for verbatim reference review. In the CORAAL Atlanta, Princeville and Valdosta transcripts, 40 primary speakers each have at least 320 words in candidate single-speaker windows. CORAAL product-evaluation rights and clip-level checks are pending. Neither source has entered the frozen scorecard. [Scottish review intake](../../asr/README.md#scottish-reference-review) · [CORAAL source audit](../../asr/LICENSES.md#coraal-metadata-and-transcript-audit)
+
+The NPTEL2020 Pure Set archive spans 970 technical-lecture video IDs and contains 1,000 corrected excerpts. A historical per-video attribution license label is present on 235 excerpts. Those excerpts require source-specific rights and lecturer identity checks before use. [NPTEL2020 source audit](../../asr/LICENSES.md#nptel2020-pure-set-audit)
+
+A 107.5-minute NIST technical webinar and both published 15-minute caption windows are staged locally for long-recording reference review. Its 2,176 timed captions provide a starting point for alignment. The release drift gate still requires verified verbatim references and word anchors. No ASR runs used these windows. [Public long-recording sources](../../asr/LICENSES.md#public-long-recordings-with-publisher-transcripts)

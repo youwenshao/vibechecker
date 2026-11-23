@@ -37,6 +37,7 @@ from .asr_data import (
     validate_splits,
 )
 from .asr_metrics import score
+from .asr_sherpa import CohereTranscribe
 from .registry import sha256
 from .runner import write_report
 
@@ -45,6 +46,7 @@ PRIVATE = ROOT / "eval/data"
 BUILT_IN = (
     "whisper-large-v3",
     "parakeet-tdt-0.6b-v2",
+    "cohere-transcribe-03-2026",
     "scribe-v3",
     "assemblyai-stt-3.7",
     "deepseek-asr",
@@ -135,6 +137,10 @@ def _recognizer(args, client):
         if args.device != "cpu" or args.precision != "int8":
             raise AsrError("unsupported_model_configuration")
         return ParakeetTdtV2(args.model_dir, intra_threads=args.parakeet_threads)
+    if args.candidate == "cohere-transcribe-03-2026":
+        if args.device != "cpu" or args.precision != "int8":
+            raise AsrError("unsupported_model_configuration")
+        return CohereTranscribe(args.model_dir, args.artifact)
     return WhisperLargeV3(args.model_dir, device=args.device, compute_type=args.precision)
 
 

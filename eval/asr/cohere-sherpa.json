@@ -1,0 +1,21 @@
+{
+  "source_model": "CohereLabs/cohere-transcribe-03-2026",
+  "release": "sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
+  "archive_sha256": "bd582588d50685a795dcd2807ab77e11361b8312d96c53884682def45ab4206d",
+  "sherpa_onnx_version": "2.0.3",
+  "files": {
+    "decoder.int8.onnx": "8372ca6c8ff4db8b916ca3592f5c757a715e691b9edec751ba19b29fc854baf9",
+    "encoder.int8.onnx": "cf704f8cfa90e3f0a76f9ffc05998bdf00ba9ae983192c14a85a3a5eb008b367",
+    "encoder.int8.onnx.data": "bcf1b7148c8518ae52df1ad2d2fc2b4e89261ea23e6c874eef1d9f55bcbaa4a3",
+    "tokens.txt": "013ede043ae2480e3a9205cc34550d9686100cc682bacc90f702facdfbb93035"
+  },
+  "settings": {
+    "num_threads": 4,
+    "language": "en",
+    "use_punct": true,
+    "use_itn": true,
+    "decoding_method": "greedy_search",
+    "debug": false,
+    "provider": "cpu"
+  }
+}

@@ -41,6 +41,18 @@
       "word_error_rate": 0.21264367816091953,
       "interval95": [0.11882906677502371, 0.30750117748489214],
       "recognition_seconds": 110.736
+    },
+    "cohere-transcribe-03-2026": {
+      "configuration_sha256": "41a9ecc89b880d2993acdd0b70c91d078ec230053cc6ae30c35c13ef322a1274",
+      "predictions_sha256": "07ce0964c3d21323428ce0c7cb57f287527a9b4395b721a24d06347f2ed9d1b6",
+      "recordings_observed": 48,
+      "blank_transcripts": 0,
+      "substitutions": 82,
+      "insertions": 57,
+      "deletions": 3,
+      "word_error_rate": 0.40804597701149425,
+      "interval95": [0.28237131194169834, 0.5411156186612576],
+      "recognition_seconds": 75.005
     }
   }
 }
