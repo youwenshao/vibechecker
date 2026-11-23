@@ -34,6 +34,8 @@ Recorded before any held-out inference. Include every prior development inventor
 
 ## Metrics and release gates
 
+The local glossary diagnostic uses six authored technical passages and six topical foils. It renders every script with the same two eSpeak NG voice presets. Each passage contains all five supplied terms once and its foil contains none. Supply the same glossary to both scripts in the biased arm. Freeze the generated audio and inventory before decoding. Report exact term recall, extra term matches and raw WER for both arms. These synthetic recordings stay in development and use no hosted processors.
+
 Normalize both references and hypotheses with Unicode NFKC, case folding, standardized apostrophes, punctuation stripping and whitespace collapse. Preserve digits and spoken filler words for WER. Report micro-WER (Levenshtein edit count divided by reference words), including the worst of the five required accent slices and the worst accented slice divided by the General American control. Bootstrap 2,000 draws with replacement at speaker/linked-group level within each slice (seed `20261124`, percentile 95% intervals). Report counts and interval endpoints. Score the raw ASR output before DeepSeek cleanup.
 
 | Held-out measure | Release gate per candidate |

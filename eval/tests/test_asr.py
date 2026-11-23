@@ -143,6 +143,51 @@ def test_missing_held_out_data_cannot_pass_and_report_does_not_contain_text():
     assert "private synthetic reference" not in json.dumps(result)
 
 
+def test_development_glossary_reports_recall_and_foil_insertions():
+    rows = [
+        recording(
+            1,
+            source="synthetic-glossary",
+            accent=None,
+            split="dev",
+            development_only=True,
+            reference="use a Schur complement",
+            terms=["Schur complement"],
+        ),
+        recording(
+            2,
+            source="synthetic-glossary",
+            accent=None,
+            split="dev",
+            development_only=True,
+            reference="use a matrix",
+            terms=["Schur complement"],
+        ),
+    ]
+    predictions = {}
+    for row, plain, biased in zip(
+        rows,
+        ("use a shore complement", "use a matrix"),
+        ("use a Schur complement", "use a Schur complement"),
+        strict=True,
+    ):
+        for arm, transcript in (("plain", plain), ("glossary", biased)):
+            predictions[(row.id, arm)] = Prediction(id=row.id, arm=arm, text=transcript, seconds=1)
+    candidate = Candidate(
+        id="granite-speech-5.0-2b",
+        artifact="a" * 64,
+        domain="local",
+        glossary=True,
+        predictions_file="b" * 64,
+    )
+    result = score(candidate, rows, predictions, validate_splits(rows))
+    assert result["dev_glossary"]["plain"]["recall"] == 0
+    assert result["dev_glossary"]["glossary"]["recall"] == 1
+    assert result["dev_glossary"]["glossary"]["extra_matches"] == 1
+    assert result["glossary"]["glossary"]["reference_terms"] == 0
+    assert result["gates"]["glossary"] is False
+
+
 def test_empty_enforced_report_fails(tmp_path: Path):
     assert main(["report", "--reports", str(tmp_path), "--enforce"]) == 1
     payload = json.loads((tmp_path / "report.json").read_text(encoding="utf8"))

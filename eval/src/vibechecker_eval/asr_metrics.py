@@ -245,6 +245,11 @@ def score(
         "prediction_digest": candidate.predictions_file,
         "domain": candidate.domain,
         "dev_wer": wer(dev, predictions, groups),
+        **(
+            {"dev_glossary": glossary(dev, predictions, groups)}
+            if any(row.terms for row in dev)
+            else {}
+        ),
         "dev_accent_wer": {
             accent: wer([row for row in dev if row.accent == accent], predictions, groups)
             for accent in ACCENTS

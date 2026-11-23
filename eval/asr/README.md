@@ -39,7 +39,7 @@ The command produces `review.json` and the local WAV files. Use the published pr
 
 ## Record model evidence
 
-`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
+`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
@@ -68,6 +68,19 @@ uv run --with sherpa-onnx==2.0.3 python -m vibechecker_eval.asr infer `
   --model-dir artifacts/asr/cohere-transcribe-2b-int8/sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01
 ```
 
+## Local Canary-Qwen Q8 comparison
+
+Verify the weights and native runtime version in [the configuration file](canary-transcribe-cpp.json). The adapter loads the Q8_0 checkpoint with transcribe.cpp 0.4.2 on CPU, checks the native commit, and requests English text. Use four threads and the shared lecture worker VAD. [NVIDIA model and attribution](https://huggingface.co/nvidia/canary-qwen-2.5b) · [Pinned GGUF export](https://huggingface.co/handy-computer/canary-qwen-2.5b-gguf/tree/a4480da236b7d99d7a12186868de021ef4ff5ced)
+
+```powershell
+$canaryArtifact = (Get-FileHash eval/asr/canary-transcribe-cpp.json).Hash.ToLowerInvariant()
+uv run --with transcribe-cpp==0.4.2 python -m vibechecker_eval.asr infer `
+  --inventory eval/data/asr-apptek-five/frozen.json `
+  --audio-root eval/data/asr-apptek-five --output eval/data/asr-apptek-five/canary-q8 `
+  --candidate canary-qwen-2.5b --artifact $canaryArtifact --domain local-linux `
+  --model-dir artifacts/asr/canary-qwen-2.5b-q8
+```
+
 ## Local Granite and Qwen3 comparison
 
 The [asset manifest](llama-cpp.json) pins the x86-64 Linux llama.cpp runtime archive, IBM's Granite Q8_0 with an F16 audio projector, and ggml-org's Qwen3-ASR Q8_0 with a Q8_0 projector. Acquire the listed files at those revisions. Install the locked workspace and FFmpeg before entering the network-isolated environment. The launcher verifies all three assets for the chosen model, starts an in-memory loopback server with logging disabled, passes the development inventory to `infer`, and stops the server when the comparison ends. Four CPU threads, one slot, deterministic decoding and the 30-second VAD cap apply to both candidates. The saved configuration digest is the `artifact` in `candidate.json`. [IBM model card](https://huggingface.co/ibm-granite/granite-speech-5.0-2b) · [Qwen3-ASR GGUF](https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF) · [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b12651)
@@ -82,6 +95,17 @@ uv run --offline --no-sync python ops/media/llama_asr_eval.py granite-speech-5.0
 ```
 
 Run Qwen3-ASR with the same inventory and runtime archive, the `qwen3-asr-1.7b` candidate, its own model directory, and a fresh output directory. Both configurations return text. The Granite request adds a keyword list for recordings with an annotated glossary. The five-clip AppTek inventory has no glossary annotations. Word alignment and a glossary comparison on technical lectures still need separate evaluation.
+
+## Local glossary diagnostic
+
+With eSpeak NG 1.51 and FFmpeg available, render the authored technical scripts and topical foils. The script checks exact glossary coverage before writing the WAVs. The generated inventory has two synthetic voice groups, and every row is restricted to local development.
+
+```powershell
+uv run python ops/media/asr_glossary_dev.py eval/data/asr-synthetic-glossary
+uv run python -m vibechecker_eval.asr freeze eval/data/asr-synthetic-glossary/inventory.json eval/data/asr-synthetic-glossary/frozen.json
+```
+
+Run glossary-capable candidates on the frozen inventory using their usual `infer` commands or local model launchers. `infer` automatically runs both arms on recordings with glossary terms. The `dev_glossary` report field records term recall, extra matches and WER. The held-out glossary fields use their own comparison.
 
 ## Local long-recording diagnostics
 

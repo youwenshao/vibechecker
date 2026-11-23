@@ -38,6 +38,7 @@ from .asr_data import (
 )
 from .asr_metrics import score
 from .asr_sherpa import CohereTranscribe
+from .asr_transcribe_cpp import CanaryQwen
 from .registry import sha256
 from .runner import write_report
 
@@ -47,6 +48,7 @@ BUILT_IN = (
     "whisper-large-v3",
     "parakeet-tdt-0.6b-v2",
     "cohere-transcribe-03-2026",
+    "canary-qwen-2.5b",
     "scribe-v3",
     "assemblyai-stt-3.7",
     "deepseek-asr",
@@ -141,6 +143,10 @@ def _recognizer(args, client):
         if args.device != "cpu" or args.precision != "int8":
             raise AsrError("unsupported_model_configuration")
         return CohereTranscribe(args.model_dir, args.artifact)
+    if args.candidate == "canary-qwen-2.5b":
+        if args.device != "cpu" or args.precision != "int8":
+            raise AsrError("unsupported_model_configuration")
+        return CanaryQwen(args.model_dir, args.artifact)
     return WhisperLargeV3(args.model_dir, device=args.device, compute_type=args.precision)
 
 
@@ -275,6 +281,27 @@ def _markdown(report):
         for name, result in developed.items():
             rates = [percent(slice_["rate"]) for slice_ in result["dev_accent_wer"].values()]
             lines.append(f"| {name} | " + " | ".join(rates) + " |")
+    glossary_runs = {
+        name: result["dev_glossary"]
+        for name, result in developed.items()
+        if "dev_glossary" in result and result["dev_glossary"]["glossary"]["wer"]["recordings"]
+    }
+    if glossary_runs:
+        lines += [
+            "",
+            "## Development glossary",
+            "",
+            "| Candidate | Clips off / on | Recall off / on | Extra matches off / on | WER off / on |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for name, runs in glossary_runs.items():
+            plain, biased = runs["plain"], runs["glossary"]
+            lines.append(
+                f"| {name} | {plain['wer']['recordings']} / {biased['wer']['recordings']} | "
+                f"{percent(plain['recall'])} / {percent(biased['recall'])} | "
+                f"{plain['extra_matches']} / {biased['extra_matches']} | "
+                f"{percent(plain['wer']['rate'])} / {percent(biased['wer']['rate'])} |"
+            )
     lines += [
         "",
         (

@@ -25,6 +25,7 @@ SOURCES = (
     "edacc",
     "svarah",
     "speechocean762",
+    "synthetic-glossary",
     "nptel",
     "coraal-atl",
     "coraal-vld",
@@ -111,6 +112,10 @@ class Recording(Record):
             raise ValueError("development-only recordings cannot be held out")
         if self.source == "speechocean762" and (not self.development_only or self.allowed_hosted):
             raise ValueError("Speechocean762 is restricted to local development diagnostics")
+        if self.source == "synthetic-glossary" and (
+            not self.development_only or self.allowed_hosted
+        ):
+            raise ValueError("synthetic glossary recordings are restricted to local development")
         if (not self.reference.strip()) != (self.kind == "silence"):
             raise ValueError("expected an empty reference for silence and speech words otherwise")
         if self.kind == "silence" and self.terms:

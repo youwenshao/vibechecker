@@ -1,0 +1,16 @@
+{
+  "source_model": "nvidia/canary-qwen-2.5b",
+  "repository": "handy-computer/canary-qwen-2.5b-gguf",
+  "revision": "a4480da236b7d99d7a12186868de021ef4ff5ced",
+  "weights": "canary-qwen-2.5b-Q8_0.gguf",
+  "weights_sha256": "d89aad1285d5bd5aa441c464d3a4cf37bd5474f70705408e71558d8627415b34",
+  "runtime_version": "0.4.2",
+  "native_commit": "275cd50",
+  "backend": "cpu",
+  "threads": 4,
+  "decode": {
+    "task": "transcribe",
+    "language": "en",
+    "timestamps": "none"
+  }
+}
