@@ -14,11 +14,12 @@ from pydantic import ValidationError
 from starlette.responses import JSONResponse, StreamingResponse
 from vibechecker_media.envelope import seal_media
 from vibechecker_media.generated_transcription_request import TranscriptionJobRequest
-from vibechecker_media.release import read_release
+from vibechecker_media.release import Release, read_release
 
 from .generated_transcription_event import TranscriptionEvent
 
 COLLECTION = "/v1/transcriptions"
+CAPABILITIES = f"{COLLECTION}/capabilities"
 ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 EVENTS = re.compile(f"{COLLECTION}/{ID}/events")
 OWNER = re.compile(ID)
@@ -34,9 +35,12 @@ class MediaStore(Protocol):
 
 
 class SupabaseMediaStore:
-    def __init__(self, endpoint: str, token: str, key: bytes, allowance_seconds: int):
+    def __init__(
+        self, endpoint: str, token: str, key: bytes, allowance_seconds: int, release: Release
+    ):
         self.key = key
         self.allowance_seconds = allowance_seconds
+        self.release = release
         headers = {"apikey": token}
         if not token.startswith("sb_secret_"):
             headers["Authorization"] = f"Bearer {token}"
@@ -57,9 +61,13 @@ class SupabaseMediaStore:
             key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
             if not 0 < seconds < 2**31 or len(key) != 32:
                 raise ValueError
-            read_release(os.environ["MEDIA_RELEASE_REPORT"])
+            release = read_release(os.environ["MEDIA_RELEASE_REPORT"])
             return cls(
-                os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"], key, seconds
+                os.environ["SUPABASE_URL"],
+                os.environ["SUPABASE_SERVICE_ROLE_KEY"],
+                key,
+                seconds,
+                release,
             )
         except (KeyError, ValueError):
             return None
@@ -141,6 +149,20 @@ def _event(job_id: str, row: dict | None):
 
 
 def register_media_routes(app: FastAPI):
+    @app.get(CAPABILITIES)
+    async def capabilities():
+        store = app.state.media
+        if not isinstance(store, SupabaseMediaStore):
+            return JSONResponse({"code": "media_unavailable"}, status_code=503)
+        return JSONResponse(
+            {
+                "monthlyAudioSeconds": store.allowance_seconds,
+                "primary": store.release.primary,
+                "fallback": store.release.fallback,
+            },
+            headers={"cache-control": "no-store"},
+        )
+
     @app.post(COLLECTION)
     async def enqueue(request: Request):
         store: MediaStore | None = app.state.media

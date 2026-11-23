@@ -1,4 +1,5 @@
 import { InferenceEvent, type Mode, type SentenceScore } from "@vibechecker/contracts";
+import { readNdjson } from "../ndjson";
 import { env, signedHeaders } from "../server/security";
 
 interface Routing {
@@ -97,31 +98,6 @@ export function validScore(score: Extract<InferenceEvent, { type: "result" }>["r
       validSentences(text, score.sentences!) : !score.sentences?.length);
 }
 
-export async function* events(stream: ReadableStream<Uint8Array>) {
-  const reader = stream.getReader();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let tail = "";
-  const parse = (line: string) => {
-    if (line.length > 1024 * 1024) throw Error("Oversized event");
-    const event = InferenceEvent.parse(JSON.parse(line));
-    return event;
-  };
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      tail += decoder.decode(value, { stream: true });
-      let end;
-      while ((end = tail.indexOf("\n")) >= 0) {
-        if (end) yield parse(tail.slice(0, end));
-        tail = tail.slice(end + 1);
-      }
-      if (tail.length > 1024 * 1024) throw Error("Oversized event");
-    }
-    tail += decoder.decode();
-    if (tail.trim()) yield parse(tail);
-  } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
+export function events(stream: ReadableStream<Uint8Array>) {
+  return readNdjson(stream, InferenceEvent.parse);
 }

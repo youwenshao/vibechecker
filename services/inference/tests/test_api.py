@@ -8,7 +8,9 @@ from vibechecker_engine import Refusal
 from vibechecker_engine.text import validate
 from vibechecker_inference.app import create_app
 from vibechecker_inference.auth import MEDIA_HEADROOM_PATH, Authenticator, signature, signed_headers
+from vibechecker_inference.media import CAPABILITIES, SupabaseMediaStore
 from vibechecker_inference.scheduler import Busy, Scheduler
+from vibechecker_media.release import Release
 
 KEY = b"a" * 32
 PATH = "/v1/analyze"
@@ -99,6 +101,25 @@ def test_signed_transcription_accepts_only_own_upload_and_binds_stream_owner():
         stream = c.get(path, headers=headers)
         assert stream.headers["cache-control"] == "no-store"
         assert stream.json() == {"type": "done", "jobId": job}
+
+
+def test_transcription_capabilities_require_a_signed_configured_endpoint():
+    with client() as c:
+        assert c.get(CAPABILITIES).status_code == 403
+        assert (
+            c.get(CAPABILITIES, headers=signed_headers(KEY, "GET", CAPABILITIES, b"")).status_code
+            == 503
+        )
+    store = SupabaseMediaStore(
+        "http://test", "local-test", KEY, 1500, Release("fixture", "scribe-v3", "whisper-large-v3")
+    )
+    with client(media_store=store) as c:
+        result = c.get(CAPABILITIES, headers=signed_headers(KEY, "GET", CAPABILITIES, b""))
+    assert result.json() == {
+        "primary": "scribe-v3",
+        "fallback": "whisper-large-v3",
+        "monthlyAudioSeconds": 1500,
+    }
 
 
 def test_health_and_shared_signature():

@@ -16,7 +16,14 @@ from vibechecker_engine.text import prepare
 from .auth import MEDIA_HEADROOM_PATH, Authenticator, signed_headers
 from .generated_event import InferenceEvent
 from .generated_request import AnalyzeRequest
-from .media import COLLECTION, EVENTS, MediaStore, SupabaseMediaStore, register_media_routes
+from .media import (
+    CAPABILITIES,
+    COLLECTION,
+    EVENTS,
+    MediaStore,
+    SupabaseMediaStore,
+    register_media_routes,
+)
 from .scheduler import Busy, Scheduler
 
 MAX_BODY = 800_128
@@ -106,7 +113,7 @@ def create_app(
         path = request.url.path
         media_events = EVENTS.fullmatch(path) is not None
         if (
-            path not in {"/v1/analyze", "/v1/health", COLLECTION, MEDIA_HEADROOM_PATH}
+            path not in {"/v1/analyze", "/v1/health", COLLECTION, CAPABILITIES, MEDIA_HEADROOM_PATH}
             and not media_events
         ):
             return Response(status_code=404)

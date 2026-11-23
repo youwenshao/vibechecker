@@ -1,9 +1,9 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { env } from "./security";
 
-function keyEncryptionKey() {
-  const key = Buffer.from(env("ESSAY_KEK"), "base64");
-  if (key.length !== 32) throw Error("Invalid essay key");
+function keyEncryptionKey(name: "ESSAY_KEK" | "MEDIA_KEK" = "ESSAY_KEK") {
+  const key = Buffer.from(env(name), "base64");
+  if (key.length !== 32) throw Error("Invalid encryption key");
   return key;
 }
 
@@ -39,4 +39,11 @@ export function decryptEssay(value: Envelope, id: string, owner: string) {
     open(value.wrapped, keyEncryptionKey(), "key/" + context),
     "essay/" + context,
   ).toString("utf8");
+}
+
+export function decryptTranscript(value: Envelope, id: string, owner: string) {
+  if (value.v !== 1) throw Error("Unknown envelope");
+  const context = `transcript/${owner}/${id}`;
+  const dataKey = open(value.wrapped, keyEncryptionKey("MEDIA_KEK"), `key/${context}`);
+  return open(value.ciphertext, dataKey, context).toString("utf8");
 }

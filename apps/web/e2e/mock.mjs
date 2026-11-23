@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { createHash, randomUUID } from "node:crypto";
+import { handleMedia } from "./media.mjs";
 
 const engineVersion = "e2e-quick";
 const stored = new Map();
@@ -20,10 +21,12 @@ const result = {
 };
 
 createServer(async (req, res) => {
-  const { pathname, searchParams } = new URL(req.url, "http://127.0.0.1");
+  const url = new URL(req.url, "http://127.0.0.1");
+  const { pathname, searchParams } = url;
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
-  const raw = Buffer.concat(chunks).toString();
+  const bytes = Buffer.concat(chunks);
+  const raw = bytes.toString();
   if (pathname.endsWith("/v1/analyze")) {
     const { text, mode } = JSON.parse(raw);
     const event = (value) => res.write(JSON.stringify(value) + "\n");
@@ -70,6 +73,7 @@ createServer(async (req, res) => {
   };
   const input = raw && req.headers["content-type"]?.includes("json") ? JSON.parse(raw) : {};
   const user = users.get(tokens.get(req.headers.authorization?.slice(7)));
+  if (await handleMedia(req, res, url, bytes, json, input, user)) return;
   if(pathname.startsWith("/auth/v1/admin/users/")) {
     const id=pathname.split("/").at(-1);
     if(req.method==="GET") return json(users.get(id));
@@ -130,7 +134,11 @@ createServer(async (req, res) => {
     case "/siteverify": {
       const params = new URLSearchParams(raw);
       const token = req.headers["content-type"]?.includes("application/json") ? JSON.parse(raw).response : params.get("response");
-      return json({ success: ["browser-test-token", "browser-deep-token","auth-test-token"].includes(token), hostname: "127.0.0.1", action: token==="auth-test-token" ? "auth_check" : token === "browser-deep-token" ? "deep_check" : "quick_check" });
+      const action = {
+        "browser-test-token": "quick_check", "browser-deep-token": "deep_check",
+        "auth-test-token": "auth_check", "lecture-test-token": "transcriptions_check",
+      }[token];
+      return json({ success: Boolean(action), hostname: "127.0.0.1", action });
     }
     case "/rest/v1/rpc/device_usage": return json(usage.get(input.p_device)??{quick:0,deep:0});
     case "/rest/v1/rpc/check_quota": {

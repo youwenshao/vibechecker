@@ -1,4 +1,5 @@
 node_modules/
+apps/web/public/media-assets/
 .next/
 .venv/
 __pycache__/

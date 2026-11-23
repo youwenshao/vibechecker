@@ -12,6 +12,7 @@ const env = {
   SUPABASE_URL: mock,
   SUPABASE_PUBLISHABLE_KEY: "local-publishable-test-key",
   ESSAY_KEK: Buffer.alloc(32,7).toString("base64"),
+  MEDIA_KEK: Buffer.alloc(32,8).toString("base64"),
   SUPABASE_SERVICE_ROLE_KEY: "local-test-only",
   CHECKS_SECRET: "e2e-only-device-signing-secret-32-bytes",
   INFERENCE_HMAC_SECRET: "e2e-only-inference-signing-secret-32-bytes",

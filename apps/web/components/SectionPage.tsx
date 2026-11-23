@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { Masthead, SiteFooter } from "./Chrome";
+import { Masthead, SiteFooter, type NavSection } from "./Chrome";
 
 export async function SectionPage({
   locale,
@@ -9,7 +9,7 @@ export async function SectionPage({
   children,
 }: {
   locale: string;
-  current?: "history" | "methodology";
+  current?: NavSection;
   className?: string;
   children: ReactNode;
 }) {

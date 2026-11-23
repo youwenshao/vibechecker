@@ -1,5 +1,5 @@
 "use client";
-import type { Mode } from "@vibechecker/contracts";
+import type { VerificationMode } from "../lib/server/security";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -10,7 +10,7 @@ type Turnstile = {
 };
 declare global { interface Window { turnstile?: Turnstile } }
 
-export function Verification({ mode, onToken }: { mode: Mode | "auth"; onToken: (token: string) => void }) {
+export function Verification({ mode, onToken }: { mode: VerificationMode; onToken: (token: string) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
