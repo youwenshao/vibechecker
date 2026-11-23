@@ -4,6 +4,22 @@
   "release_ready": false,
   "selected_voice": null,
   "candidates": {},
+  "development_probes": {
+    "eleven_v4": {
+      "script_characters": 114,
+      "matching_aligned_characters": 114,
+      "last_aligned_seconds": 8.0,
+      "client_wall_seconds": 4.095,
+      "reported_credits": 46
+    },
+    "eleven_flash_v2_5": {
+      "script_characters": 114,
+      "matching_aligned_characters": 114,
+      "last_aligned_seconds": 7.662,
+      "client_wall_seconds": 0.57,
+      "reported_credits": 23
+    }
+  },
   "missing_evidence": [
     "measured_candidate_configurations",
     "student_listener_preferences",

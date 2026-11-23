@@ -1,0 +1,151 @@
+"""TTS adapters with native character timing and approved stock voices."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import unicodedata
+from dataclasses import dataclass
+from typing import Literal
+
+import httpx
+
+from .study_video import Caption
+
+ELEVENLABS_GEORGE = "JBFqnCBsd6RMkjVDRZzb"
+ElevenModel = Literal["eleven_v4", "eleven_flash_v2_5"]
+
+
+class NarrationError(Exception):
+    """Fixed provider or alignment failure without audio, text or URLs."""
+
+    def __init__(self, code: str, character_credits: int | None = None):
+        super().__init__(code)
+        self.character_credits = character_credits
+
+
+@dataclass(frozen=True, repr=False)
+class TimedSpeech:
+    mp3: bytes
+    captions: tuple[Caption, ...]
+    character_credits: int | None
+
+
+def _display_columns(character: str) -> int:
+    return 2 if unicodedata.east_asian_width(character) in {"F", "W"} else 1
+
+
+def _caption_break(text: str, start: int) -> int:
+    last_break, columns = start, 0
+    for index in range(start, len(text)):
+        char = text[index]
+        width = _display_columns(char)
+        columns += width
+        if columns > 54:
+            return last_break if last_break > start else index
+        if char.isspace() or width > 1:
+            last_break = index + 1
+        if columns >= 22 and char in ".!?。！？":
+            return index + 1
+    return len(text)
+
+
+def character_captions(text: str, alignment: dict) -> tuple[Caption, ...]:
+    try:
+        characters = alignment["characters"]
+        starts = alignment["character_start_times_seconds"]
+        ends = alignment["character_end_times_seconds"]
+        if (
+            not isinstance(characters, list)
+            or len(characters) != len(text)
+            or "".join(characters) != text
+            or len(characters) != len(starts)
+            or len(characters) != len(ends)
+        ):
+            raise ValueError
+        previous_start = previous_end = 0.0
+        for start, end in zip(starts, ends, strict=True):
+            if (
+                type(start) not in (float, int)
+                or type(end) not in (float, int)
+                or not previous_start <= start <= end <= 90.1
+                or end < previous_end
+            ):
+                raise ValueError
+            previous_start, previous_end = start, end
+    except (KeyError, TypeError, ValueError):
+        raise NarrationError("caption_timing_unavailable") from None
+
+    captions: list[Caption] = []
+    first = 0
+    while first < len(text):
+        stop = _caption_break(text, first)
+        content = text[first:stop]
+        body = content.strip()
+        if body:
+            head = first + len(content) - len(content.lstrip())
+            tail = first + len(content.rstrip()) - 1
+            start_ms = max(round(starts[head] * 1000), captions[-1].end_ms if captions else 0)
+            end_ms = round(ends[tail] * 1000)
+            if end_ms - start_ms >= 20:
+                captions.append(Caption(start_ms, end_ms, body))
+            elif captions:
+                previous = captions[-1]
+                captions[-1] = Caption(
+                    previous.start_ms, max(previous.end_ms, end_ms), previous.text + " " + body
+                )
+            else:
+                raise NarrationError("caption_timing_unavailable")
+        first = stop
+    if not captions:
+        raise NarrationError("caption_timing_unavailable")
+    return tuple(captions)
+
+
+class ElevenLabsNarration:
+    def __init__(self, client: httpx.Client, key: str, model: ElevenModel):
+        if model not in {"eleven_v4", "eleven_flash_v2_5"}:
+            raise NarrationError("model_unavailable")
+        self.client, self.key, self.model = client, key, model
+
+    def synthesize(self, text: str, *, locale: Literal["en", "zh-HK"]) -> TimedSpeech:
+        text = text.strip()
+        if not text or len(text) > 280:
+            raise NarrationError("invalid_narration")
+        if locale != "en" and (locale != "zh-HK" or self.model != "eleven_v4"):
+            raise NarrationError("language_unavailable")
+        language = "en" if locale == "en" else "yue"
+        if self.model == "eleven_v4":
+            url = "https://api.elevenlabs.io/v1/text-to-dialogue/with-timestamps"
+            request = {"inputs": [{"text": text, "voice_id": ELEVENLABS_GEORGE}]}
+        else:
+            url = f"https://api.elevenlabs.io/v1/text-to-speech/{ELEVENLABS_GEORGE}/with-timestamps"
+            request = {"text": text}
+        try:
+            response = self.client.post(
+                url,
+                params={"output_format": "mp3_44100_128"},
+                follow_redirects=False,
+                headers={"xi-api-key": self.key},
+                json={"model_id": self.model, "language_code": language, **request},
+            )
+            response.raise_for_status()
+        except httpx.HTTPError:
+            raise NarrationError("narration_provider_unavailable") from None
+        cost = response.headers.get("character-cost", "")
+        credits = int(cost) if cost.isascii() and cost.isdigit() and len(cost) <= 6 else None
+        try:
+            data = response.json()
+            encoded = data["audio_base64"]
+            if not isinstance(encoded, str) or len(encoded) > 2_000_000:
+                raise ValueError
+            mp3 = base64.b64decode(encoded, validate=True)
+            if not mp3:
+                raise ValueError
+        except (binascii.Error, KeyError, TypeError, ValueError):
+            raise NarrationError("narration_provider_response", credits) from None
+        try:
+            captions = character_captions(text, data.get("alignment"))
+        except NarrationError:
+            raise NarrationError("caption_timing_unavailable", credits) from None
+        return TimedSpeech(mp3, captions, credits)
