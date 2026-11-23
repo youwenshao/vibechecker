@@ -1,0 +1,536 @@
+{
+  "version": "tts-v0-scripts-1",
+  "scripts": [
+    {
+      "id": "geometric-series",
+      "split": "development",
+      "subject": "math",
+      "language": "en",
+      "text": "A geometric series adds terms that change by a common ratio. If the ratio is one half, the infinite series starting at one converges to two.",
+      "terms": [
+        [
+          "geometric series"
+        ],
+        [
+          "common ratio"
+        ],
+        [
+          "one half",
+          "1/2",
+          "0.5"
+        ],
+        [
+          "two",
+          "2"
+        ]
+      ]
+    },
+    {
+      "id": "coordinate-basis",
+      "split": "development",
+      "subject": "math",
+      "language": "en",
+      "text": "A basis represents every vector as a linear combination of independent directions. A change of basis leaves the vector itself unchanged.",
+      "terms": [
+        [
+          "basis"
+        ],
+        [
+          "linear combination"
+        ],
+        [
+          "independent directions"
+        ]
+      ]
+    },
+    {
+      "id": "probability-complement",
+      "split": "development",
+      "subject": "math",
+      "language": "en",
+      "text": "The complement of an event contains all outcomes outside that event. If an event has probability zero point three, its complement has probability zero point seven.",
+      "terms": [
+        [
+          "complement"
+        ],
+        [
+          "probability"
+        ],
+        [
+          "zero point three",
+          "0.3"
+        ],
+        [
+          "zero point seven",
+          "0.7"
+        ]
+      ]
+    },
+    {
+      "id": "matrix-rank",
+      "split": "development",
+      "subject": "math",
+      "language": "en",
+      "text": "Gaussian elimination reduces a matrix to row echelon form. The number of pivots gives the matrix rank.",
+      "terms": [
+        [
+          "Gaussian elimination"
+        ],
+        [
+          "row echelon form"
+        ],
+        [
+          "pivots"
+        ],
+        [
+          "matrix rank"
+        ]
+      ]
+    },
+    {
+      "id": "breadth-first",
+      "split": "development",
+      "subject": "computing",
+      "language": "en",
+      "text": "Breadth-first search explores a graph one layer at a time. A queue keeps the vertices in the order they were discovered.",
+      "terms": [
+        [
+          "breadth-first search"
+        ],
+        [
+          "queue"
+        ],
+        [
+          "vertices"
+        ]
+      ]
+    },
+    {
+      "id": "sql-join",
+      "split": "development",
+      "subject": "computing",
+      "language": "en",
+      "text": "A SQL inner join returns pairs of rows that match the join condition. If one key occurs twice on each side, that key contributes four pairs.",
+      "terms": [
+        [
+          "SQL",
+          "S Q L",
+          "sequel"
+        ],
+        [
+          "inner join"
+        ],
+        [
+          "join condition"
+        ],
+        [
+          "four",
+          "4"
+        ]
+      ]
+    },
+    {
+      "id": "hash-map",
+      "split": "development",
+      "subject": "computing",
+      "language": "en",
+      "text": "A hash map uses a hash function to choose a bucket for a key. A collision occurs when distinct keys reach the same bucket.",
+      "terms": [
+        [
+          "hash map",
+          "hashmap"
+        ],
+        [
+          "hash function"
+        ],
+        [
+          "collision"
+        ]
+      ]
+    },
+    {
+      "id": "transport",
+      "split": "development",
+      "subject": "computing",
+      "language": "en",
+      "text": "TCP delivers a byte stream in order. Sequence numbers locate missing bytes so a sender can retransmit them.",
+      "terms": [
+        [
+          "TCP",
+          "T C P"
+        ],
+        [
+          "byte stream"
+        ],
+        [
+          "sequence numbers"
+        ],
+        [
+          "retransmit"
+        ]
+      ]
+    },
+    {
+      "id": "acidity",
+      "split": "development",
+      "subject": "science",
+      "language": "en",
+      "text": "The pH scale is logarithmic. A drop from pH six to pH five represents ten times the hydrogen ion activity.",
+      "terms": [
+        [
+          "pH",
+          "p h"
+        ],
+        [
+          "logarithmic"
+        ],
+        [
+          "six",
+          "6"
+        ],
+        [
+          "five",
+          "5"
+        ],
+        [
+          "hydrogen ion activity"
+        ]
+      ]
+    },
+    {
+      "id": "electrical-resistance",
+      "split": "development",
+      "subject": "science",
+      "language": "en",
+      "text": "Ohm's law relates voltage, current and resistance. A three-ohm resistor carrying two amperes has a voltage drop of six volts.",
+      "terms": [
+        [
+          "Ohm's law",
+          "ohms law"
+        ],
+        [
+          "three ohm",
+          "3 ohm"
+        ],
+        [
+          "two amperes",
+          "2 amperes",
+          "2 amps"
+        ],
+        [
+          "six volts",
+          "6 volts"
+        ]
+      ]
+    },
+    {
+      "id": "cell-division",
+      "split": "development",
+      "subject": "science",
+      "language": "en",
+      "text": "In mitosis, chromosomes separate into two daughter nuclei. Cytokinesis then divides the cytoplasm.",
+      "terms": [
+        [
+          "mitosis"
+        ],
+        [
+          "daughter nuclei"
+        ],
+        [
+          "cytokinesis"
+        ],
+        [
+          "cytoplasm"
+        ]
+      ]
+    },
+    {
+      "id": "momentum",
+      "split": "development",
+      "subject": "science",
+      "language": "en",
+      "text": "Momentum is mass times velocity. In an isolated system, the total momentum before a collision equals the total momentum after it.",
+      "terms": [
+        [
+          "momentum"
+        ],
+        [
+          "velocity"
+        ],
+        [
+          "isolated system"
+        ],
+        [
+          "collision"
+        ]
+      ]
+    },
+    {
+      "id": "eigensystem",
+      "split": "held_out",
+      "subject": "math",
+      "language": "en",
+      "text": "An eigenvector keeps its direction when a matrix acts on it. The eigenvalue is the factor that scales the vector, and that factor can be negative.",
+      "terms": [
+        [
+          "eigenvector",
+          "eigen vector"
+        ],
+        [
+          "eigenvalue",
+          "eigen value"
+        ]
+      ]
+    },
+    {
+      "id": "riemann-sum",
+      "split": "held_out",
+      "subject": "math",
+      "language": "en",
+      "text": "A Riemann sum approximates an integral using rectangles. Refining the partition can bring the sum closer to the area under the curve.",
+      "terms": [
+        [
+          "Riemann sum",
+          "Riemann's sum"
+        ],
+        [
+          "integral"
+        ],
+        [
+          "partition"
+        ]
+      ]
+    },
+    {
+      "id": "bayes-rule",
+      "split": "held_out",
+      "subject": "math",
+      "language": "en",
+      "text": "Bayes' rule combines a prior probability and a likelihood. The resulting posterior probability incorporates the new observation.",
+      "terms": [
+        [
+          "Bayes' rule",
+          "Bayes rule",
+          "Bayes's rule"
+        ],
+        [
+          "prior probability"
+        ],
+        [
+          "likelihood"
+        ],
+        [
+          "posterior probability"
+        ]
+      ]
+    },
+    {
+      "id": "dispersion",
+      "split": "held_out",
+      "subject": "math",
+      "language": "en",
+      "text": "Standard deviation measures spread around the mean. Two data sets can have the same mean and different variances.",
+      "terms": [
+        [
+          "standard deviation"
+        ],
+        [
+          "mean"
+        ],
+        [
+          "variances"
+        ],
+        [
+          "two",
+          "2"
+        ]
+      ]
+    },
+    {
+      "id": "complexity",
+      "split": "held_out",
+      "subject": "computing",
+      "language": "en",
+      "text": "Binary search on a sorted array takes logarithmic time. Each comparison halves the remaining search space.",
+      "terms": [
+        [
+          "binary search"
+        ],
+        [
+          "sorted array"
+        ],
+        [
+          "logarithmic time"
+        ],
+        [
+          "search space"
+        ]
+      ]
+    },
+    {
+      "id": "cryptographic-hash",
+      "split": "held_out",
+      "subject": "computing",
+      "language": "en",
+      "text": "SHA-256 maps a message to a 256-bit digest. A digest can help detect a change to the message.",
+      "terms": [
+        [
+          "SHA-256",
+          "S H A 256",
+          "SHA two fifty-six",
+          "SHA two hundred fifty-six",
+          "SHA two hundred and fifty-six"
+        ],
+        [
+          "256 bit",
+          "two hundred fifty-six bit",
+          "two hundred and fifty-six bit",
+          "two fifty-six bit"
+        ],
+        [
+          "digest"
+        ]
+      ]
+    },
+    {
+      "id": "character-encoding",
+      "split": "held_out",
+      "subject": "computing",
+      "language": "en",
+      "text": "Unicode assigns code points to characters. UTF-8 encodes those code points as one to four bytes.",
+      "terms": [
+        [
+          "Unicode",
+          "uni code"
+        ],
+        [
+          "code points",
+          "codepoints"
+        ],
+        [
+          "UTF-8",
+          "U T F 8",
+          "UTF eight",
+          "U T F eight"
+        ],
+        [
+          "one to four",
+          "1 to 4"
+        ]
+      ]
+    },
+    {
+      "id": "deadlock",
+      "split": "held_out",
+      "subject": "computing",
+      "language": "en",
+      "text": "A deadlock can occur when each process holds a resource that another process is waiting for. Requiring a consistent lock order can break that cycle.",
+      "terms": [
+        [
+          "deadlock",
+          "dead lock"
+        ],
+        [
+          "resource"
+        ],
+        [
+          "lock order"
+        ]
+      ]
+    },
+    {
+      "id": "diffraction",
+      "split": "held_out",
+      "subject": "science",
+      "language": "en",
+      "text": "Diffraction spreads a wave through a narrow aperture. For the same wavelength, a smaller opening produces a wider diffraction pattern.",
+      "terms": [
+        [
+          "diffraction"
+        ],
+        [
+          "aperture"
+        ],
+        [
+          "wavelength",
+          "wave length"
+        ],
+        [
+          "diffraction pattern"
+        ]
+      ]
+    },
+    {
+      "id": "photosynthesis",
+      "split": "held_out",
+      "subject": "science",
+      "language": "en",
+      "text": "Chlorophyll absorbs light in photosynthesis. In the Calvin cycle, the plant uses captured energy to help fix carbon dioxide.",
+      "terms": [
+        [
+          "chlorophyll"
+        ],
+        [
+          "photosynthesis"
+        ],
+        [
+          "Calvin cycle"
+        ],
+        [
+          "carbon dioxide"
+        ]
+      ]
+    },
+    {
+      "id": "elastic-modulus",
+      "split": "held_out",
+      "subject": "science",
+      "language": "en",
+      "text": "Young's modulus is the ratio of tensile stress to tensile strain in the linear elastic range. A stiffer material usually has a larger modulus.",
+      "terms": [
+        [
+          "Young's modulus",
+          "Youngs modulus",
+          "Young modulus"
+        ],
+        [
+          "tensile stress"
+        ],
+        [
+          "tensile strain"
+        ],
+        [
+          "linear elastic range"
+        ]
+      ]
+    },
+    {
+      "id": "half-life",
+      "split": "held_out",
+      "subject": "science",
+      "language": "en",
+      "text": "A radioactive isotope has a half-life of six hours. After twelve hours, the expected undecayed fraction is one quarter.",
+      "terms": [
+        [
+          "radioactive isotope"
+        ],
+        [
+          "half-life"
+        ],
+        [
+          "six hours",
+          "6 hours"
+        ],
+        [
+          "twelve hours",
+          "12 hours"
+        ],
+        [
+          "one quarter",
+          "1/4",
+          "0.25"
+        ]
+      ]
+    }
+  ]
+}

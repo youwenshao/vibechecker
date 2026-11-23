@@ -2,6 +2,8 @@
 
 **Release eligibility is closed.** The [RFC-008 protocol](../../../docs/rfcs/008-narrated-study-videos.md) defines the candidate comparisons. There are no held-out voice results and no selected voice or quota.
 
+The [frozen English script bank](../../tts/README.md) contains 12 development and 12 held-out scripts with accepted technical-term and number spellings.
+
 | Measure | Evidence |
 | --- | --- |
 | Student blind pairwise preference | Pending candidate synthesis and listener study |
