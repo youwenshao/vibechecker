@@ -1,0 +1,39 @@
+name: AutoCUSIS catalog refresh
+on:
+  schedule:
+    - cron: '15 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autocusis-catalog
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate the pinned catalog and refresh the snapshot
+        env:
+          CUSIS_DATABASE_URL: ${{ secrets.CUSIS_DATABASE_URL }}
+        run: |
+          if [[ -n "$CUSIS_DATABASE_URL" ]]; then
+            pnpm cusis:ingest --apply --report prerequisite-coverage.md
+          else
+            pnpm cusis:ingest --report prerequisite-coverage.md
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autocusis-prerequisite-coverage
+          path: prerequisite-coverage.md

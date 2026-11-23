@@ -69,3 +69,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter '@vibechecker/autocusis...' --if-present run typecheck
       - run: pnpm --filter '@vibechecker/autocusis...' --if-present run test
+      - name: Verify catalog transactions and reader roles
+        run: |
+          DB=$(docker run --rm -d -p 127.0.0.1::5432 -e POSTGRES_PASSWORD=local-cusis-test \
+            supabase/postgres:17.12.0.002 postgres -c 'listen_addresses=*')
+          trap 'docker stop "$DB" >/dev/null' EXIT
+          for attempt in {1..60}; do
+            docker exec "$DB" pg_isready -h 127.0.0.1 -U postgres -d postgres -q && break
+            sleep 1
+          done
+          docker exec -i "$DB" psql -Xq -v ON_ERROR_STOP=1 -U supabase_admin -d postgres < supabase/migrations/*_cusis_catalog.sql
+          address=$(docker port "$DB" 5432/tcp)
+          export CUSIS_TEST_DATABASE_URL="postgresql://postgres:local-cusis-test@$address/postgres?sslmode=disable"
+          pnpm --filter @vibechecker/cusis-ingest exec vitest run src/store.integration.test.ts

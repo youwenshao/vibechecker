@@ -1,7 +1,7 @@
 project_id = "vibechecker"
 [api]
 port = 54321
-schemas = ["public", "graphql_public"]
+schemas = ["public", "graphql_public", "cusis"]
 extra_search_path = ["public", "extensions"]
 [db]
 port = 54322

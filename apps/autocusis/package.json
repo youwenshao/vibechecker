@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@vibechecker/cusis-catalog": "workspace:*",
     "@vibechecker/server-kit": "workspace:*"
   }
 }

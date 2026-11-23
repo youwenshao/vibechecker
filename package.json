@@ -7,6 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "cusis:ingest": "node ops/cusis/ingest/src/main.ts",
     "verify": "pnpm contracts:check && pnpm -r --if-present run typecheck && pnpm -r --if-present run test",
     "contracts:generate": "pnpm --filter @vibechecker/contracts generate && uv run python ops/generate_contracts.py",
     "contracts:check": "pnpm --filter @vibechecker/contracts generate --check && uv run python ops/generate_contracts.py --check"

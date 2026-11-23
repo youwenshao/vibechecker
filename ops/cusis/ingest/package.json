@@ -1,0 +1,19 @@
+{
+  "name": "@vibechecker/cusis-ingest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vibechecker/cusis-catalog": "workspace:*",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "8.23.1",
+    "typescript": "~6.0.3",
+    "vitest": "^4.0.0"
+  }
+}
