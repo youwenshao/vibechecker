@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from vibechecker_engine import Refusal
 from vibechecker_engine.text import validate
 from vibechecker_inference.app import create_app
-from vibechecker_inference.auth import Authenticator, signature, signed_headers
+from vibechecker_inference.auth import MEDIA_HEADROOM_PATH, Authenticator, signature, signed_headers
 from vibechecker_inference.scheduler import Busy, Scheduler
 
 KEY = b"a" * 32
@@ -114,6 +114,29 @@ def test_health_and_shared_signature():
             ]
             == "mlx-cpu"
         )
+
+
+def test_media_headroom_is_signed_and_tracks_deep():
+    with client() as c:
+        assert c.get(MEDIA_HEADROOM_PATH).status_code == 403
+        headers = signed_headers(KEY, "GET", MEDIA_HEADROOM_PATH, b"")
+        assert c.get(MEDIA_HEADROOM_PATH, headers=headers).status_code == 204
+    with client(lambda: False) as c:
+        headers = signed_headers(KEY, "GET", MEDIA_HEADROOM_PATH, b"")
+        assert c.get(MEDIA_HEADROOM_PATH, headers=headers).status_code == 503
+
+    async def exercise_scheduler():
+        scheduler = Scheduler(memory_ok=lambda: True)
+        active = await scheduler.reserve("deep")
+        waiting = asyncio.create_task(scheduler.reserve("deep"))
+        await asyncio.sleep(0)
+        assert not scheduler.media_headroom()
+        active.release()
+        assert not scheduler.media_headroom()
+        (await waiting).release()
+        assert scheduler.media_headroom()
+
+    asyncio.run(exercise_scheduler())
 
 
 def test_signed_time_window_and_endpoint_binding():

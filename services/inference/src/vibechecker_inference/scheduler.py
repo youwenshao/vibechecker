@@ -27,15 +27,24 @@ class Scheduler:
         self.slots = {"quick": asyncio.Semaphore(4), "deep": asyncio.Semaphore(1)}
         self.memory_ok = memory_ok
         self.wait_seconds = wait_seconds
+        self.deep_waiters = 0
+
+    def media_headroom(self) -> bool:
+        return self.deep_waiters == 0 and not self.slots["deep"].locked() and self.memory_ok()
 
     async def reserve(self, mode: str) -> asyncio.Semaphore:
         if not self.memory_ok():
             raise Busy
         slot = self.slots[mode]
+        if mode == "deep":
+            self.deep_waiters += 1
         try:
             await asyncio.wait_for(slot.acquire(), self.wait_seconds)
         except TimeoutError as exc:
             raise Busy from exc
+        finally:
+            if mode == "deep":
+                self.deep_waiters -= 1
         if not self.memory_ok():
             slot.release()
             raise Busy

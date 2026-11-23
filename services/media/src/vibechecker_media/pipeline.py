@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from pathlib import Path
 
 from .asr import AsrError, Recognition, Recognizer, recognize_recording
-from .audio import AudioError
+from .audio import AudioError, AudioSource
 from .deepseek import DeepSeek, Usage
 from .envelope import Envelope, seal_media
 from .generated_transcript import Paragraph, Segment, Transcript, Word
@@ -30,8 +29,10 @@ def _batches(paragraphs: list[str]) -> Iterable[list[str]]:
         yield batch
 
 
-def _recognize(provider, source, glossary) -> Recognition:
-    result = recognize_recording(provider, source, glossary)
+def _recognize(provider, source, glossary, checkpoint, on_chunk) -> Recognition:
+    result = recognize_recording(
+        provider, source, glossary, checkpoint=checkpoint, on_chunk=on_chunk
+    )
     if not result.segments:
         raise AsrError("speech_unrecognized")
     if not result.words:
@@ -61,7 +62,7 @@ def _timeline(result: Recognition, duration_ms: int) -> list[Segment]:
 
 
 def transcribe_lecture(
-    source: Path,
+    source: AudioSource,
     *,
     job_id: str,
     owner_id: str,
@@ -73,27 +74,39 @@ def transcribe_lecture(
     llm: DeepSeek,
     summary_and_notes: bool,
     translate_zh_hk: bool,
-    progress: Callable[[str], None],
+    progress: Callable[[str, int | None], None],
+    checkpoint: Callable[[], None] | None = None,
 ) -> LectureResult:
     """Process verified audio and encrypt the transcript before returning it to the worker."""
     if not 0 < duration_ms <= 10_800_000:
         raise AudioError("invalid_duration")
     if len(media_key) != 32:
         raise AsrError("media_key_unavailable")
-    progress("transcribing")
+    progress("transcribing", None)
+    last_percent = 0
+
+    def on_chunk(end_ms: int) -> None:
+        nonlocal last_percent
+        percent = min(95, (end_ms * 20 // duration_ms) * 5)
+        if percent > last_percent:
+            progress("transcribing", percent)
+            last_percent = percent
+
     used_fallback = False
     try:
-        result = _recognize(primary, source, glossary)
+        result = _recognize(primary, source, glossary, checkpoint, on_chunk)
     except AsrError:
-        result = _recognize(fallback, source, glossary)
+        result = _recognize(fallback, source, glossary, checkpoint, on_chunk)
         used_fallback = True
     try:
         segments = _timeline(result, duration_ms)
         raw = [segment.text for segment in segments]
         usage: list[Usage] = []
         clean: list[str] = []
-        progress("cleaning")
+        progress("cleaning", None)
         for batch in _batches(raw):
+            if checkpoint is not None:
+                checkpoint()
             prepared, tokens = llm.cleanup(batch)
             clean.extend(prepared)
             usage.append(tokens)
@@ -105,20 +118,22 @@ def transcribe_lecture(
             "paragraphs": _paragraphs(segments, clean),
         }
         if summary_and_notes:
-            progress("summarizing")
+            progress("summarizing", None)
             summary, notes, tokens = llm.summarize(clean)
             transcript.update(summary=summary, notes=notes)
             usage.append(tokens)
         if translate_zh_hk:
-            progress("translating")
+            progress("translating", None)
             translated: list[str] = []
             for batch in _batches(clean):
+                if checkpoint is not None:
+                    checkpoint()
                 paragraphs, tokens = llm.translate_zh_hk(batch)
                 translated.extend(paragraphs)
                 usage.append(tokens)
             transcript["zhHK"] = _paragraphs(segments, translated)
         payload = Transcript.model_validate(transcript).model_dump_json(exclude_none=True).encode()
-        progress("saving")
+        progress("saving", None)
         return LectureResult(
             seal_media(payload, media_key, owner_id, job_id, "transcript"),
             tuple(usage),

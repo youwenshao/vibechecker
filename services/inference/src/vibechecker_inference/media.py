@@ -13,9 +13,10 @@ from fastapi import FastAPI, Request
 from pydantic import ValidationError
 from starlette.responses import JSONResponse, StreamingResponse
 from vibechecker_media.envelope import seal_media
+from vibechecker_media.generated_transcription_request import TranscriptionJobRequest
+from vibechecker_media.release import read_release
 
 from .generated_transcription_event import TranscriptionEvent
-from .generated_transcription_request import TranscriptionJobRequest
 
 COLLECTION = "/v1/transcriptions"
 ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
@@ -56,6 +57,7 @@ class SupabaseMediaStore:
             key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
             if not 0 < seconds < 2**31 or len(key) != 32:
                 raise ValueError
+            read_release(os.environ["MEDIA_RELEASE_REPORT"])
             return cls(
                 os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"], key, seconds
             )

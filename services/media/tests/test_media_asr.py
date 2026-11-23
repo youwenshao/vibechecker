@@ -42,7 +42,7 @@ def test_chunk_timestamps_remain_on_original_timeline(monkeypatch):
     monkeypatch.setattr(
         asr,
         "audio_chunks",
-        lambda _path, vad: iter([AudioChunk(1000, b"\0" * 3200), AudioChunk(42_000, b"\0" * 3200)]),
+        lambda _path, **_: iter([AudioChunk(1000, b"\0" * 3200), AudioChunk(42_000, b"\0" * 3200)]),
     )
     result = recognize_recording(Fake(), Path("unused"), ("tensor",))
     assert result.text == "tensor tensor"

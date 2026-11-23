@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import io
+import json
 import subprocess
 import wave
 from collections import deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import BinaryIO
 
 import webrtcvad
 
@@ -15,6 +17,7 @@ FRAME_MS = 20
 FRAME_BYTES = SAMPLE_RATE * FRAME_MS // 1000 * 2
 PADDING_FRAMES = 15
 MAX_FRAMES = 30_000 // FRAME_MS
+AudioSource = Path | BinaryIO
 
 
 class AudioError(Exception):
@@ -38,7 +41,21 @@ class AudioChunk:
         return output.getvalue()
 
 
-def _frames(path: Path) -> Iterator[bytes]:
+def _frames(source: AudioSource) -> Iterator[bytes]:
+    if isinstance(source, Path):
+        inputs = [
+            "-protocol_whitelist",
+            "file,pipe",
+            "-format_whitelist",
+            "wav,ogg,matroska,webm,mov,mp3,flac,aac",
+            "-i",
+            str(source.resolve()),
+        ]
+        stdin = subprocess.DEVNULL
+    else:
+        source.seek(0)
+        inputs = ["-xerror", "-protocol_whitelist", "pipe", "-f", "ogg", "-i", "pipe:0"]
+        stdin = source
     try:
         process = subprocess.Popen(
             [
@@ -47,12 +64,7 @@ def _frames(path: Path) -> Iterator[bytes]:
                 "-hide_banner",
                 "-loglevel",
                 "error",
-                "-protocol_whitelist",
-                "file,pipe",
-                "-format_whitelist",
-                "wav,ogg,matroska,webm,mov,mp3,flac,aac",
-                "-i",
-                str(path.resolve()),
+                *inputs,
                 "-map",
                 "0:a:0",
                 "-ac",
@@ -63,7 +75,7 @@ def _frames(path: Path) -> Iterator[bytes]:
                 "s16le",
                 "pipe:1",
             ],
-            stdin=subprocess.DEVNULL,
+            stdin=stdin,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
         )
@@ -85,15 +97,66 @@ def _frames(path: Path) -> Iterator[bytes]:
             process.stdout.close()
 
 
-def audio_chunks(path: Path, *, vad: bool = True) -> Iterator[AudioChunk]:
+def verify_lecture(source: BinaryIO, reserved_seconds: int, checkpoint: Callable[[], None]) -> int:
+    """Decode before contacting providers so quota covers the actual upload."""
+    source.seek(0)
+    try:
+        metadata = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-protocol_whitelist",
+                "pipe",
+                "-f",
+                "ogg",
+                "-show_entries",
+                "stream=codec_name,codec_type,channels",
+                "-of",
+                "json",
+                "pipe:0",
+            ],
+            stdin=source,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=True,
+            timeout=15,
+        )
+        streams = json.loads(metadata.stdout).get("streams")
+    except OSError:
+        raise AudioError("decoder_unavailable") from None
+    except (subprocess.SubprocessError, ValueError, AttributeError):
+        raise AudioError("invalid_audio") from None
+    if streams != [{"codec_name": "opus", "codec_type": "audio", "channels": 1}]:
+        raise AudioError("invalid_audio")
+    limit = min(reserved_seconds, 10_800) * SAMPLE_RATE * 2
+    pcm_bytes = 0
+    frames = _frames(source)
+    try:
+        for index, frame in enumerate(frames):
+            if index % 250 == 0:
+                checkpoint()
+            pcm_bytes += len(frame)
+            if pcm_bytes > limit:
+                raise AudioError("invalid_duration")
+    finally:
+        frames.close()
+    return (pcm_bytes * 1000 + SAMPLE_RATE * 2 - 1) // (SAMPLE_RATE * 2)
+
+
+def audio_chunks(
+    source: AudioSource, *, vad: bool = True, checkpoint: Callable[[], None] | None = None
+) -> Iterator[AudioChunk]:
     """Yield bounded chunks with offsets in the original decoded timeline."""
     detector = webrtcvad.Vad(2)
     pending: deque[bytes] = deque(maxlen=PADDING_FRAMES)
     active: list[bytes] = []
     start = silent = 0
-    frames = _frames(path)
+    frames = _frames(source)
     try:
         for index, frame in enumerate(frames):
+            if checkpoint is not None and index % 250 == 0:
+                checkpoint()
             voice = not vad or detector.is_speech(frame.ljust(FRAME_BYTES, b"\0"), SAMPLE_RATE)
             if not active:
                 pending.append(frame)

@@ -13,7 +13,7 @@ from starlette.responses import JSONResponse, Response, StreamingResponse
 from vibechecker_engine import QuickEngine, Refusal
 from vibechecker_engine.text import prepare
 
-from .auth import Authenticator, signed_headers
+from .auth import MEDIA_HEADROOM_PATH, Authenticator, signed_headers
 from .generated_event import InferenceEvent
 from .generated_request import AnalyzeRequest
 from .media import COLLECTION, EVENTS, MediaStore, SupabaseMediaStore, register_media_routes
@@ -105,7 +105,10 @@ def create_app(
     async def authenticate(request: Request, call_next):
         path = request.url.path
         media_events = EVENTS.fullmatch(path) is not None
-        if path not in {"/v1/analyze", "/v1/health", COLLECTION} and not media_events:
+        if (
+            path not in {"/v1/analyze", "/v1/health", COLLECTION, MEDIA_HEADROOM_PATH}
+            and not media_events
+        ):
             return Response(status_code=404)
         # Cap chunked bodies as well as requests that declare their length.
         body = bytearray()
@@ -122,6 +125,13 @@ def create_app(
     @app.get("/v1/health")
     async def health():
         return {"backend": app.state.engine.backend, "engineVersion": app.state.version}
+
+    @app.get(MEDIA_HEADROOM_PATH)
+    async def media_headroom():
+        available = app.state.scheduler.media_headroom()
+        return Response(
+            status_code=204 if available else 503, headers={"cache-control": "no-store"}
+        )
 
     @app.post("/v1/analyze")
     async def analyze(request: Request):

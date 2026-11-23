@@ -5,7 +5,7 @@
 - The preregistered protocol and source register are in RFC 007 and `eval/asr/LICENSES.md`. Prospective test recordings and processor permissions are pending intake.
 - On Windows, run `& ./ops/media/Set-LocalCredentials.ps1` from a local PowerShell terminal. It writes provider keys to the ignored root `.env.local` using masked prompts. Set the non-secret Azure Speech region separately if using Azure.
 - For Modal, use a worker-only secret called `vibechecker-media`. Include only the provider keys that the approved run needs. Keep it separate from `vibechecker-inference`.
-- On M6, add the required provider keys to the private configuration read by `ops/m6/start.py` only when the corresponding worker is enabled. Keep worker keys out of web and inference environments. The M6 may process media only when the Deep admission scheduler can spare capacity.
+- The M6 worker reads provider keys from a separate `~/vibechecker/media-service.json` with mode `0600`. It reads the inference HMAC key from the existing `service.json` to check Deep admission headroom locally.
 - Phase 3 release requires the frozen evaluation and a primary and fallback that pass RFC 007. Processor disclosures and quotas depend on that result.
 
 ## Measurements on 24 November 2026
@@ -27,6 +27,28 @@ The development clips use [AppTek's pinned diarization release](https://huggingf
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.
-- Set the report-derived `MEDIA_MONTHLY_AUDIO_SECONDS` and dedicated `MEDIA_KEK` to enable a configured inference service. Keep the media key stable for the transcript retention period. Queue requests and transcript bodies use separate authenticated encryption contexts.
+- Set the report-derived `MEDIA_MONTHLY_AUDIO_SECONDS`, `MEDIA_RELEASE_REPORT` and dedicated `MEDIA_KEK` to enable a configured inference service. Keep the media key stable for the transcript retention period. Queue requests and transcript bodies use separate authenticated encryption contexts.
 - Store the project Storage endpoint and service credential under `vibechecker_media_storage_url` and `vibechecker_media_storage_key` in Vault before enabling uploads. The cleanup job calls the Storage API every minute and starts removing stale uploads after 23 hours and 50 minutes.
-- Production queue consumption, M6 scheduling, the lecture library and exports, bilingual public notices and browser verification remain pending. Phase 4 depends on the Phase 3 model and release evidence.
+- Live worker rollout, the lecture library and exports, bilingual public notices and lecture browser verification remain pending. Phase 4 depends on the Phase 3 model and release evidence.
+
+## Queue worker verification
+
+The worker downloads an owner-bound upload into an anonymous temporary file and decodes it before using providers. It checks the actual Opus duration against the admitted audio seconds. It renews a 90-second PGMQ lease every 20 seconds, sends stage and transcription progress, and acknowledges the queue in the transaction that stores a terminal state. A successful result stores the encrypted transcript in that transaction. The worker requests audio deletion after the acknowledged transaction. The Storage sweep covers failed deletions and uploads past the deadline.
+
+- The worker SQL suite passed 25 isolated Postgres assertions covering lease renewal, stage progress, deferral, reclaim, rejection of stale and duplicate writes, encrypted completion, queue acknowledgement and terminal deletion eligibility. The 23 original Phase 3 assertions and existing SQL checks passed.
+- Two simultaneous database transactions tried to claim the same waiting job. Exactly one received a lease.
+- The Windows worker integration decoded an Opus fixture using FFmpeg and FFprobe with fake ASR, DeepSeek and Storage. It verified fallback, encrypted persistence before deletion, duration quota enforcement, deferral, lost lease and retryable Storage failure.
+- The full Linux Python suite passed 119 tests, with the MLX backend suite skipped in that container. All 35 engine tests passed on the M6. `pnpm verify` and all 18 existing Playwright checks passed.
+- Both Modal worker configurations loaded locally with synthetic passing reports. The actual development report rejected scheduled deployment. Modal execution and live M6 worker behavior remain unverified.
+
+### Worker configuration after release eligibility
+
+- The workers and inference admission read a passing RFC-007 report at `MEDIA_RELEASE_REPORT`. The current development report keeps them disabled. Implemented production adapters cover Scribe v3, AssemblyAI STT-3.7 and Whisper large-v3 on L4. Provider selection remains open.
+- When deploying `modal/media.py`, set `MEDIA_MODAL_MODE` to `hosted` or `whisper` to match the eligible pair and `MEDIA_RELEASE_REPORT` to the local frozen report for the image. The worker secret supplies Supabase service access, `MEDIA_KEK`, DeepSeek and credentials for the selected processors. The Whisper profile mounts `vibechecker-media-weights` and reads the pinned model directory from `MEDIA_WHISPER_WEIGHTS`. The scheduled dispatcher checks for visible jobs and an existing Modal backlog before starting another invocation.
+- Run `ops/m6/media_worker.py` under the existing service account for an eligible hosted pair. Its JSON settings contain worker credentials and `MEDIA_OFFPEAK_TIMEZONE`, `MEDIA_OFFPEAK_START_HOUR` and `MEDIA_OFFPEAK_END_HOUR` as strings. Its runtime needs FFmpeg and FFprobe on `PATH`. It checks the signed loopback endpoint before claiming and between provider requests, and returns its lease if the window closes or Deep becomes active or queued.
+
+## Lecture interface design pass
+
+- Give upload its own visible form, with the recording filename, duration, glossary and optional outputs before submission. Use the existing keyboard focus treatment and a plain file input action. Keep encoding, upload and transcription states readable without colour. [ElevenLabs upload](https://mobbin.com/screens/8e18221f-2cf9-4d68-ad4b-98a8351ad2c7) · [Otter upload progress](https://mobbin.com/screens/41aeb55d-ebb5-4cdb-9852-76b681cf2899)
+- Show date, duration and job status in a compact list that reflows into stacked rows on small screens. Use VibeChecker’s paper surfaces, existing display type and focus rings. The Inspo archive informed spacing and grouping for the workspace. [ElevenLabs library](https://mobbin.com/screens/2f2fa146-3acd-418c-bff5-f31d6cfb1c66) · [Inspo archive](https://inspomcp.dev/)
+- Keep the transcript prominent and put the export action beside the output switcher. Use monospaced timestamps on paragraphs and captions. Timestamps remain useful as references into the student’s original recording after server audio deletion. [Mistral transcript and downloads](https://mobbin.com/screens/e437de43-5a95-43bd-8f7d-7e391f3e1c39) · [Descript exports](https://mobbin.com/screens/cf09f8af-1437-4154-a51b-3d908eb67e52) · [21st transcript component](https://21st.dev/@aadixc0de/components/transcript)

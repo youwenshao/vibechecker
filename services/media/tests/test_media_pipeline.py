@@ -40,7 +40,7 @@ def test_pipeline_falls_back_and_preserves_timing_through_translation(monkeypatc
     monkeypatch.setattr(
         asr,
         "audio_chunks",
-        lambda _path, vad: iter([AudioChunk(2000, b"\0" * 32_000)]),
+        lambda _path, **_: iter([AudioChunk(2000, b"\0" * 32_000)]),
     )
     stages = []
     owner = "9a044998-b6ae-4461-a0f8-e6f7f1075ef4"
@@ -58,7 +58,7 @@ def test_pipeline_falls_back_and_preserves_timing_through_translation(monkeypatc
         llm=FakeLlm(),
         summary_and_notes=True,
         translate_zh_hk=True,
-        progress=stages.append,
+        progress=lambda name, percent: stages.append((name, percent)),
     )
     assert result.used_fallback
     transcript = Transcript.model_validate_json(
@@ -68,7 +68,14 @@ def test_pipeline_falls_back_and_preserves_timing_through_translation(monkeypatc
     assert transcript.zhHK[0].startMs == 2000
     assert transcript.zhHK[0].text == "一個向量。"
     assert [usage.output for usage in result.usage] == [1, 2, 3]
-    assert stages == ["transcribing", "cleaning", "summarizing", "translating", "saving"]
+    assert stages == [
+        ("transcribing", None),
+        ("transcribing", 95),
+        ("cleaning", None),
+        ("summarizing", None),
+        ("translating", None),
+        ("saving", None),
+    ]
 
 
 def test_envelope_binds_owner_job_and_purpose():

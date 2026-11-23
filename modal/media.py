@@ -1,4 +1,4 @@
-"""On-demand ASR development probes, isolated from essay inference."""
+"""Lecture queue workers and ASR probes, isolated from essay inference."""
 
 import os
 import re
@@ -10,7 +10,13 @@ import modal
 app = modal.App("vibechecker-media")
 assets = modal.Volume.from_name("vibechecker-media-eval")
 provider_secret = modal.Secret.from_name("vibechecker-media")
-dependencies = ["httpx==0.28.1", "webrtcvad-wheels==2.0.14.post1", "rapidfuzz==3.14.6"]
+dependencies = [
+    "httpx==0.28.1",
+    "webrtcvad-wheels==2.0.14.post1",
+    "rapidfuzz==3.14.6",
+    "pydantic==2.14.4",
+    "cryptography==50.0.2",
+]
 cpu = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg")
@@ -23,6 +29,78 @@ cuda = (
     .pip_install(*dependencies, "faster-whisper==1.2.1", "ctranslate2==4.9.1")
     .add_local_python_source("vibechecker_media")
 )
+
+# Scheduled deployment requires a locally verified report. Probes remain on demand.
+mode = os.getenv("MEDIA_MODAL_MODE", "")
+release_path = "/opt/vibechecker/media-release.json"
+if mode:
+    from vibechecker_media.release import read_release
+
+    source_report = os.environ["MEDIA_RELEASE_REPORT"]
+    release = read_release(source_report)
+    needs_gpu = "whisper-large-v3" in (release.primary, release.fallback)
+    if mode != ("whisper" if needs_gpu else "hosted"):
+        raise ValueError("Modal worker mode does not match the selected ASR pair")
+    cpu = cpu.add_local_file(source_report, release_path)
+    cuda = cuda.add_local_file(source_report, release_path)
+
+runtime_secret = modal.Secret.from_dict({"MEDIA_MODAL_MODE": mode})
+weights = modal.Volume.from_name("vibechecker-media-weights")
+
+
+def _consume(runtime: str):
+    from vibechecker_media.worker import WorkerConfiguration, configured_worker
+
+    os.environ["MEDIA_RELEASE_REPORT"] = release_path
+    try:
+        with configured_worker(runtime) as worker:
+            return worker.run_one()
+    except WorkerConfiguration:
+        return "configuration_unavailable"
+
+
+@app.function(image=cpu, secrets=[provider_secret], timeout=10_800, max_containers=4)
+def consume_hosted():
+    return _consume("hosted")
+
+
+@app.function(
+    image=cuda,
+    gpu="L4",
+    volumes={"/media-weights": weights} if mode == "whisper" else {},
+    secrets=[provider_secret],
+    timeout=10_800,
+    max_containers=1,
+)
+def consume_whisper():
+    return _consume("whisper")
+
+
+@app.function(
+    image=cpu,
+    secrets=[provider_secret, runtime_secret],
+    timeout=60,
+    max_containers=1,
+    schedule=modal.Period(minutes=1) if mode else None,
+)
+def dispatch_transcription():
+    from vibechecker_media.queue import QueueUnavailable
+    from vibechecker_media.worker import WorkerConfiguration, configured_queue
+
+    target = os.getenv("MEDIA_MODAL_MODE")
+    if target not in ("whisper", "hosted"):
+        return "disabled"
+    try:
+        with configured_queue() as queue:
+            if not queue.pending():
+                return "idle"
+    except (WorkerConfiguration, QueueUnavailable):
+        return "queue_unavailable"
+    run = consume_whisper if target == "whisper" else consume_hosted
+    if run.get_current_stats().backlog:
+        return "worker_busy"
+    run.spawn()
+    return "dispatched"
 
 
 def _probe(provider, opaque_id: str):

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic, sleep
@@ -9,7 +10,7 @@ from typing import Protocol
 
 import httpx
 
-from .audio import AudioChunk, audio_chunks
+from .audio import AudioChunk, AudioSource, audio_chunks
 
 
 class AsrError(Exception):
@@ -45,15 +46,25 @@ class Recognizer(Protocol):
 
 
 def recognize_recording(
-    provider: Recognizer, path: Path, terms: tuple[str, ...] = (), *, vad: bool = True
+    provider: Recognizer,
+    source: AudioSource,
+    terms: tuple[str, ...] = (),
+    *,
+    vad: bool = True,
+    checkpoint: Callable[[], None] | None = None,
+    on_chunk: Callable[[int], None] | None = None,
 ) -> Recognition:
     if terms and not provider.supports_glossary:
         raise AsrError("glossary_unsupported")
     texts: list[str] = []
     words: list[Word] = []
     segments: list[Segment] = []
-    for chunk in audio_chunks(path, vad=vad):
+    for chunk in audio_chunks(source, vad=vad, checkpoint=checkpoint):
+        if checkpoint is not None:
+            checkpoint()
         result = provider.recognize(chunk, terms)
+        if on_chunk is not None:
+            on_chunk(chunk.start_ms + chunk.duration_ms)
         text = result.text.strip()
         if not text:
             continue

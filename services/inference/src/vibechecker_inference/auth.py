@@ -7,6 +7,7 @@ import time
 from uuid import UUID, uuid4
 
 WINDOW = 60
+MEDIA_HEADROOM_PATH = "/v1/media-headroom"
 
 
 def signature(

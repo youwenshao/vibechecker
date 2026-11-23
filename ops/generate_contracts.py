@@ -15,7 +15,7 @@ for name, package, module in [
     ("InferenceEvent", "inference", "event"),
     ("Transcript", "media", "transcript"),
     ("TranscriptionEvent", "inference", "transcription_event"),
-    ("TranscriptionJobRequest", "inference", "transcription_request"),
+    ("TranscriptionJobRequest", "media", "transcription_request"),
 ]:
     target = root / f"services/{package}/src/vibechecker_{package}" / f"generated_{module}.py"
     with tempfile.TemporaryDirectory() as directory:
