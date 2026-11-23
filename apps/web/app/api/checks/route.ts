@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
       const nonce = verifyRetry(retryToken, device.id, key);
       if (!nonce || !(await spendRetry(nonce))) return error("invalid_retry", 403);
     } else {
-      if (!turnstileToken || !(await verifyTurnstile(turnstileToken, ip, mode)))
+      if (!turnstileToken || !(await verifyTurnstile(turnstileToken, ip, mode + "_check")))
         return error("turnstile", 403);
       if (!(await consumeQuota(digest("quota", device.id), digest("ip", ip), mode, Boolean(owner))))
         return error("quota", 429);

@@ -1,4 +1,4 @@
-name: Engine and web checks
+name: Monorepo checks
 on: [push, pull_request]
 jobs:
   database:
@@ -55,3 +55,17 @@ jobs:
         run: .venv/bin/python engine/tools/smoke_smol.py
       - run: pnpm --filter @vibechecker/web exec playwright install --with-deps chromium
       - run: pnpm --filter @vibechecker/web e2e
+  autocusis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter '@vibechecker/autocusis...' --if-present run typecheck
+      - run: pnpm --filter '@vibechecker/autocusis...' --if-present run test

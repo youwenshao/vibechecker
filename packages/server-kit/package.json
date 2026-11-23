@@ -1,0 +1,26 @@
+{
+  "name": "@vibechecker/server-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/security.ts",
+    "./auth": "./src/auth.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2"
+  },
+  "peerDependencies": {
+    "next": "^16.4.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "next": "16.4.6",
+    "typescript": "~6.0.3",
+    "vitest": "^4.0.0"
+  }
+}

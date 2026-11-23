@@ -1,0 +1,8 @@
+{
+  "name": "@vibechecker/autocusis",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vibechecker/server-kit": "workspace:*"
+  }
+}

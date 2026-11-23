@@ -12,6 +12,12 @@ importers:
         specifier: ^2.6.8
         version: 2.6.8
 
+  apps/autocusis:
+    dependencies:
+      '@vibechecker/server-kit':
+        specifier: workspace:*
+        version: link:../../packages/server-kit
+
   apps/web:
     dependencies:
       '@fontsource-variable/instrument-sans':
@@ -38,6 +44,9 @@ importers:
       '@vibechecker/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@vibechecker/server-kit':
+        specifier: workspace:*
+        version: link:../../packages/server-kit
       mammoth:
         specifier: ^1.13.0
         version: 1.13.0
@@ -102,6 +111,28 @@ importers:
       zod:
         specifier: ^4.0.0
         version: 4.6.7
+
+  packages/server-kit:
+    dependencies:
+      '@supabase/ssr':
+        specifier: 0.12.7
+        version: 0.12.7(@supabase/supabase-js@2.119.2(@opentelemetry/api@1.10.0))
+      '@supabase/supabase-js':
+        specifier: 2.119.2
+        version: 2.119.2(@opentelemetry/api@1.10.0)
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.2
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0))
 
 packages:
 

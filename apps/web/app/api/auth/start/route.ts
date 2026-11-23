@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       });
       return privateJson({}, error ? 400 : 200);
     }
-    if (!(await verifyTurnstile(data.token, "unknown", "auth"))) return privateJson({}, 403);
+    if (!(await verifyTurnstile(data.token, "unknown", "auth_check"))) return privateJson({}, 403);
     const { data: oauth, error } = await client.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo, skipBrowserRedirect: true },
