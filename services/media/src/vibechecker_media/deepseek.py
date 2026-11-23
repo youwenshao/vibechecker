@@ -18,12 +18,21 @@ class Usage:
     output: int = 0
 
 
+class InvalidJsonReply(AsrError):
+    def __init__(self, usage: Usage):
+        super().__init__("provider_response")
+        self.usage = usage
+
+
 class DeepSeek:
     def __init__(self, client: httpx.Client, key: str):
         self.client = client
         self.key = key
 
     def _json(self, instruction: str, paragraphs: list[str], limit: int):
+        return self.json_reply(f"{_BASE} {instruction}", {"paragraphs": paragraphs}, limit)
+
+    def json_reply(self, instruction: str, source: dict, limit: int) -> tuple[dict, Usage]:
         result = json_response(
             self.client,
             "POST",
@@ -36,17 +45,12 @@ class DeepSeek:
                 "max_tokens": limit,
                 "temperature": 0,
                 "messages": [
-                    {"role": "system", "content": f"{_BASE} {instruction}"},
-                    {
-                        "role": "user",
-                        "content": json.dumps({"paragraphs": paragraphs}, ensure_ascii=False),
-                    },
+                    {"role": "system", "content": instruction},
+                    {"role": "user", "content": json.dumps(source, ensure_ascii=False)},
                 ],
             },
         )
         try:
-            choice = result["choices"][0]
-            data = json.loads(choice["message"]["content"])
             usage = result["usage"]
             tokens = Usage(
                 input_hit=usage["prompt_cache_hit_tokens"],
@@ -64,8 +68,13 @@ class DeepSeek:
                 raise ValueError
         except (ValueError, TypeError, KeyError, IndexError):
             raise AsrError("provider_response") from None
-        if choice.get("finish_reason") != "stop" or not isinstance(data, dict):
-            raise AsrError("provider_response")
+        try:
+            choice = result["choices"][0]
+            data = json.loads(choice["message"]["content"])
+            if choice.get("finish_reason") != "stop" or not isinstance(data, dict):
+                raise ValueError
+        except (ValueError, TypeError, KeyError, IndexError):
+            raise InvalidJsonReply(tokens) from None
         return data, tokens
 
     def cleanup(self, paragraphs: list[str]) -> tuple[list[str], Usage]:

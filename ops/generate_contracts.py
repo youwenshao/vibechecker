@@ -13,6 +13,7 @@ args = parser.parse_args()
 for name, package, module in [
     ("AnalyzeRequest", "inference", "request"),
     ("InferenceEvent", "inference", "event"),
+    ("Storyboard", "media", "storyboard"),
     ("Transcript", "media", "transcript"),
     ("TranscriptionEvent", "inference", "transcription_event"),
     ("TranscriptionJobRequest", "media", "transcription_request"),

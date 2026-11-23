@@ -1,0 +1,14 @@
+{
+  "protocol": "RFC-008",
+  "version": "tts-v0",
+  "release_ready": false,
+  "selected_voice": null,
+  "candidates": {},
+  "missing_evidence": [
+    "measured_candidate_configurations",
+    "student_listener_preferences",
+    "locked_asr_round_trip",
+    "caption_timing_accuracy",
+    "recurring_cost_and_worker_latency"
+  ]
+}
