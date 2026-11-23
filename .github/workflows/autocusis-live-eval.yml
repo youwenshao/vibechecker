@@ -1,0 +1,33 @@
+name: AutoCUSIS live evaluation
+
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autocusis-live-eval
+  cancel-in-progress: false
+
+jobs:
+  deepseek:
+    if: vars.AUTOCUSIS_RUN_LIVE_EVAL == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @vibechecker/autocusis eval:live
+        env:
+          AUTOCUSIS_RUN_LIVE_EVAL: "1"
+          AUTOCUSIS_DEEPSEEK_API_KEY: ${{ secrets.AUTOCUSIS_EVAL_DEEPSEEK_API_KEY }}

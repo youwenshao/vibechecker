@@ -2,10 +2,27 @@
   "name": "@vibechecker/autocusis",
   "private": true,
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval:mock": "vitest run lib/agent/mock.eval.test.ts lib/agent/deepseek.test.ts",
+    "eval:live": "vitest run lib/agent/live.eval.test.ts"
+  },
   "dependencies": {
+    "@ai-sdk/deepseek": "2.0.82",
+    "@supabase/supabase-js": "2.119.2",
     "@vibechecker/cusis-catalog": "workspace:*",
     "@vibechecker/cusis-requirements": "workspace:*",
     "@vibechecker/cusis-solver": "workspace:*",
-    "@vibechecker/server-kit": "workspace:*"
+    "@vibechecker/server-kit": "workspace:*",
+    "ai": "6.0.336",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
   }
 }

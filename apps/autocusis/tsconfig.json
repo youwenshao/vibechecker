@@ -1,0 +1,4 @@
+{
+  "extends": "../../packages/cusis-solver/tsconfig.json",
+  "include": ["lib/**/*.ts"]
+}

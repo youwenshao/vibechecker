@@ -41,3 +41,17 @@ The versioned 2025–26 and 2026–27 drafts cover CSCI, AIST, CHLL, University 
 The TypeScript implementation met the 500 ms timetable and 3 s degree gates for all fixtures. The degree timings cover partial plans with unresolved audits, including rules that need programme review.
 
 `pnpm verify` passed with eight rule tests and 14 solver tests. The fast-check cases compared 120 generated timetable inputs against exhaustive search and checked prerequisite order and conflicts on 100 generated degree inputs. The 18 existing Playwright cases passed. Ubuntu passed 111 Python tests with the CPU backend dependencies installed and skipped the Metal case. CUDA hardware was unavailable on this host.
+
+## Phase D · Agent runtime
+
+AI SDK 6.0.336 and the DeepSeek provider 2.0.82 serialized all nine tools with strict schemas and a pseudonymous `user_id` at the beta endpoint. The scripted evaluations exercised course lookup, constraint extraction, infeasibility, the approval boundary, off-topic refusal responses and invented course codes. The mock model supplied the responses for those cases. [Runtime setup and evaluation commands](../../apps/autocusis/README.md)
+
+| Check | Result |
+| --- | --- |
+| Mock evaluation | 68 cases passed, including the serialized provider requests, bounded retries, cancellation and settlement after a billed step. |
+| Local Supabase Postgres 17.12 | Ten agent cases and the catalog integration passed. A concurrent burst across 50 users admitted 12 at the configured cap and returned busy to 38. |
+| Local PostgREST 14.18 | A turn retrieved catalog meetings through the Supabase client, settled its lease and applied a reviewed proposal through the server RPC. |
+| Supabase security advisors | The local report contained the existing warning for `pg_cron` in `public`. |
+| Repository verification | `pnpm verify`, 18 detector Playwright cases, and the existing detector database checks passed. Ubuntu passed 111 Python tests, including CPU numerical parity, and skipped the Metal case. |
+
+The live evaluation workflow is opt-in and was skipped in this run. Production degree planning and audit remain gated on human review of the Phase C rule sets.
