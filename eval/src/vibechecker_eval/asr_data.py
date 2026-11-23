@@ -1,0 +1,219 @@
+from __future__ import annotations
+
+import random
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    TypeAdapter,
+    field_serializer,
+    model_validator,
+)
+
+from .registry import sha256
+
+SEED = 20261124
+ACCENTS = ("chinese", "indian", "scottish", "southern-us", "general-american")
+SOURCES = (
+    "l2-arctic",
+    "apptek",
+    "edacc",
+    "svarah",
+    "nptel",
+    "coraal-atl",
+    "coraal-vld",
+    "coraal-prv",
+    "earnings21",
+    "prospective",
+)
+CANDIDATES = (
+    "scribe-v3",
+    "assemblyai-stt-3.7",
+    "gemini-3.5-transcribe",
+    "soniox-async-v6",
+    "nova-3",
+    "speechmatics-enhanced",
+    "azure-llm-speech-202609",
+    "deepseek-asr",
+    "nemotron-3.5-transcribe",
+    "qwen3-asr-1.7b",
+    "granite-speech-5.0-2b",
+    "cohere-transcribe-03-2026",
+    "canary-qwen-2.5b",
+    "parakeet-tdt-0.6b-v2",
+    "sov-transcribe-1",
+    "whisper-large-v3",
+)
+HOSTED = frozenset(CANDIDATES[:8])
+OpaqueId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_.-]{0,79}$")]
+Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+Seconds = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+Term = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Split = Literal["dev", "test", "prospective"]
+
+
+class Record(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+
+class TimedWord(Record):
+    text: str = Field(min_length=1, repr=False)
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_interval(self):
+        if self.end_ms <= self.start_ms:
+            raise ValueError("word interval must be positive")
+        return self
+
+
+class Recording(Record):
+    id: OpaqueId
+    source: OpaqueId
+    audio: str = Field(repr=False)
+    audio_sha256: Digest
+    speakers: tuple[OpaqueId, ...] = Field(min_length=1)
+    session: OpaqueId
+    accent: OpaqueId | None = None
+    kind: Literal["speech", "silence", "long", "lecture"] = "speech"
+    seconds: Seconds = Field(gt=0)
+    reference: str = Field(repr=False)
+    terms: tuple[Term, ...] = Field(default=(), max_length=100, repr=False)
+    allowed_hosted: frozenset[OpaqueId] = frozenset()
+    first_reference: str = Field(default="", repr=False)
+    last_reference: str = Field(default="", repr=False)
+    anchors: tuple[TimedWord, ...] = Field(default=(), repr=False)
+    split: Split | None = None
+
+    @field_serializer("allowed_hosted", when_used="json")
+    def serialize_allowed_hosted(self, value):
+        return sorted(value)
+
+    @model_validator(mode="after")
+    def validate_recording(self):
+        if self.source not in SOURCES or (self.accent is not None and self.accent not in ACCENTS):
+            raise ValueError("unknown source or accent")
+        if not self.allowed_hosted <= HOSTED:
+            raise ValueError("unknown hosted processor permission")
+        if (self.source == "prospective") != (self.kind == "lecture"):
+            raise ValueError("prospective records must be lectures")
+        if (not self.reference.strip()) != (self.kind == "silence"):
+            raise ValueError("expected an empty reference for silence and speech words otherwise")
+        if self.kind == "silence" and self.terms:
+            raise ValueError("silence cannot have glossary terms")
+        if self.kind == "long" and (
+            self.seconds < 1800
+            or not self.first_reference.strip()
+            or not self.last_reference.strip()
+            or not self.anchors
+        ):
+            raise ValueError("long audio needs two 15-minute references and timed anchors")
+        if any(word.end_ms > self.seconds * 1000 for word in self.anchors):
+            raise ValueError("anchor outside recording")
+        return self
+
+    def checked_audio(self, root: Path) -> Path:
+        try:
+            path = (root / self.audio).resolve(strict=True)
+            if path.is_relative_to(root.resolve()) and sha256(path) == self.audio_sha256:
+                return path
+        except OSError:
+            pass
+        raise ValueError("recording missing or checksum does not match")
+
+
+class Candidate(Record):
+    id: OpaqueId
+    artifact: Digest
+    domain: OpaqueId
+    glossary: bool
+    predictions_file: Digest
+    inventory_sha256: Digest | None = None
+    cost_per_hour: Seconds | None = None
+    cost_reviewed: bool = False
+    serving_runtime_seconds: Seconds | None = None
+
+    @model_validator(mode="after")
+    def validate_candidate(self):
+        if self.id not in CANDIDATES:
+            raise ValueError("candidate is outside RFC 007")
+        return self
+
+
+class Prediction(Record):
+    id: OpaqueId
+    arm: Literal["plain", "glossary"] = "plain"
+    text: str = Field(repr=False)
+    seconds: Seconds
+    words: tuple[TimedWord, ...] = Field(default=(), repr=False)
+
+
+def inventory(path: Path) -> list[Recording]:
+    rows = TypeAdapter(list[Recording]).validate_json(path.read_bytes())
+    if not rows or len({row.id for row in rows}) != len(rows):
+        raise ValueError("inventory is empty or contains duplicate recording IDs")
+    if len({row.audio_sha256 for row in rows}) != len(rows):
+        raise ValueError("duplicate audio must be resolved before freezing the inventory")
+    return sorted(rows, key=lambda row: row.id)
+
+
+def groups_for(rows: list[Recording]) -> dict[str, str]:
+    """Take the transitive closure of shared speakers and sessions."""
+    parent = {row.id: row.id for row in rows}
+
+    def root(recording: str) -> str:
+        while parent[recording] != recording:
+            parent[recording] = parent[parent[recording]]
+            recording = parent[recording]
+        return recording
+
+    owners = {}
+    for row in rows:
+        for key in [("session", row.session), *(("speaker", speaker) for speaker in row.speakers)]:
+            left, right = sorted((root(owners.setdefault(key, row.id)), root(row.id)))
+            parent[right] = left
+    return {row.id: root(row.id) for row in rows}
+
+
+def assign_splits(rows: list[Recording]) -> list[Recording]:
+    groups = groups_for(rows)
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[groups[row.id]].append(row)
+    strata = defaultdict(list)
+    splits = {}
+    for group, examples in sorted(grouped.items()):
+        sources = {row.source == "prospective" for row in examples}
+        if len(sources) > 1:
+            raise ValueError("public and prospective groups overlap")
+        if True in sources:
+            splits[group] = "prospective"
+        else:
+            counts = Counter(row.accent or row.kind for row in examples)
+            stratum = min(counts, key=lambda key: (-counts[key], key))
+            strata[stratum].append(group)
+    rng = random.Random(SEED)
+    for _, members in sorted(strata.items()):
+        rng.shuffle(members)
+        cutoff = max(1, round(len(members) * 0.3)) if len(members) > 1 else 0
+        for index, group in enumerate(members):
+            splits[group] = "test" if index < cutoff else "dev"
+    return [row.model_copy(update={"split": splits[groups[row.id]]}) for row in rows]
+
+
+def validate_splits(rows: list[Recording]) -> dict[str, str]:
+    groups = groups_for(rows)
+    splits = {}
+    for row in rows:
+        if row.split is None or (row.split == "prospective") != (row.source == "prospective"):
+            raise ValueError("inventory split is not frozen")
+        group = groups[row.id]
+        if splits.setdefault(group, row.split) != row.split:
+            raise ValueError("speaker or session overlap between splits")
+    return groups

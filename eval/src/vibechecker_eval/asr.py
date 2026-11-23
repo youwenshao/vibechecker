@@ -1,0 +1,389 @@
+"""Phase 3 corpus freezing, local recognition and release scorecards."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from collections import Counter, defaultdict
+from hashlib import sha256 as hash_bytes
+from pathlib import Path
+from time import perf_counter
+
+import httpx
+from pydantic import TypeAdapter
+from vibechecker_media.asr import (
+    AsrError,
+    AssemblyAsr,
+    DeepSeekAsr,
+    ParakeetTdtV2,
+    Scribe,
+    WhisperLargeV3,
+    recognize_recording,
+)
+from vibechecker_media.audio import AudioError
+
+from .asr_data import (
+    CANDIDATES,
+    HOSTED,
+    Candidate,
+    Digest,
+    Prediction,
+    Record,
+    Recording,
+    assign_splits,
+    inventory,
+    validate_splits,
+)
+from .asr_metrics import score
+from .registry import sha256
+from .runner import write_report
+
+ROOT = Path.cwd()
+PRIVATE = ROOT / "eval/data"
+BUILT_IN = (
+    "whisper-large-v3",
+    "parakeet-tdt-0.6b-v2",
+    "scribe-v3",
+    "assemblyai-stt-3.7",
+    "deepseek-asr",
+)
+
+
+class Shortlist(Record):
+    inventory_sha256: Digest
+    artifacts: dict[str, Digest]
+
+
+def _private(path: Path) -> Path:
+    target = path.resolve()
+    if not target.is_relative_to(PRIVATE.resolve()):
+        raise ValueError("evaluation content must be under ignored eval/data")
+    return target
+
+
+def _write_new(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf8", newline="\n") as stream:
+        stream.write(content)
+
+
+def _shortlist(path: Path | None, manifest: Path) -> dict[str, str]:
+    if path is None:
+        return {}
+    selection = Shortlist.model_validate_json(path.read_bytes())
+    if (
+        not selection.artifacts
+        or selection.inventory_sha256 != sha256(manifest)
+        or selection.artifacts.keys() - set(CANDIDATES)
+    ):
+        raise ValueError("shortlist does not match the frozen inventory and protocol")
+    return selection.artifacts
+
+
+def _inputs(directory):
+    config_path = directory / "candidate.json"
+    prediction_path = directory / "predictions.jsonl"
+    config = Candidate.model_validate_json(config_path.read_bytes())
+    if config.predictions_file != sha256(prediction_path):
+        raise ValueError("prediction file checksum mismatch")
+    predictions = {}
+    with prediction_path.open(encoding="utf8") as source:
+        for line in source:
+            prediction = Prediction.model_validate_json(line)
+            key = (prediction.id, prediction.arm)
+            if key in predictions:
+                raise ValueError("duplicate prediction")
+            predictions[key] = prediction
+    return config, predictions
+
+
+def _credentials(name: str) -> str:
+    if value := os.environ.get(name):
+        return value
+    env = ROOT / ".env.local"
+    if env.is_file():
+        for line in env.read_text(encoding="utf-8-sig").splitlines():
+            key, _, value = line.strip().removeprefix("export ").partition("=")
+            if key.strip() == name and value.strip():
+                return value.strip().strip("'\"")
+    raise AsrError("missing_provider_key")
+
+
+def _recognizer(args, client):
+    if args.candidate == "scribe-v3":
+        return Scribe(
+            client, _credentials("ELEVENLABS_API_KEY"), zero_retention=args.zero_retention
+        )
+    if args.candidate == "deepseek-asr":
+        return DeepSeekAsr(client, _credentials("DEEPSEEK_API_KEY"))
+    if args.candidate == "assemblyai-stt-3.7":
+        return AssemblyAsr(client, _credentials("ASSEMBLYAI_API_KEY"))
+    if args.model_dir is None:
+        raise AsrError("missing_local_model")
+    if args.candidate == "parakeet-tdt-0.6b-v2":
+        if args.device != "cpu" or args.precision != "int8":
+            raise AsrError("unsupported_model_configuration")
+        return ParakeetTdtV2(args.model_dir)
+    return WhisperLargeV3(args.model_dir, device=args.device, compute_type=args.precision)
+
+
+def _infer(args):
+    output = _private(args.output)
+    manifest = _private(args.inventory)
+    rows = inventory(manifest)
+    validate_splits(rows)
+    manifest_hash = sha256(manifest)
+    artifact = TypeAdapter(Digest).validate_python(args.artifact)
+    if args.split != "dev" and _shortlist(args.shortlist, manifest).get(args.candidate) != artifact:
+        raise ValueError("candidate is outside the locked shortlist")
+    selected = [row for row in rows if row.split == args.split]
+    if not selected:
+        raise ValueError("the chosen split has no recordings")
+    if args.candidate in HOSTED and any(
+        args.candidate not in row.allowed_hosted for row in selected
+    ):
+        raise ValueError("one or more recordings are missing consent for this processor")
+    completed = set()
+    for previous in args.retry_from:
+        config, previous_predictions = _inputs(_private(previous))
+        if (config.id, config.artifact, config.domain, config.inventory_sha256) != (
+            args.candidate,
+            artifact,
+            args.domain,
+            manifest_hash,
+        ):
+            raise ValueError("prior run configuration does not match")
+        completed.update(previous_predictions)
+    checked = [(row, row.checked_audio(args.audio_root)) for row in selected]
+    predictions_path = output / "predictions.jsonl"
+    with httpx.Client(timeout=120, trust_env=False) as client:
+        provider = _recognizer(args, client)
+        output.mkdir(parents=True, exist_ok=False)
+        failed = _run_predictions(provider, checked, completed, predictions_path)
+    config = Candidate(
+        id=args.candidate,
+        artifact=artifact,
+        domain=args.domain,
+        glossary=provider.supports_glossary,
+        predictions_file=sha256(predictions_path),
+        inventory_sha256=manifest_hash,
+    )
+    _write_new(output / "candidate.json", config.model_dump_json(indent=2) + "\n")
+    return int(bool(failed))
+
+
+def _run_predictions(provider, checked, completed, predictions_path):
+    failed = 0
+    with predictions_path.open("x", encoding="utf8", newline="\n") as predictions:
+        for row, path in checked:
+            arms = [("plain", ())]
+            if row.terms and provider.supports_glossary:
+                arms.append(("glossary", row.terms))
+            for arm, terms in arms:
+                if (row.id, arm) in completed:
+                    continue
+                start = perf_counter()
+                try:
+                    result = recognize_recording(provider, path, terms, vad=row.kind != "silence")
+                except (AsrError, AudioError) as error:
+                    print(f"{row.id} {arm} {error}", file=sys.stderr)
+                    failed += 1
+                    if str(error) == "provider_auth":
+                        break
+                    continue
+                prediction = Prediction.model_validate(
+                    {
+                        "id": row.id,
+                        "arm": arm,
+                        "text": result.text,
+                        "seconds": perf_counter() - start,
+                        "words": [
+                            {"text": word.text, "start_ms": word.start_ms, "end_ms": word.end_ms}
+                            for word in result.words
+                            if word.start_ms < word.end_ms
+                        ],
+                    }
+                )
+                predictions.write(prediction.model_dump_json() + "\n")
+                predictions.flush()
+            else:
+                continue
+            break
+    return failed
+
+
+def _markdown(report):
+    lines = ["# ASR v0 · Lecture transcription", ""]
+    if report["release_ready"]:
+        lines += [f"Primary **{report['primary']}**. Fallback **{report['fallback']}**.", ""]
+    else:
+        lines += [
+            "Release gate pending. RFC 007 requires two passing models in independent failure domains.",
+            "",
+        ]
+    lines += [
+        "| Candidate | Dev WER | Worst held-out slice WER | Prospective WER | Gates |",
+        "|---|---:|---:|---:|---|",
+    ]
+
+    def percent(rate):
+        return f"{rate:.2%}" if rate is not None else "—"
+
+    for name, result in report["candidates"].items():
+        if result is None:
+            lines.append(f"| {name} | — | — | — | Pending measurement |")
+            continue
+        evidence = [
+            percent(result["dev_wer"]["rate"]),
+            percent(result["worst_slice_wer"]),
+            percent(result["prospective_wer"]["rate"]),
+        ]
+        missing = [gate.replace("_", " ") for gate, passed in result["gates"].items() if not passed]
+        lines.append(
+            f"| {name} | " + " | ".join(evidence + [", ".join(missing) or "Passed"]) + " |"
+        )
+    developed = {
+        name: result
+        for name, result in report["candidates"].items()
+        if result is not None and result["dev_wer"]["recordings"]
+    }
+    if developed:
+        lines += [
+            "",
+            "## Development WER by accent",
+            "",
+            "| Candidate | Chinese | Indian | Scottish | Southern US | General American |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for name, result in developed.items():
+            rates = [percent(slice_["rate"]) for slice_ in result["dev_accent_wer"].values()]
+            lines.append(f"| {name} | " + " | ".join(rates) + " |")
+    lines += ["", "The JSON report includes per-slice counts, 95% intervals and gate outcomes.", ""]
+    return "\n".join(lines)
+
+
+def _report(args):
+    models = dict.fromkeys(CANDIDATES)
+    rows, frozen_hash = [], None
+    if args.inventory is not None:
+        manifest = _private(args.inventory)
+        rows = inventory(manifest)
+        frozen_hash = sha256(manifest)
+        groups = validate_splits(rows)
+        ids = {row.id: row for row in rows}
+        shortlist = _shortlist(args.shortlist, manifest)
+        inputs = defaultdict(list)
+        for path in args.predictions:
+            candidate, predictions = _inputs(_private(path))
+            if candidate.inventory_sha256 is not None and candidate.inventory_sha256 != frozen_hash:
+                raise ValueError("candidate evidence is from a different inventory")
+            inputs[candidate.id].append((candidate, predictions))
+        for name, parts in inputs.items():
+            candidate = parts[0][0]
+            predictions, digests = {}, []
+            for config, part in parts:
+                if (config.artifact, config.domain, config.glossary) != (
+                    candidate.artifact,
+                    candidate.domain,
+                    candidate.glossary,
+                ) or part.keys() & predictions.keys():
+                    raise ValueError("inconsistent or duplicate candidate evidence")
+                for field in ("cost_per_hour", "serving_runtime_seconds"):
+                    supplied, existing = getattr(config, field), getattr(candidate, field)
+                    if supplied is not None and existing is not None and supplied != existing:
+                        raise ValueError("conflicting candidate evidence")
+                    if supplied is not None:
+                        setattr(candidate, field, supplied)
+                candidate.cost_reviewed |= config.cost_reviewed
+                predictions.update(part)
+                digests.append(config.predictions_file)
+            for recording, arm in predictions:
+                row = ids.get(recording)
+                if row is None or (arm == "glossary" and (not row.terms or not candidate.glossary)):
+                    raise ValueError("unexpected recording or arm in candidate output")
+                if row.split != "dev" and shortlist.get(candidate.id) != candidate.artifact:
+                    raise ValueError("held-out prediction outside the locked shortlist")
+                if candidate.id in HOSTED and candidate.id not in row.allowed_hosted:
+                    raise ValueError("hosted result for a recording without processor consent")
+            if len(digests) > 1:
+                candidate.predictions_file = hash_bytes(
+                    "".join(sorted(digests)).encode()
+                ).hexdigest()
+            models[name] = score(candidate, rows, predictions, groups)
+    elif args.predictions:
+        raise ValueError("predictions require a frozen inventory")
+    eligible = sorted(
+        (name for name, stats in models.items() if stats is not None and stats["passed"]),
+        key=lambda name: (
+            models[name]["worst_slice_wer"],
+            models[name]["prospective_wer"]["rate"],
+            models[name]["cost_per_audio_hour"],
+            name,
+        ),
+    )
+    primary = eligible[0] if eligible else None
+    fallback = next(
+        (name for name in eligible[1:] if models[name]["domain"] != models[primary]["domain"]), None
+    )
+    report = {
+        "version": "asr-v0",
+        "protocol": "RFC-007",
+        "inventory_sha256": frozen_hash,
+        "recordings": dict(Counter(row.split for row in rows)),
+        "candidates": models,
+        "primary": primary if fallback else None,
+        "fallback": fallback,
+        "release_ready": fallback is not None,
+    }
+    write_report(report, args.reports, markdown=_markdown(report))
+    return int(args.enforce and not report["release_ready"])
+
+
+def _freeze(args):
+    rows = assign_splits(inventory(_private(args.input)))
+    output = _private(args.output)
+    document = TypeAdapter(list[Recording]).dump_json(rows, indent=2).decode()
+    _write_new(output, document + "\n")
+    print(f"Frozen inventory SHA-256 {sha256(output)}")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_subparsers(dest="action", required=True)
+    freeze = actions.add_parser("freeze")
+    freeze.add_argument("input", type=Path)
+    freeze.add_argument("output", type=Path)
+    run = actions.add_parser("infer")
+    run.add_argument("--inventory", required=True, type=Path)
+    run.add_argument("--audio-root", required=True, type=Path)
+    run.add_argument("--output", required=True, type=Path)
+    run.add_argument("--candidate", choices=BUILT_IN, required=True)
+    run.add_argument("--artifact", required=True)
+    run.add_argument("--domain", required=True)
+    run.add_argument("--split", choices=("dev", "test", "prospective"), default="dev")
+    run.add_argument("--shortlist", type=Path)
+    run.add_argument("--retry-from", type=Path, nargs="*", default=[])
+    run.add_argument("--model-dir", type=Path)
+    run.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
+    run.add_argument("--precision", default="int8", choices=("int8", "float16", "int8_float16"))
+    run.add_argument("--zero-retention", action="store_true")
+    report = actions.add_parser("report")
+    report.add_argument("--inventory", type=Path)
+    report.add_argument("--predictions", type=Path, nargs="*", default=[])
+    report.add_argument("--shortlist", type=Path)
+    report.add_argument("--reports", type=Path, default=Path("eval/reports/asr-v0"))
+    report.add_argument("--enforce", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        return {"freeze": _freeze, "infer": _infer, "report": _report}[args.action](args)
+    except (AsrError, AudioError) as error:
+        parser.exit(2, f"ASR evaluation failed ({error}).\n")
+    except (OSError, ValueError):
+        # Parse, filesystem and validation errors can embed private fields or paths.
+        parser.exit(2, "ASR evaluation could not validate its files or configuration.\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

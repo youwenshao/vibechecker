@@ -16,6 +16,7 @@ from vibechecker_engine.text import prepare
 from .auth import Authenticator, signed_headers
 from .generated_event import InferenceEvent
 from .generated_request import AnalyzeRequest
+from .media import COLLECTION, EVENTS, MediaStore, SupabaseMediaStore, register_media_routes
 from .scheduler import Busy, Scheduler
 
 MAX_BODY = 800_128
@@ -67,6 +68,7 @@ def create_app(
     version: str | None = None,
     scheduler: Scheduler | None = None,
     heartbeat_url=None,
+    media_store: MediaStore | None = None,
 ):
     @asynccontextmanager
     async def lifespan(app):
@@ -81,11 +83,15 @@ def create_app(
             raise ValueError("Quick and Deep must use the same backend")
         app.state.scheduler = scheduler or Scheduler()
         app.state.jobs = set()
+        configured_media = SupabaseMediaStore.from_env() if media_store is None else None
+        app.state.media = media_store or configured_media
         url = os.getenv("HEARTBEAT_URL") if heartbeat_url is None else heartbeat_url
         task = asyncio.create_task(heartbeat(url, app.state.version, key)) if url else None
         try:
             yield
         finally:
+            if configured_media is not None:
+                await configured_media.client.aclose()
             if task:
                 task.cancel()
                 with suppress(asyncio.CancelledError):
@@ -97,7 +103,9 @@ def create_app(
 
     @app.middleware("http")
     async def authenticate(request: Request, call_next):
-        if request.url.path not in {"/v1/analyze", "/v1/health"}:
+        path = request.url.path
+        media_events = EVENTS.fullmatch(path) is not None
+        if path not in {"/v1/analyze", "/v1/health", COLLECTION} and not media_events:
             return Response(status_code=404)
         # Cap chunked bodies as well as requests that declare their length.
         body = bytearray()
@@ -105,7 +113,8 @@ def create_app(
             if len(body) + len(chunk) > MAX_BODY:
                 return Response(status_code=413)
             body.extend(chunk)
-        if not app.state.auth.verify(request.headers, request.method, request.url.path, body):
+        signed_path = f"{path}?{request.url.query}" if media_events else path
+        if not app.state.auth.verify(request.headers, request.method, signed_path, body):
             return Response(status_code=403)
         request.state.verified_body = bytes(body)
         return await call_next(request)
@@ -179,6 +188,7 @@ def create_app(
             stream(), media_type="application/x-ndjson", headers={"cache-control": "no-store"}
         )
 
+    register_media_routes(app)
     return app
 
 

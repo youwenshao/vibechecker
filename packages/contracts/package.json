@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": "./src/inference.ts",
+  "exports": {
+    ".": "./src/inference.ts",
+    "./transcription": "./src/transcription.ts"
+  },
   "scripts": {
     "generate": "node --experimental-strip-types export.ts"
   },

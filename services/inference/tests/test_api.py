@@ -33,7 +33,7 @@ class Engine:
         }
 
 
-def client(memory_ok=lambda: True, deep_factory=lambda _: None):
+def client(memory_ok=lambda: True, deep_factory=lambda _: None, *, media_store=None):
     return TestClient(
         create_app(
             engine_factory=Engine,
@@ -42,8 +42,63 @@ def client(memory_ok=lambda: True, deep_factory=lambda _: None):
             version="v0",
             scheduler=Scheduler(memory_ok),
             heartbeat_url="",
+            media_store=media_store,
         )
     )
+
+
+def test_signed_transcription_accepts_only_own_upload_and_binds_stream_owner():
+    job = "31000000-0000-4000-8000-000000000001"
+    owner = "30000000-0000-4000-8000-000000000001"
+    other = "30000000-0000-4000-8000-000000000002"
+    collection = "/v1/transcriptions"
+    events = f"{collection}/{job}/events"
+    payload = {
+        "jobId": job,
+        "ownerId": owner,
+        "objectKey": f"{owner}/{job}.opus",
+        "durationMs": 1000,
+        "glossary": ["private glossary fixture"],
+        "options": {"summaryAndNotes": True, "translateZhHK": True},
+    }
+
+    class Store:
+        async def enqueue(self, request):
+            assert request.jobId == job and request.ownerId == owner
+            return "queued"
+
+        async def status(self, job_id, owner_id):
+            if (job_id, owner_id) == (job, owner):
+                return {"status": "complete", "unrelated": "private glossary fixture"}
+            return None
+
+    path = f"{events}?owner={owner}"
+    other_path = f"{events}?owner={other}"
+    with client(media_store=Store()) as c:
+        body = json.dumps(payload).encode()
+        assert c.post(collection, content=body).status_code == 403
+        response = c.post(
+            collection, content=body, headers=signed_headers(KEY, "POST", collection, body)
+        )
+        assert response.status_code == 202
+        assert response.json() == {"jobId": job}
+
+        bad_body = json.dumps({**payload, "objectKey": f"{other}/{job}.opus"}).encode()
+        response = c.post(
+            collection, content=bad_body, headers=signed_headers(KEY, "POST", collection, bad_body)
+        )
+        assert response.status_code == 400
+        assert response.json() == {"code": "invalid_request"}
+
+        headers = signed_headers(KEY, "GET", path, b"")
+        assert c.get(other_path, headers=headers).status_code == 403
+        assert (
+            c.get(other_path, headers=signed_headers(KEY, "GET", other_path, b"")).status_code
+            == 404
+        )
+        stream = c.get(path, headers=headers)
+        assert stream.headers["cache-control"] == "no-store"
+        assert stream.json() == {"type": "done", "jobId": job}
 
 
 def test_health_and_shared_signature():

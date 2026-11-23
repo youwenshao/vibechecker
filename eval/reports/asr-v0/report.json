@@ -1,0 +1,355 @@
+{
+  "version": "asr-v0",
+  "protocol": "RFC-007",
+  "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+  "recordings": {
+    "dev": 5
+  },
+  "candidates": {
+    "scribe-v3": null,
+    "assemblyai-stt-3.7": null,
+    "gemini-3.5-transcribe": null,
+    "soniox-async-v6": null,
+    "nova-3": null,
+    "speechmatics-enhanced": null,
+    "azure-llm-speech-202609": null,
+    "deepseek-asr": null,
+    "nemotron-3.5-transcribe": null,
+    "qwen3-asr-1.7b": null,
+    "granite-speech-5.0-2b": null,
+    "cohere-transcribe-03-2026": null,
+    "canary-qwen-2.5b": null,
+    "parakeet-tdt-0.6b-v2": {
+      "artifact": "30148d1328db1090e1b0769e410b42673982f17545702cd6b70a21cf92943a5b",
+      "prediction_digest": "4aa5b9f0f7a93c94ea562f7f50961402f3d869666a6fca388fcce976a4809deb",
+      "domain": "local-linux",
+      "dev_wer": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 129,
+        "rate": 0.2727272727272727,
+        "interval95": [
+          0.19301848049281314,
+          0.33528265107212474
+        ]
+      },
+      "dev_accent_wer": {
+        "chinese": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 21,
+          "rate": 0.22340425531914893,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 13,
+          "rate": 0.13829787234042554,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 111,
+          "errors": 34,
+          "rate": 0.3063063063063063,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 113,
+          "errors": 37,
+          "rate": 0.3274336283185841,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 61,
+          "errors": 24,
+          "rate": 0.39344262295081966,
+          "interval95": null
+        }
+      },
+      "dev_recognition_seconds": 69.17091987503227,
+      "accent_wer": {
+        "chinese": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        }
+      },
+      "source_wer": {},
+      "worst_slice_wer": null,
+      "worst_accent_ratio": null,
+      "prospective_wer": {
+        "recordings": 0,
+        "groups": 0,
+        "words": 0,
+        "errors": 0,
+        "rate": null,
+        "interval95": null
+      },
+      "glossary": {
+        "plain": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        },
+        "glossary": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        }
+      },
+      "silence": {
+        "seconds": 0,
+        "words": 0,
+        "words_per_minute": null
+      },
+      "long_form": {},
+      "serving_runtime_seconds": null,
+      "cost_per_audio_hour": null,
+      "missing_predictions": {
+        "plain": 0,
+        "glossary": 0
+      },
+      "gates": {
+        "complete_comparison": false,
+        "accent_wer": false,
+        "accent_ratio": false,
+        "prospective_wer": false,
+        "glossary": false,
+        "silence": false,
+        "long_form": false,
+        "runtime": false,
+        "cost": false
+      },
+      "passed": false
+    },
+    "sov-transcribe-1": null,
+    "whisper-large-v3": {
+      "artifact": "a194890cabe3f0dfbd86577ee439982515dfa3a00674121b699cd37bd0d071e6",
+      "prediction_digest": "66bb1fae7e6cf526edf5d63b896ec658d23f517a086e14b08ab1ee332381ae3f",
+      "domain": "local-linux",
+      "dev_wer": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 143,
+        "rate": 0.3023255813953488,
+        "interval95": [
+          0.1765873015873016,
+          0.5606469002695418
+        ]
+      },
+      "dev_accent_wer": {
+        "chinese": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 23,
+          "rate": 0.24468085106382978,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 14,
+          "rate": 0.14893617021276595,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 111,
+          "errors": 19,
+          "rate": 0.17117117117117117,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 113,
+          "errors": 30,
+          "rate": 0.26548672566371684,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 61,
+          "errors": 57,
+          "rate": 0.9344262295081968,
+          "interval95": null
+        }
+      },
+      "dev_recognition_seconds": 808.721649805957,
+      "accent_wer": {
+        "chinese": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        }
+      },
+      "source_wer": {},
+      "worst_slice_wer": null,
+      "worst_accent_ratio": null,
+      "prospective_wer": {
+        "recordings": 0,
+        "groups": 0,
+        "words": 0,
+        "errors": 0,
+        "rate": null,
+        "interval95": null
+      },
+      "glossary": {
+        "plain": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        },
+        "glossary": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        }
+      },
+      "silence": {
+        "seconds": 0,
+        "words": 0,
+        "words_per_minute": null
+      },
+      "long_form": {},
+      "serving_runtime_seconds": null,
+      "cost_per_audio_hour": null,
+      "missing_predictions": {
+        "plain": 0,
+        "glossary": 0
+      },
+      "gates": {
+        "complete_comparison": false,
+        "accent_wer": false,
+        "accent_ratio": false,
+        "prospective_wer": false,
+        "glossary": false,
+        "silence": false,
+        "long_form": false,
+        "runtime": false,
+        "cost": false
+      },
+      "passed": false
+    }
+  },
+  "primary": null,
+  "fallback": null,
+  "release_ready": false
+}

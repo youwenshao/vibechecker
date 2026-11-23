@@ -58,11 +58,14 @@ def observation(item, n, score, latency):
     )
 
 
-def write_report(report, directory):
+def write_report(report, directory, *, markdown=None):
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "report.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8"
     )
+    if markdown is not None:
+        (directory / "report.md").write_text(markdown, encoding="utf8")
+        return
     lines = [
         f"# {report['version']}",
         "",

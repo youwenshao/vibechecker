@@ -1,0 +1,52 @@
+# RFC 007 · Speech recognition for English lectures
+
+Pre-registered on 24 November 2026, before candidate inference or scoring. This protocol governs the Phase 3 release decision. Record any change in a new protocol revision before running the affected split.
+
+## Candidates
+
+| Hosted candidate | API configuration to freeze |
+|---|---|
+| [ElevenLabs Scribe v3](https://elevenlabs.io/docs/overview/models#scribe-v3) | Recorded audio, `scribe_v3`, word timestamps and keyterms |
+| [AssemblyAI STT-3.7](https://www.assemblyai.com/blog/assemblyai-stt-3-7-research) | Recorded audio, `assemblyai-stt-3-7` |
+| [Gemini 3.5 Transcribe](https://ai.google.dev/gemini-api/docs/pricing/) | `gemini-3.5-transcribe` via the recorded-audio Interactions API |
+| [Soniox async v6](https://docs.soniox.com/stt/models) | `stt-async-v6`, terms in context, token timestamps |
+| [Deepgram Nova-3](https://developers.deepgram.com/docs/keyterm) | English prerecorded Nova-3, with the returned model revision recorded |
+| [Speechmatics Enhanced](https://docs.speechmatics.com/api-ref/batch/create-a-new-job) | English batch enhanced, with `additional_vocab` |
+| [Azure LLM Speech September 2026](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/llm-speech) | Enhanced fast transcription, regional availability and returned revision recorded |
+| [DeepSeek ASR](https://api-docs.deepseek.com/api/asr/) | `/v1/tools/asr`. The documented response has text and duration. Native word timings and glossary bias are unavailable, so score supported arms and record the missing capabilities. |
+
+The self-hosted configurations are NVIDIA Nemotron 3.5 Transcribe 30B A4B, Qwen3-ASR 1.7B, IBM Granite Speech 5.0 2B, Cohere Transcribe 03-2026, NVIDIA Canary-Qwen 2.5B, NVIDIA Parakeet TDT 0.6B v2, Salesforce SOV-Transcribe-1, and OpenAI Whisper large-v3 as the baseline. Pin model repository and commit, runtime, decoding settings, accelerator and precision before evaluation. The [Open ASR Leaderboard](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) and [AppTek benchmark](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues) inform the shortlist. SOV-Transcribe-1's [model card](https://huggingface.co/salesforce-sovereign-intelligence/SOV-Transcribe-1) lists Apache 2.0. Check weights, dependencies and any port separately before deployment.
+
+Run a matched MLX port on M6 and CUDA where available. Require an absolute micro-WER gap at most 0.01 and an absolute per-slice gap at most 0.02 on the same frozen fixtures, with both backends passing the timestamp gates. Record unsupported ports. Record any unavailable model, API feature or approved environment as missing evidence. An alternative configuration, including a forced aligner, is eligible only if named and frozen with the candidate and its full cost and latency measured.
+
+## Audio and partitioning
+
+The [corpus register](../../eval/asr/LICENSES.md) covers source rights and proposed coverage. Use 16 kHz mono PCM evaluation input, the same speech chunks, and the same reference and hand-checked subject glossary for every eligible model. Process only externally approved recordings with hosted providers. Freeze the full set of recordings eligible for a given comparison before invoking candidates. A model missing observations on that comparison is ineligible.
+
+1. Create a private inventory with opaque recording, speaker and linked-session IDs. Use curator-confirmed identity links across corpora. Groups connected by speakers, sessions or duplicate audio stay together. Reserve 30% of public connected groups for frozen tests using seed `20261124`, stratified where feasible. Record actual coverage and freeze membership before inference. The remaining public groups are development data.
+2. Chinese-accented English, Indian-accented English, Scottish English, Southern US English and General American control use the source tags specified in the register. Report the CORAAL source breakdown separately when sample sizes allow. Annotate from documented speaker metadata or self-report. Unknown accents remain unclassified. Report NPTEL and Earnings21 separately as long-form evidence, with hand-corrected references and at least one contiguous two-hour recording for the latency gate.
+3. Collect 20–30 separate, consented real lecture recordings from at least 20 speakers with human-verified English references, speaker metadata and permission for each intended processor. Freeze before revealing candidate results. The prospective cohort is scored once for the locked shortlist. Record the inventory digest and acquisition date in the report. Keep recordings, references and per-item predictions under ignored `eval/data/` or in the private evaluation store.
+4. Compare candidates on dev, including separate glossary-off and glossary-on runs with the same preregistered terms. Record baseline and chosen configurations, hashes and tie-break inputs before opening the frozen sets. Once frozen, an infrastructure retry may repeat the identical call for an explicitly failed item. Changes to weights, prompts, thresholds or references require a new prospective set.
+
+## Metrics and release gates
+
+Normalize both references and hypotheses with Unicode NFKC, case folding, standardized apostrophes, punctuation stripping and whitespace collapse. Preserve digits and spoken filler words for WER. Report micro-WER (Levenshtein edit count divided by reference words), including the worst of the five required accent slices and the worst accented slice divided by the General American control. Bootstrap 2,000 draws with replacement at speaker/linked-group level within each slice (seed `20261124`, percentile 95% intervals). Report counts and interval endpoints. Score the raw ASR output before DeepSeek cleanup.
+
+| Held-out measure | Release gate per candidate |
+|---|---|
+| Required accent coverage | At least 8 independent groups and 2,000 reference words per slice |
+| WER without glossary | Every required slice ≤ 20%, with 95% upper endpoint ≤ 25%. Worst accented slice ≤ 2× General American, with both rates measured on the shared comparison. |
+| Prospective WER without glossary | 20–30 lectures, at least 20 independent speakers, pooled WER ≤ 20%, 95% upper endpoint ≤ 25% |
+| Glossary | At least 100 reference term occurrences, biased recall ≥ 85%, no reduction from the unbiased arm, and biased pooled WER at most 1 percentage point worse |
+| Silence insertions | At most 0.5 inserted words per minute on at least 20 minutes of verified silence or non-speech room tone, submitted directly to the recognizer in a separate arm |
+| Long recording drift | Compare timed hypotheses with verified references in matched first and last 15-minute windows. Late WER may be at most 5 percentage points higher. Require ≥95% word timestamp coverage overall and ≥95% of annotated anchors within 2 seconds. |
+| Two-hour end-to-end runtime | At most 30 minutes on the serving configuration, including decoding and post-processing. Publish measured time, hardware, concurrency and whether the service was warm. |
+| Cost and operations | Document measured billable inputs and dates, retention terms, tested fallback and capacity. Use the report to propose quotas and confirm budget before enabling. |
+
+Use exact normalized whole-term matches for glossary recall, with matches capped at the reference occurrence count per term and recording. Also publish out-of-reference glossary matches. For abstentions and errors report missing predictions and refuse to pass an incomplete comparison. Select the two eligible models in lowest worst-slice WER order, breaking ties by prospective WER, cost per audio hour and candidate ID. The fallback needs a separate failure domain for the primary's ASR stage. Release requires two candidates that pass the frozen and prospective comparisons. No passing pair means uploads stay disabled.
+
+## Cost model
+
+Record ASR, ASR retries and failed billable attempts, glossary surcharges, LLM input/output/cache token counts, storage and egress separately. Use recurring prices in USD with dated sources, rounding and plan minimums. Show promotions as separate scenarios. Model self-hosted ASR as GPU USD/hour divided by (audio hours per active GPU hour × productive utilization), plus amortized billed cold starts. Add observed DeepSeek post-processing costs to both paths. Compute monthly totals at 1,000, 10,000 and 100,000 lecture-hours, with measured utilization and sensitivity bands. Calculate break-even from fixed and variable costs. M6 capacity is available off-peak hours × measured speed × measured headroom fraction, with overflow sent to Modal. Use conservative measured rates for quota proposals.
+
+Publish `eval/reports/asr-v0/report.json`, `report.md` and `cost.md`. Include aggregate measurements, protocol revision, frozen inventory and configuration digests, provider platform limits, exclusions and explicit gate outcomes. The report may be refreshed as evidence is gathered. Label development measurements and missing evidence separately from held-out results.

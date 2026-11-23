@@ -2,7 +2,7 @@
 name = "vibechecker-eval"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["vibechecker-engine", "pyyaml>=6", "numpy>=1.26", "scikit-learn>=1.4", "pyarrow>=17", "boto3>=1.35"]
+dependencies = ["vibechecker-engine", "vibechecker-media", "pyyaml>=6", "numpy>=1.26", "scikit-learn>=1.4", "pyarrow>=17", "boto3>=1.35", "pydantic>=2.11,<3", "rapidfuzz>=3.13,<4"]
 
 [project.scripts]
 vibechecker-eval = "vibechecker_eval.cli:main"
@@ -10,6 +10,7 @@ vibechecker-academic-addition = "vibechecker_eval.academic_addition:main"
 
 [tool.uv.sources]
 vibechecker-engine = { workspace = true }
+vibechecker-media = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

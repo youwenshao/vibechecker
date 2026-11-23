@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+    },
+    "ownerId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+    },
+    "objectKey": {
+      "type": "string",
+      "minLength": 78,
+      "maxLength": 78,
+      "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.opus$"
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10800000
+    },
+    "glossary": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "summaryAndNotes": {
+          "type": "boolean"
+        },
+        "translateZhHK": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "summaryAndNotes",
+        "translateZhHK"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "jobId",
+    "ownerId",
+    "objectKey",
+    "durationMs",
+    "glossary",
+    "options"
+  ],
+  "additionalProperties": false,
+  "title": "TranscriptionJobRequest"
+}

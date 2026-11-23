@@ -10,8 +10,14 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--check", action="store_true")
 args = parser.parse_args()
-for name, module in [("AnalyzeRequest", "request"), ("InferenceEvent", "event")]:
-    target = root / "services/inference/src/vibechecker_inference" / f"generated_{module}.py"
+for name, package, module in [
+    ("AnalyzeRequest", "inference", "request"),
+    ("InferenceEvent", "inference", "event"),
+    ("Transcript", "media", "transcript"),
+    ("TranscriptionEvent", "inference", "transcription_event"),
+    ("TranscriptionJobRequest", "inference", "transcription_request"),
+]:
+    target = root / f"services/{package}/src/vibechecker_{package}" / f"generated_{module}.py"
     with tempfile.TemporaryDirectory() as directory:
         output = Path(directory) / target.name
         subprocess.run(

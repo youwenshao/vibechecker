@@ -16,7 +16,7 @@ image = (
     .add_local_file(ROOT / "uv.lock", "/opt/vibe/uv.lock", copy=True)
     .add_local_file(ROOT / "modal/pyproject.toml", "/opt/vibe/modal/pyproject.toml", copy=True)
 )
-for package in ["engine", "services/inference", "eval"]:
+for package in ["engine", "services/inference", "services/media", "eval"]:
     folder = ROOT / package
     dest = "/opt/vibe/" + package
     image = image.add_local_dir(

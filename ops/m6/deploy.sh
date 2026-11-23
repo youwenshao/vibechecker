@@ -8,6 +8,6 @@ remote=${VIBECHECKER_M6_HOST:-youwenshao@mac-mini-m6.tail1e0617.ts.net}
 revision=$(git rev-parse --verify --end-of-options "$ref^{commit}")
 dest="vibechecker/releases/$revision"
 ssh -o BatchMode=yes "$remote" "umask 077 && mkdir -p '$dest'"
-git archive "$revision" engine services/inference ops/m6 pyproject.toml uv.lock modal/pyproject.toml eval |
+git archive "$revision" engine services/inference services/media ops/m6 pyproject.toml uv.lock modal/pyproject.toml eval |
   ssh -o BatchMode=yes "$remote" "tar -x -C '$dest'"
 ssh -o BatchMode=yes "$remote" "cd '$dest' && /opt/homebrew/bin/uv sync --locked --all-packages --extra metal --no-dev && .venv/bin/python ops/m6/install.py --version '$version' && .venv/bin/python ops/m6/probe.py --wait"

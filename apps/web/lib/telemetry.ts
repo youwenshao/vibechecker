@@ -1,5 +1,8 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 
+const operations = ["checks", "history", "sign-in", "transcriptions"] as const;
+type Operation = (typeof operations)[number];
+
 // Build a new event from a closed vocabulary. Arbitrary errors, breadcrumbs,
 // request URLs, cookies and component props can all contain submitted text.
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
@@ -16,7 +19,7 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
     event_id: event.event_id && /^[a-f0-9]{32}$/.test(event.event_id) ? event.event_id : undefined,
     tags: {
       category,
-      ...(operation === "checks" || operation === "history" || operation === "sign-in"
+      ...(operations.some((known) => known === operation)
         ? { operation }
         : {}),
     },
@@ -24,7 +27,7 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   };
 }
 
-export async function reportServiceFailure(operation: "checks" | "history" | "sign-in") {
+export async function reportServiceFailure(operation: Operation) {
   if (process.env.SENTRY_DSN) {
     const { captureMessage } = await import("@sentry/nextjs");
     captureMessage("Service request failed", { level: "error", tags: { operation } });

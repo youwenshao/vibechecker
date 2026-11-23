@@ -5,19 +5,20 @@ requires-python = ">=3.12,<3.13"
 dependencies = []
 
 [tool.uv.workspace]
-members = ["engine", "services/inference", "eval", "modal"]
+members = ["engine", "services/inference", "services/media", "eval", "modal"]
 
 [dependency-groups]
-dev = ["pytest>=8", "hypothesis", "ruff", "datamodel-code-generator>=0.35,<1", "vibechecker-inference", "vibechecker-eval"]
+dev = ["pytest>=8", "hypothesis", "ruff", "datamodel-code-generator>=0.35,<1", "vibechecker-inference", "vibechecker-eval", "vibechecker-media"]
 
 [tool.uv.sources]
 vibechecker-engine = { workspace = true }
 vibechecker-inference = { workspace = true }
 vibechecker-eval = { workspace = true }
+vibechecker-media = { workspace = true }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["engine/tests", "services/inference/tests", "eval/tests", "ops/tests"]
+testpaths = ["engine/tests", "services/inference/tests", "services/media/tests", "eval/tests", "ops/tests"]
 
 [tool.ruff]
 line-length = 100

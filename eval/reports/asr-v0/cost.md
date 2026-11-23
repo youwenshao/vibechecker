@@ -1,0 +1,44 @@
+# ASR v0 · Preliminary cost model
+
+Public list rates checked 24 November 2026. This report uses USD and marks pricing projections separately from the release scorecard. The label “per audio hour” refers to audio submitted for recognition, including any provider-specific billing increments.
+
+| Candidate | Plain ASR per hour | ASR with keyterms per hour | Source |
+|---|---:|---:|---|
+| ElevenLabs Scribe v3 | $0.20 | $0.25 | [ElevenLabs API prices](https://elevenlabs.io/pricing/api) |
+| AssemblyAI STT-3.7 | $0.21 | $0.26 | [AssemblyAI prompting and prices](https://www.assemblyai.com/blog/speech-to-text-prompting-assemblyai-universal-3-pro) |
+| DeepSeek ASR | $0.116 | Unavailable | [DeepSeek API prices](https://api-docs.deepseek.com/quick_start/pricing/) |
+
+DeepSeek lists a limited-time $0.058 per audio hour. Use $0.116 for steady-state modeling. Provider contracts, plan minimums and included capacity can change effective billed rates.
+
+The DeepSeek Flash post-processing inputs are $0.30 per million uncached and $0.006 per million cached input tokens at peak, and $1.20 per million output tokens. Off-peak rates are half. Use the billing period and measured usage of cleanup, summary and translation requests. [DeepSeek API prices](https://api-docs.deepseek.com/quick_start/pricing/)
+
+### Hosted variable spend before post-processing
+
+| Monthly submitted hours | Scribe v3 with keyterms | STT-3.7 with keyterms | DeepSeek ASR plain |
+|---|---:|---:|---:|
+| 1,000 | $250 | $260 | $116 |
+| 10,000 | $2,500 | $2,600 | $1,160 |
+| 100,000 | $25,000 | $26,000 | $11,600 |
+
+The table assumes one submitted hour per lecture hour. Effective cost per lecture hour uses the observed ratio of billed recognition seconds to lecture seconds, including failed billable attempts, query rounding, retries and glossary use. Add DeepSeek post-processing, storage, egress and plan fees. The DeepSeek plain column covers cost comparison only since DeepSeek's published ASR endpoint lacks glossary bias and word timing.
+
+### Self-hosted cost and capacity
+
+| Modal GPU | List USD per active GPU hour |
+|---|---:|
+| L4 | $0.7992 |
+| L40S | $1.9512 |
+| H100 | $3.9492 |
+
+GPU prices are per second in the [Modal rate card](https://modal.com/pricing). Hourly values multiply the published rates by 3,600. For each serving configuration, use the following cost model.
+
+    gpu_rate = gpu_usd_per_hour / (audio_hours_per_active_gpu_hour * productive_utilization)
+    cold_start_rate = billed_startup_cost_usd / completed_lecture_hours
+    llm_rate = sum(tokens_per_lecture_hour * price_usd_per_million / 1_000_000)
+    monthly_cost = monthly_fixed_usd + volume * (gpu_rate + cold_start_rate + llm_rate + storage_and_egress_rate)
+
+Account for CPU, memory and startup charges using the actual Modal billing breakdown. Derive the low, expected and high utilization scenarios from comparable workload trials. As an illustration, L4 needs a speed × utilization product above 3.20 to undercut Scribe v3 with keyterms on GPU charges alone. At 50% utilization this means more than 6.39 audio hours per active GPU hour. Non-GPU charges raise the required throughput.
+
+Break-even lecture hours equal self-hosted minus hosted fixed monthly costs divided by hosted minus self-hosted variable cost per lecture hour, when self-hosting saves on marginal costs and incurs higher fixed costs. M6 monthly capacity equals off-peak hours × audio hours per active M6 hour × observed admission headroom fraction. Send hours beyond measured off-peak capacity to Modal.
+
+GPU utilization, billable retries, the two-hour serving trial, DeepSeek token counts and M6 headroom are pending. Primary, fallback and quotas remain unset until the frozen RFC 007 comparisons and cost checks pass.
