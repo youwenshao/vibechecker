@@ -74,6 +74,7 @@ def clip(client, prefix: str, accent: str, output: Path, scratch: Path):
         "accent": accent,
         "seconds": boundary,
         "reference": " ".join(row["text"] for row in selected),
+        "development_only": True,
     }
 
 

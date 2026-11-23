@@ -10,9 +10,22 @@ Place a JSON array of recording models under ignored `eval/data/`. Each record h
 uv run python -m vibechecker_eval.asr freeze eval/data/asr/intake.json eval/data/asr/frozen.json
 ```
 
-The freezing command assigns entire speaker/session groups to one split and prints the inventory SHA-256. Save the source revision, rights decisions and configuration digest with the run. Keep all content and per-recording output inside the ignored data directory.
+The freezing command assigns connected speaker, session and duplicate-audio groups to one split and prints the inventory SHA-256. When reusing sources, repeat `--dev-exposure path/to/prior-frozen.json` for every historical development inventory from those sources. Each exposure inventory must contain only development rows. Use stable publisher IDs when preparing a new excerpt. The freeze marks linked groups development-only before partitioning. Save the exposure inventory hashes, source revision, rights decisions and configuration digest with the run. Keep all content and per-recording output inside the ignored data directory.
 
 Run `uv run python ops/media/apptek_dev.py` to fetch one excerpt per accent from a pinned AppTek revision. Freeze `eval/data/asr-apptek-five/inventory.json` to examine speech recognition and timing before assembling the larger evaluation. This set is for development.
+
+Include `eval/data/asr-apptek-five/frozen.json` and `eval/data/asr-apptek-dev/frozen.json` as development exposures when freezing a larger AppTek intake. The five-clip run and the earlier two Scottish excerpts both preserved publisher speaker IDs.
+
+## Adult read-English development sample
+
+Download the original `speechocean762.tar.gz` from [OpenSLR resource 101](https://www.openslr.org/101/). The script verifies the archive hash before reading the publisher's age, utterance and prompt tables. It samples two utterances each from 24 seeded speakers age 18 or older, with no pronunciation-score filter. The intake copies only the selected original WAVs and records their hashes. All rows are marked development-only with no hosted permissions.
+
+```powershell
+uv run python ops/media/speechocean_dev.py path/to/speechocean762.tar.gz eval/data/asr-speechocean-adult
+uv run python -m vibechecker_eval.asr freeze eval/data/asr-speechocean-adult/inventory.json eval/data/asr-speechocean-adult/frozen.json
+```
+
+Run Parakeet INT8 locally using the pinned weights and `infer --parakeet-threads 2`. Run the Qwen3 llama.cpp launcher below on the same inventory. Score against the published prompts as a read-speech diagnostic and keep the report separate from the held-out comparison. [Aggregate measurements](../reports/asr-v0/read-speech-development.md)
 
 ## Record model evidence
 

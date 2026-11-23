@@ -5,9 +5,11 @@ Initial source review on 24 November 2026. Pin the acquired revision and SHA-256
 | Source | Planned coverage | Source terms and admission notes |
 |---|---|---|
 | [L2-ARCTIC](https://psi.engr.tamu.edu/l2-arctic-corpus/) | Mandarin L1 English, short read speech | CC BY-NC 4.0. Hold for legal confirmation of the planned commercial-product evaluation and hosted processing. Only four Mandarin speakers. |
-| [AppTek Call-Center Dialogues](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues) | Chinese, Indian, Scottish and General American, using the published accent tags | CC BY-SA 4.0. Preserve session pairing in the partition and use publisher metadata for label inclusion. Confirm permitted hosted handling against each processor's terms. |
+| [AppTek Call-Center Dialogues](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues) | Chinese, Indian, Scottish, Southern US and General American, using the published accent tags | CC BY-SA 4.0. Preserve session pairing in the partition and use publisher metadata for label inclusion. Confirm permitted hosted handling against each processor's terms. |
 | [EdAcc](https://groups.inf.ed.ac.uk/edacc/) | Chinese and Scottish, where documented | Publisher lists CC BY-SA. Record exact pinned release terms and group both participants in each conversation. |
 | [Svarah](https://huggingface.co/datasets/ai4bharat/Svarah) | Indian English | CC BY 4.0. Dataset files require acceptance of the publisher's gated access conditions. Preserve source speaker IDs and include both spoken styles where permitted. |
+| [Speechocean762](https://www.openslr.org/101/) | Mandarin-L1 adult read English | CC BY 4.0. Local development admission only. Source references are reading prompts. |
+| [CSTR VCTK 0.92](https://datashare.ed.ac.uk/items/30e7453c-9ea8-48b4-8e18-f96d0dc62928) | Scottish English studio read speech | CC BY 4.0. Candidate source pending audio and reference review. Use one microphone per utterance. |
 | [NPTEL2020](https://github.com/AI4Bharat/NPTEL2020-Indian-English-Speech-Dataset) | Indian English and longer technical lectures | The crawler reports Creative Commons generically. Verify permission for each original recording and script. Most distributed captions are weak references. Manually correct any scored full recordings. |
 | [CORAAL](https://oraal.github.io/coraal) | Atlanta, Valdosta and Princeville varieties of African American English in the Southern US | Publisher lists CC BY-NC-SA 4.0. Hold for rights confirmation for the planned product evaluation and hosted processing. Verify each pinned component and keep its region and dialect labels explicit. |
 | [Earnings21](https://huggingface.co/datasets/Revai/earnings21) | Long-form public earnings calls | Source is CC BY-SA 4.0. Group by recurring speakers when known. Record audio redistribution and hosted-processing decisions in the inventory. |
@@ -33,18 +35,20 @@ The United States Supreme Court publishes the unbroken 149-minute recording for 
 
 ## AppTek coverage audit
 
-On 24 November 2026, all five accent metadata files were loaded from the pinned diarization release. Linking both speakers in each call and connecting calls with a reused speaker ID yielded these counts before audio download. Applying the RFC-007 seed and split to this metadata gives two test groups per slice. Every slice needs at least eight groups, even when it has enough words.
+On 24 November 2026, all five accent metadata files were loaded from the pinned diarization release. Linking both speakers in each call and connecting calls with a reused speaker ID yielded these counts before audio download. The coverage projection applies the RFC-007 seed and split after assigning groups linked to either prior AppTek run to development. Every slice needs at least eight groups, even when it has enough words.
 
-| Accent | Calls | Published speaker IDs | Linked groups in full source | Test groups at 30% |
-| --- | ---: | ---: | ---: | ---: |
-| Chinese-accented | 79 | 11 | 5 | 2 |
-| Indian-accented | 73 | 13 | 6 | 2 |
-| Scottish | 66 | 12 | 6 | 2 |
-| Southern US | 56 | 10 | 5 | 2 |
-| General American | 67 | 14 | 7 | 2 |
+| Accent | Calls | Published speaker IDs | Linked groups in full source | Calls linked to prior development | Eligible test groups at 30% |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chinese-accented | 79 | 11 | 5 | 18 | 1 |
+| Indian-accented | 73 | 13 | 6 | 13 | 2 |
+| Scottish | 66 | 12 | 6 | 12 | 2 |
+| Southern US | 56 | 10 | 5 | 10 | 1 |
+| General American | 67 | 14 | 7 | 13 | 2 |
 
 The calls add reference words and coverage across scenarios. The independent group deficit requires other admitted sources under the frozen protocol. [Pinned AppTek corpus](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues/tree/82a72903da3c868604f6dc20ddc8788b25ed4f86)
 
 The official EdAcc dataset viewer adds three paired sessions tagged Chinese and two tagged Scottish English across the publisher's validation and test splits. These are counts of candidate sessions before joining with the other sources and applying RFC-007's own split. The AppTek and EdAcc totals together are too small to yield eight held-out groups for either accent at 30%. The viewer also lists 16 paired sessions under Mainstream US English. A curator still needs to verify compatibility with the General American control definition. [EdAcc dataset card and accent fields](https://huggingface.co/datasets/edinburghcstr/edacc/blob/d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66/README.md)
 
-Speechocean762 has a substantial Mandarin-L1 read-English cohort and publisher-provided age metadata. The original release permits commercial and noncommercial use under CC BY 4.0. An adult-only subset could supplement the Chinese-accented slice in a protocol revision. Its short read prompts and adult filtering need to be recorded with the sampling method. [Original release](https://www.openslr.org/101/)
+The original Speechocean762 release is CC BY 4.0. Matching the publisher's `spk2age` and `utt2spk` tables across both source partitions found 128 speakers age 18 or older and 2,560 recorded utterances in that age range. The publisher designed the corpus for pronunciation scoring. Its prompts are useful for a read-English diagnostic and require a verbatim reference review before any held-out use. RFC 007 revision 1 admits the sampled adult audio only for local development. [Original release](https://www.openslr.org/101/)
+
+The original VCTK 0.92 archive lists 19 speakers labeled Scottish. Every one has paired audio and prompt filenames, with 7,611 distinct utterance IDs across the 19 speakers. This audit read the publisher ZIP directory and `speaker-info.txt`, whose SHA-256 is `ee6447edab776828e0c2e726c04a4965c4602c32047b14fac2f5294d18728eee`. If all groups are admitted and confirmed disjoint, the 19 speakers, five eligible AppTek groups and two EdAcc sessions give a projected eight held-out groups at the preregistered split. Confirm actual word counts, audio integrity, reference accuracy and cross-source independence before freezing. The shared elicitation passages also need to be identified before curating a diverse reference set. [Publisher record and archive](https://datashare.ed.ac.uk/items/30e7453c-9ea8-48b4-8e18-f96d0dc62928)

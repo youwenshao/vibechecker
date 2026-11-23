@@ -1,0 +1,46 @@
+{
+  "protocol": "RFC-007",
+  "protocol_revision": 1,
+  "date": "2026-11-24",
+  "source": "OpenSLR 101 Speechocean762",
+  "scope": "local development against publisher prompts",
+  "archive_sha256": "876c34b828c2ebcc35ba2ff1ba5947d50e6b0162fc4a4af91db0942422b3bdd5",
+  "inventory_sha256": "f6eb2bc38df5cfc9f8d605e1b7b3e77501de050cfb80b2bf25bf213ebd6b1a5e",
+  "minimum_speaker_age": 18,
+  "eligible_speakers": 128,
+  "eligible_recordings": 2560,
+  "seed": 20261124,
+  "sampled_groups": 24,
+  "sampled_recordings": 48,
+  "sampled_seconds": 214.379,
+  "reference_words": 348,
+  "host": "Intel Core Ultra 7 258V, four-CPU Linux container",
+  "hosted_charges_usd": 0,
+  "release_ready": false,
+  "candidates": {
+    "parakeet-tdt-0.6b-v2": {
+      "configuration_sha256": "ba29d8a09ff517b26216613d98bbb43bb023276ccaf01f84238965bbf11b2e1d",
+      "predictions_sha256": "32b8a75ef37807fb6170e80d9b084decec69a899b36aff4d285506e99ddbbc81",
+      "recordings_observed": 48,
+      "blank_transcripts": 0,
+      "substitutions": 71,
+      "insertions": 52,
+      "deletions": 3,
+      "word_error_rate": 0.3620689655172414,
+      "interval95": [0.2464065283048091, 0.4896157751459608],
+      "recognition_seconds": 21.486
+    },
+    "qwen3-asr-1.7b": {
+      "configuration_sha256": "e1ffc07c2f732c5d2a06841659b0faa502a24cadaaa7831ee2741af915427420",
+      "predictions_sha256": "f8452bfbedf18e14b82de497e681b6bef5df17fa0989123a14bae9969c61429b",
+      "recordings_observed": 48,
+      "blank_transcripts": 0,
+      "substitutions": 52,
+      "insertions": 16,
+      "deletions": 6,
+      "word_error_rate": 0.21264367816091953,
+      "interval95": [0.11882906677502371, 0.30750117748489214],
+      "recognition_seconds": 110.736
+    }
+  }
+}

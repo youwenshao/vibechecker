@@ -113,6 +113,10 @@ def _credentials(name: str) -> str:
 
 
 def _recognizer(args, client):
+    if args.parakeet_threads is not None and (
+        args.candidate != "parakeet-tdt-0.6b-v2" or args.parakeet_threads < 1
+    ):
+        raise AsrError("unsupported_model_configuration")
     if args.candidate == "scribe-v3":
         return Scribe(
             client, _credentials("ELEVENLABS_API_KEY"), zero_retention=args.zero_retention
@@ -130,7 +134,7 @@ def _recognizer(args, client):
     if args.candidate == "parakeet-tdt-0.6b-v2":
         if args.device != "cpu" or args.precision != "int8":
             raise AsrError("unsupported_model_configuration")
-        return ParakeetTdtV2(args.model_dir)
+        return ParakeetTdtV2(args.model_dir, intra_threads=args.parakeet_threads)
     return WhisperLargeV3(args.model_dir, device=args.device, compute_type=args.precision)
 
 
@@ -354,7 +358,8 @@ def _report(args):
 
 
 def _freeze(args):
-    rows = assign_splits(inventory(_private(args.input)))
+    exposures = tuple(row for path in args.dev_exposure for row in inventory(_private(path)))
+    rows = assign_splits(inventory(_private(args.input)), development_exposures=exposures)
     output = _private(args.output)
     document = TypeAdapter(list[Recording]).dump_json(rows, indent=2).decode()
     _write_new(output, document + "\n")
@@ -368,6 +373,13 @@ def main(argv=None):
     freeze = actions.add_parser("freeze")
     freeze.add_argument("input", type=Path)
     freeze.add_argument("output", type=Path)
+    freeze.add_argument(
+        "--dev-exposure",
+        type=Path,
+        action="append",
+        default=[],
+        help="prior development-only inventory, repeat for multiple inventories",
+    )
     run = actions.add_parser("infer")
     run.add_argument("--inventory", required=True, type=Path)
     run.add_argument("--audio-root", required=True, type=Path)
@@ -379,6 +391,7 @@ def main(argv=None):
     run.add_argument("--shortlist", type=Path)
     run.add_argument("--retry-from", type=Path, nargs="*", default=[])
     run.add_argument("--model-dir", type=Path)
+    run.add_argument("--parakeet-threads", type=int)
     run.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
     run.add_argument("--precision", default="int8", choices=("int8", "float16", "int8_float16"))
     run.add_argument("--zero-retention", action="store_true")

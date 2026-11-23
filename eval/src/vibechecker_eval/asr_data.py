@@ -24,6 +24,7 @@ SOURCES = (
     "apptek",
     "edacc",
     "svarah",
+    "speechocean762",
     "nptel",
     "coraal-atl",
     "coraal-vld",
@@ -90,6 +91,7 @@ class Recording(Record):
     last_reference: str = Field(default="", repr=False)
     anchors: tuple[TimedWord, ...] = Field(default=(), repr=False)
     split: Split | None = None
+    development_only: bool = False
 
     @field_serializer("allowed_hosted", when_used="json")
     def serialize_allowed_hosted(self, value):
@@ -103,6 +105,12 @@ class Recording(Record):
             raise ValueError("unknown hosted processor permission")
         if (self.source == "prospective") != (self.kind == "lecture"):
             raise ValueError("prospective records must be lectures")
+        if self.development_only and (
+            self.source == "prospective" or self.split not in {None, "dev"}
+        ):
+            raise ValueError("development-only recordings cannot be held out")
+        if self.source == "speechocean762" and (not self.development_only or self.allowed_hosted):
+            raise ValueError("Speechocean762 is restricted to local development diagnostics")
         if (not self.reference.strip()) != (self.kind == "silence"):
             raise ValueError("expected an empty reference for silence and speech words otherwise")
         if self.kind == "silence" and self.terms:
@@ -163,26 +171,43 @@ def inventory(path: Path) -> list[Recording]:
     return sorted(rows, key=lambda row: row.id)
 
 
-def groups_for(rows: list[Recording]) -> dict[str, str]:
-    """Take the transitive closure of shared speakers and sessions."""
-    parent = {row.id: row.id for row in rows}
+def _group_roots(rows: list[Recording]) -> list[int]:
+    """Take the transitive closure of shared speakers, sessions and audio."""
+    parent = list(range(len(rows)))
 
-    def root(recording: str) -> str:
+    def root(recording: int) -> int:
         while parent[recording] != recording:
             parent[recording] = parent[parent[recording]]
             recording = parent[recording]
         return recording
 
     owners = {}
-    for row in rows:
-        for key in [("session", row.session), *(("speaker", speaker) for speaker in row.speakers)]:
-            left, right = sorted((root(owners.setdefault(key, row.id)), root(row.id)))
+    for index, row in enumerate(rows):
+        keys = [("session", row.session), ("audio", row.audio_sha256)]
+        keys.extend(("speaker", speaker) for speaker in row.speakers)
+        for key in keys:
+            left, right = sorted((root(owners.setdefault(key, index)), root(index)))
             parent[right] = left
-    return {row.id: root(row.id) for row in rows}
+    return [root(index) for index in range(len(rows))]
 
 
-def assign_splits(rows: list[Recording]) -> list[Recording]:
-    groups = groups_for(rows)
+def groups_for(rows: list[Recording]) -> dict[str, str]:
+    ordered = sorted(rows, key=lambda row: row.id)
+    return {
+        row.id: ordered[root].id for row, root in zip(ordered, _group_roots(ordered), strict=True)
+    }
+
+
+def assign_splits(
+    rows: list[Recording], *, development_exposures: tuple[Recording, ...] = ()
+) -> list[Recording]:
+    if any(row.split != "dev" for row in development_exposures):
+        raise ValueError("exposure inventories must contain only development recordings")
+    ordered = sorted(rows, key=lambda row: row.id)
+    roots = _group_roots([*ordered, *development_exposures])
+    groups = {row.id: root for row, root in zip(ordered, roots[: len(ordered)], strict=True)}
+    exposed = set(roots[len(ordered) :])
+    exposed.update(groups[row.id] for row in rows if row.development_only)
     grouped = defaultdict(list)
     for row in rows:
         grouped[groups[row.id]].append(row)
@@ -190,10 +215,12 @@ def assign_splits(rows: list[Recording]) -> list[Recording]:
     splits = {}
     for group, examples in sorted(grouped.items()):
         sources = {row.source == "prospective" for row in examples}
-        if len(sources) > 1:
-            raise ValueError("public and prospective groups overlap")
+        if True in sources and (False in sources or group in exposed):
+            raise ValueError("prospective groups overlap public or development recordings")
         if True in sources:
             splits[group] = "prospective"
+        elif group in exposed:
+            splits[group] = "dev"
         else:
             counts = Counter(row.accent or row.kind for row in examples)
             stratum = min(counts, key=lambda key: (-counts[key], key))
@@ -204,7 +231,12 @@ def assign_splits(rows: list[Recording]) -> list[Recording]:
         cutoff = max(1, round(len(members) * 0.3)) if len(members) > 1 else 0
         for index, group in enumerate(members):
             splits[group] = "test" if index < cutoff else "dev"
-    return [row.model_copy(update={"split": splits[groups[row.id]]}) for row in rows]
+    return [
+        row.model_copy(
+            update={"split": splits[groups[row.id]], "development_only": groups[row.id] in exposed}
+        )
+        for row in rows
+    ]
 
 
 def validate_splits(rows: list[Recording]) -> dict[str, str]:
@@ -213,7 +245,9 @@ def validate_splits(rows: list[Recording]) -> dict[str, str]:
     for row in rows:
         if row.split is None or (row.split == "prospective") != (row.source == "prospective"):
             raise ValueError("inventory split is not frozen")
+        if row.development_only and row.split != "dev":
+            raise ValueError("development-only recordings cannot be held out")
         group = groups[row.id]
         if splits.setdefault(group, row.split) != row.split:
-            raise ValueError("speaker or session overlap between splits")
+            raise ValueError("speaker, session or audio overlap between splits")
     return groups
