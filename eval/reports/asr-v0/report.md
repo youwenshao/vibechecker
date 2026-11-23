@@ -55,6 +55,8 @@ Cohere Transcribe INT8 processed the same five AppTek development clips. The loc
 
 Canary-Qwen 2.5B Q8_0 returned text for all five AppTek clips. It made 125 word errors across 473 reference words, for 26.43% WER and a pooled 95% speaker-group interval of 18.31–39.49%. The four-thread run used transcribe.cpp 0.4.2 in a network-isolated Linux container. Other runs shared the host, so the measurements describe accuracy on these clips. [Pinned model and reproduction](../../asr/README.md#local-canary-qwen-q8-comparison)
 
+The paired glossary diagnostic measured recall and extra term matches for Granite and Whisper on 24 authored synthetic clips. The held-out glossary column remains pending. [Glossary diagnostic results](glossary-development.md)
+
 ## Additional accent sources under review
 
 The Scottish VCTK intake contains 875 private WAVs totaling 6,149 prompt words across 19 adult speakers. The material is staged for verbatim reference review. In the CORAAL Atlanta, Princeville and Valdosta transcripts, 40 primary speakers each have at least 320 words in candidate single-speaker windows. CORAAL product-evaluation rights and clip-level checks are pending. Neither source has entered the frozen scorecard. [Scottish review intake](../../asr/README.md#scottish-reference-review) · [CORAAL source audit](../../asr/LICENSES.md#coraal-metadata-and-transcript-audit)
