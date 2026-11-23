@@ -22,6 +22,11 @@ The ElevenLabs driver checks the available included balance and that usage exten
     uv run python -m vibechecker_eval.tts_dev magpie-nemo-f16 --magpie-executable /path/to/nemo-speech
     uv run python -m vibechecker_eval.tts_metrics score --asr-assets artifacts/asr/parakeet-tdt-0.6b-v2-int8 --output eval/data/tts-v0/aggregate.json
 
+For Qwen3 and VoxCPM2, acquire the pinned GGUF files and x86-64 Linux CPU runtimes in the driver configuration. Verify the runtime archive digests and extract them separately. The driver verifies the executable and model file digests before synthesis. Qwen3 uses the Ryan preset with the 12 Hz decoder packaged in its GGUF. VoxCPM2 uses a fixed written description of an original narrator, with the same seed and 560-frame cap on every script. Both configurations run a fresh CLI process per script with four CPU threads. [Driver configuration](../src/vibechecker_eval/tts_dev.py) · [Qwen3 export](https://huggingface.co/sakasegawa/Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/tree/a72e6c6575d67652488cdffc1c863215a9899978) · [VoxCPM2 export](https://huggingface.co/ggml-org/VoxCPM2-GGUF/tree/7ea3060b0878d56dc14325b24daadd18de7a943c) · [speech.cpp CPU release](https://github.com/nyosegawa/speech.cpp/releases/tag/v0.11.2) · [llama.cpp CPU release](https://github.com/ggml-org/llama.cpp/releases/tag/b12651)
+
+    uv run python -m vibechecker_eval.tts_dev qwen3-tts-ryan-q8 --gguf-assets /models/qwen3 --gguf-executable /runtime/speech
+    uv run python -m vibechecker_eval.tts_dev voxcpm2-q8 --gguf-assets /models/voxcpm2 --gguf-executable /runtime/llama-tts
+
 The local commands require FFmpeg, FFprobe and the CPU packages pinned in [tts-eval.Dockerfile](../../ops/media/tts-eval.Dockerfile). To use that image, build from the repository root and mount services/media/src at `/media` and eval/src at `/eval-src`. Mount the script bank and model files read-only and the ignored measurements directory with write access. Run the same modules with `python -m` inside the container and give the mounted paths as arguments. The scoring command uses provisional local Parakeet. It normalizes playback copies to mono PCM at 24 kHz with a common loudness target. Scores count exact normalized phrase matches, treating equivalent spellings at the same location as one match.
 
 ## Blind development pilot
@@ -30,3 +35,13 @@ The local commands require FFmpeg, FFprobe and the CPU packages pinned in [tts-e
     uv run python -m vibechecker_eval.tts_metrics score-listening --private-map eval/data/tts-v0/blind-development/private-map.json --ratings /private/ratings-01.csv --output eval/data/tts-v0/blind-development/aggregates.json
 
 Give consented participants one of the offline HTML forms and its audio files from the listener folder, rotating forms. Keep the private map separate. Each form assigns one pair to each script. Across all forms every script is compared for every candidate pair, with positions A and B balanced within each pair. The forms accept an assigned code, preference or tie, and two clarity scores. They export a local CSV. The scorer rejects duplicate participant-task rows and produces tie-weighted preference with crossed listener/script bootstrap intervals where both dimensions have coverage. It reports aggregates only.
+
+## Held-out caption anchors
+
+[held-out-anchors.json](held-out-anchors.json) freezes four ordered phrases on each of the 12 held-out scripts, including technical terms and spoken numbers. It was frozen before any held-out samples were synthesized. Its UTF-8 SHA-256 with LF line endings is `1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569`.
+
+Use the normalized playback copy and an opaque clip ID for independent human annotation. Label each phrase from the onset of its first spoken word through the end of its last spoken word. Treat spoken numeral and acronym equivalents as the same phrase. The human and estimated CSVs share the columns `clip,anchor,start_ms,end_ms`. Use integer milliseconds and the exact phrase from the anchor inventory. In the adjudicated human file, a row with both times blank marks a phrase judged absent. A missing row is unreviewed. Save the estimates produced by the candidate's declared native or forced aligner on the same playback timeline.
+
+Keep the private clip map and CSVs under ignored `eval/data`. The map has `split` set to `held_out`, `anchors_sha256` and a `clips` object keyed by each 24-character lowercase hex ID. Each clip records `candidate`, `script` and `duration_ms`. Share only opaque IDs and the associated phrases with annotators. The scorer verifies the script bank and anchors, then reports matching coverage, missing and invalid or out-of-order timings, and paired median and p95 absolute errors for starts and ends. It publishes aggregate counts without clip IDs.
+
+    uv run python -m vibechecker_eval.tts_anchors --manifest eval/data/tts-v0/held-out/clip-map.json --human eval/data/tts-v0/held-out/human.csv --estimates eval/data/tts-v0/held-out/estimates.csv --output eval/data/tts-v0/held-out/timing-aggregate.json

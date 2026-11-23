@@ -21,7 +21,16 @@ from vibechecker_media.audio import AudioError
 from vibechecker_media.narration import NarrationError, character_captions
 from vibechecker_media.text import normalized_words
 
-from .tts_dev import BANK_HASH, CANDIDATES, OUT_ROOT, EvaluationError, digest, read_bank, write_json
+from .tts_dev import (
+    BANK_HASH,
+    CANDIDATES,
+    GGUF,
+    OUT_ROOT,
+    EvaluationError,
+    digest,
+    read_bank,
+    write_json,
+)
 from .tts_listening import score_ratings
 
 
@@ -76,7 +85,7 @@ def _turbo_alignment(frames: list) -> dict:
 
 
 def timing_counts(candidate: str, text: str, observed: object, duration: float) -> dict:
-    if candidate == "magpie-nemo-f16":
+    if candidate == "magpie-nemo-f16" or candidate in GGUF:
         return {
             "format": "none",
             "timed_units": 0,

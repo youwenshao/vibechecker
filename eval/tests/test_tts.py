@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from vibechecker_eval.tts_anchors import ANCHOR_HASH, score_anchors
 from vibechecker_eval.tts_dev import BANK_HASH, EvaluationError, read_bank
 from vibechecker_eval.tts_listening import score_ratings
 from vibechecker_eval.tts_metrics import prepare_listening, term_counts, timing_counts
@@ -94,3 +95,45 @@ def test_ratings_score_ties_reverse_positions_and_reject_duplicate_rows(tmp_path
     data.write_text(csv + "id-1,01,A,5,1\n", encoding="utf-8")
     with pytest.raises(EvaluationError, match="duplicate"):
         score_ratings(mapping, [data])
+
+
+def test_held_out_timings_count_absent_and_invalid_anchors_separately(tmp_path):
+    anchors = BANK.with_name("held-out-anchors.json")
+    clip = "1" * 24
+    manifest = tmp_path / "clip-map.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "anchors_sha256": ANCHOR_HASH,
+                "split": "held_out",
+                "clips": {
+                    clip: {"candidate": "fixture", "script": "eigensystem", "duration_ms": 1000}
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    human = tmp_path / "human.csv"
+    estimates = tmp_path / "estimates.csv"
+    header = "clip,anchor,start_ms,end_ms\n"
+    human.write_text(
+        header + f"{clip},eigenvector,100,300\n{clip},matrix,400,600\n"
+        f"{clip},eigenvalue,650,800\n{clip},negative,,\n",
+        encoding="utf-8",
+    )
+    estimates.write_text(
+        header + f"{clip},eigenvector,80,350\n{clip},matrix,330,400\n"
+        f"{clip},eigenvalue,690,830\n{clip},negative,1000,1100\n",
+        encoding="utf-8",
+    )
+    report = score_anchors(BANK, anchors, manifest, human, estimates)
+    result = report["candidates"]["fixture"]
+    assert report["expected_anchors_per_candidate"] == 48
+    assert result["human_labeled"] == 3 and result["human_marked_absent"] == 1
+    assert (
+        result["paired"] == 2
+        and result["estimated_nonmonotonic"] == result["estimated_invalid"] == 1
+    )
+    assert result["start_error"] == {"median_absolute_ms": 30, "p95_absolute_ms": 40}
+    assert result["end_error"] == {"median_absolute_ms": 40, "p95_absolute_ms": 50}
+    assert clip not in str(report)

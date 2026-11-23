@@ -20,6 +20,7 @@ The initial smoke narration used eSpeak NG on local CPU with one cue per scene. 
 - A network-isolated local CPU run used the real worker, Manim, FFmpeg and a test C2PA certificate with HTTP doubles for the queue and Storage. It decrypted a lease, produced all five NDJSON stages, uploaded the signed eight-second file to the current attempt's key and finished with the measured duration. The SDK verified the uploaded file's claim signature.
 - All 22 Playwright tests passed with two workers. They cover saved-lecture ownership, editing and rendering, NDJSON progress, signed MP4 download, deletion, and a narrow zh-HK viewport. The editor and library use test backends in the browser suite. The Linux Python suite passed 135 tests with one MLX skip, including five narration evaluation tests.
 - A local Chromium session decoded normalized speech clips and exported a 12-row CSV from the blind form using test ratings. The analysis unit test covers ties, both presentation orders, aggregate confidence intervals and duplicate detection. The student study has no participant responses yet.
+- The benchmark froze four caption anchors for each of the 12 held-out scripts. The scorer verifies both inventories and distinguishes absent phrases, unreviewed labels, missing estimates and invalid or out-of-order timing. A fixture verified aggregate coverage and millisecond-error statistics. Human timing measurements are pending. [Anchor inventory and scoring procedure](../../eval/tts/README.md#held-out-caption-anchors)
 
 ## Production admission
 

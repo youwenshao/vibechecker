@@ -10,6 +10,7 @@ import os
 import subprocess
 import tempfile
 import wave
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -24,7 +25,41 @@ KOKORO_FILES = {
     "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
 }
 HOSTED = ("eleven_v4", "eleven_v4_turbo", "eleven_flash_v2_5")
-CANDIDATES = (*HOSTED, "kokoro-onnx-int8", "magpie-nemo-f16")
+GGUF = {
+    "qwen3-tts-ryan-q8": {
+        "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+        "upstream_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "export": "sakasegawa/Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF",
+        "revision": "a72e6c6575d67652488cdffc1c863215a9899978",
+        "runtime": "speech.cpp 0.11.2",
+        "runtime_archive_sha256": "e04de4380d8a0f1bdd61b1c61b7075363a7cadc78d31d40f64187750b0c39a7d",
+        "executable_sha256": "e34eeb083306e7b01ecf16be89eb901f6308d6c6c20ee6f2ecd545aa22e1580e",
+        "runtime_libraries": {
+            "libspeech.so.4": "9e28a25382044a808da7dd506b0533e944981b09f1acedc0b7d36c75c49bd198",
+        },
+        "assets": {
+            "Qwen3-TTS-12Hz-1.7B-CustomVoice-Q8_0.gguf": "1bc0ef69547c003507b6536639a6080c8856382f4d0963b15d4475528330592d",
+        },
+        "voice": "ryan",
+        "language": "en",
+    },
+    "voxcpm2-q8": {
+        "model": "openbmb/VoxCPM2",
+        "export": "ggml-org/VoxCPM2-GGUF",
+        "revision": "7ea3060b0878d56dc14325b24daadd18de7a943c",
+        "runtime": "llama.cpp b12651",
+        "runtime_archive_sha256": "17b242259181d5b1b1f7719aba27929700a8b0dab39bfaef1b971a992b397b38",
+        "executable_sha256": "9a7171d544cf693896cc675d14ebc9c03336870c0b0be99c06b6e6028fdc3b1f",
+        "assets": {
+            "VoxCPM2-Q8_0.gguf": "b09cd3afab454f23922632fd474aa0d5d667e128e8bf36e81e77ec7e71fac64b",
+            "mmproj-VoxCPM2-BF16.gguf": "2d0be367461d11e12a8544487491936a8f1d61d70d5313bb25dd50a4693be2ee",
+        },
+        "voice_description": "A calm adult narrator with clear American English and an even pace",
+        "temperature": 1.0,
+        "frame_limit": 560,
+    },
+}
+CANDIDATES = (*HOSTED, "kokoro-onnx-int8", "magpie-nemo-f16", *GGUF)
 MAGPIE_REVISION = "19806879b16d3f2ccf28fb112b1bcd16a3c7923e"
 MAGPIE_CODEC_REVISION = "fc00890b604aa2de298d2641ffc6c5f6caf8c4d7"
 OUT_ROOT = Path("eval/data/tts-v0")
@@ -184,42 +219,116 @@ def _hosted(client: httpx.Client, key: str, model: str):
     return generate
 
 
-def _magpie(executable: Path):
-    executable = executable.resolve()
-
+def _wav_synthesis(command: Callable[[str, Path], list[str]], revision: str):
     def generate(text):
-        with tempfile.TemporaryDirectory(prefix="magpie-eval-") as directory:
+        with tempfile.TemporaryDirectory(prefix="narration-eval-") as directory:
             wav = Path(directory) / "sample.wav"
             try:
                 subprocess.run(
-                    [
-                        str(executable),
-                        "synthesize",
-                        text,
-                        "--device",
-                        "cpu",
-                        "--voice",
-                        "Aria",
-                        "--language",
-                        "en-US",
-                        "--seed",
-                        "20261124",
-                        "--output",
-                        str(wav),
-                    ],
+                    command(text, wav),
                     check=True,
                     capture_output=True,
                     timeout=180,
                 )
                 audio = wav.read_bytes()
             except (OSError, subprocess.SubprocessError):
-                raise EvaluationError("Magpie synthesis failed") from None
-            return Sample(audio, "wav", revision=MAGPIE_REVISION)
+                raise EvaluationError("local synthesis failed") from None
+            if not audio.startswith(b"RIFF"):
+                raise EvaluationError("local synthesis did not produce a WAV")
+            return Sample(audio, "wav", revision=revision)
 
     return generate
 
 
+def _magpie(executable: Path):
+    return _wav_synthesis(
+        lambda text, wav: [
+            str(executable.resolve()),
+            "synthesize",
+            text,
+            "--device",
+            "cpu",
+            "--voice",
+            "Aria",
+            "--language",
+            "en-US",
+            "--seed",
+            "20261124",
+            "--output",
+            str(wav),
+        ],
+        MAGPIE_REVISION,
+    )
+
+
+def _gguf(candidate: str, directory: Path, executable: Path):
+    settings = configuration(candidate)
+    executable = executable.resolve()
+    files = {executable: settings["executable_sha256"]}
+    files.update({directory / name: sha for name, sha in settings["assets"].items()})
+    files.update(
+        {
+            executable.parent / name: sha
+            for name, sha in settings.get("runtime_libraries", {}).items()
+        }
+    )
+    if any(digest(path) != expected for path, expected in files.items()):
+        raise EvaluationError("local GGUF or runtime checksum mismatch")
+
+    common = ["--threads", str(settings["threads"]), "--seed", str(settings["seed"])]
+    weights = [str((directory / name).resolve()) for name in settings["assets"]]
+
+    def command(text, wav):
+        if candidate == "qwen3-tts-ryan-q8":
+            return [
+                str(executable),
+                "tts",
+                weights[0],
+                "--device",
+                "cpu",
+                *common,
+                "--voice",
+                settings["voice"],
+                "--language",
+                settings["language"],
+                "-o",
+                str(wav),
+                "--",
+                text,
+            ]
+        return [
+            str(executable),
+            "-m",
+            weights[0],
+            "--mmproj",
+            weights[1],
+            "--device",
+            "none",
+            "--no-mmproj-offload",
+            *common,
+            "--temp",
+            str(settings["temperature"]),
+            "--predict",
+            str(settings["frame_limit"]),
+            "-p",
+            f"({settings['voice_description']}){text}",
+            "-o",
+            str(wav),
+        ]
+
+    return _wav_synthesis(command, settings["revision"])
+
+
 def configuration(candidate: str) -> dict:
+    if candidate in GGUF:
+        return {
+            **GGUF[candidate],
+            "precision": "Q8_0",
+            "device": "cpu",
+            "threads": 4,
+            "seed": 20261124,
+            "measurement": "new CLI process per script",
+        }
     if candidate == "magpie-nemo-f16":
         return {
             "model": "nvidia/magpie_tts_multilingual_357m",
@@ -268,6 +377,8 @@ def run_development(
     candidate: str,
     assets: Path | None,
     magpie: Path | None,
+    gguf_assets: Path | None,
+    gguf_executable: Path | None,
 ):
     scripts = read_bank(bank)
     root = output / candidate
@@ -295,6 +406,8 @@ def run_development(
             generate = _kokoro(assets)
         elif candidate == "magpie-nemo-f16" and magpie is not None:
             generate = _magpie(magpie)
+        elif candidate in GGUF and gguf_assets is not None and gguf_executable is not None:
+            generate = _gguf(candidate, gguf_assets, gguf_executable)
         else:
             raise EvaluationError("local candidate assets required")
         for row in unseen:
@@ -346,10 +459,18 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=OUT_ROOT)
     parser.add_argument("--kokoro-assets", type=Path)
     parser.add_argument("--magpie-executable", type=Path)
+    parser.add_argument("--gguf-assets", type=Path)
+    parser.add_argument("--gguf-executable", type=Path)
     args = parser.parse_args(argv)
     try:
         run_development(
-            args.bank, args.output, args.candidate, args.kokoro_assets, args.magpie_executable
+            args.bank,
+            args.output,
+            args.candidate,
+            args.kokoro_assets,
+            args.magpie_executable,
+            args.gguf_assets,
+            args.gguf_executable,
         )
     except (EvaluationError, OSError) as error:
         parser.exit(1, f"Evaluation could not proceed: {error}\n")

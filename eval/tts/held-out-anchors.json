@@ -1,0 +1,18 @@
+{
+  "script_bank": "b7c3a309b9d6a1da68e7a26eaf107189a5f87409228462a2a6ece383c198414c",
+  "split": "held_out",
+  "anchors": {
+    "eigensystem": ["eigenvector", "matrix", "eigenvalue", "negative"],
+    "riemann-sum": ["Riemann sum", "integral", "partition", "area under the curve"],
+    "bayes-rule": ["Bayes' rule", "prior probability", "likelihood", "posterior probability"],
+    "dispersion": ["Standard deviation", "Two data sets", "same mean", "different variances"],
+    "complexity": ["Binary search", "sorted array", "logarithmic time", "search space"],
+    "cryptographic-hash": ["SHA-256", "256-bit digest", "detect", "change"],
+    "character-encoding": ["Unicode", "UTF-8", "one to four", "bytes"],
+    "deadlock": ["deadlock", "holds a resource", "lock order", "break that cycle"],
+    "diffraction": ["narrow aperture", "wavelength", "smaller opening", "diffraction pattern"],
+    "photosynthesis": ["Chlorophyll", "photosynthesis", "Calvin cycle", "carbon dioxide"],
+    "elastic-modulus": ["Young's modulus", "tensile stress", "tensile strain", "larger modulus"],
+    "half-life": ["radioactive isotope", "six hours", "twelve hours", "one quarter"]
+  }
+}
