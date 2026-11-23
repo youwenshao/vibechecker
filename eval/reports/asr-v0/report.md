@@ -29,3 +29,5 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | whisper-large-v3 | 24.47% | 14.89% | 17.12% | 26.55% | 93.44% |
 
 The JSON report includes per-slice counts, 95% intervals and gate outcomes.
+
+[Long-recording development diagnostics](long-development.md) track public input, runtime and timestamp coverage outside the frozen release scorecard. The [source audit](../../asr/LICENSES.md#apptek-coverage-audit) records why AppTek's callers alone cannot meet the independent-group gate.

@@ -1,0 +1,98 @@
+{
+  "protocol": "RFC-007",
+  "run_scope": "local development only",
+  "date": "2026-11-24",
+  "host": "Intel Core Ultra 7 258V, four-CPU Linux container",
+  "ffmpeg_decoder": "5.1.9",
+  "concurrency": 1,
+  "configuration": {
+    "candidate": "parakeet-tdt-0.6b-v2",
+    "precision": "int8",
+    "provider": "CPUExecutionProvider",
+    "threads": 2,
+    "runtime": {
+      "onnx-asr": "0.12.0",
+      "onnxruntime": "1.32.0"
+    },
+    "artifact_sha256": {
+      "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+      "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+      "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+      "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+      "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+    },
+    "word_ends": "last token start plus one encoder frame, capped at chunk end"
+  },
+  "runs": {
+    "court_timing": {
+      "development_only": true,
+      "decoded_duration_ms": 7200000,
+      "chunks": 660,
+      "initialization_seconds": 3.2870830669999123,
+      "verification_seconds": 9.450404338014778,
+      "decode_and_recognition_seconds": 361.2567534269765,
+      "local_total_seconds": 373.9942408319912,
+      "input_duration_seconds": 7200.0,
+      "normalized_hypothesis_words": 20853,
+      "timed_normalized_hypothesis_words": 20853,
+      "timed_fraction": 1.0,
+      "valid_bounded_word_intervals": true,
+      "monotonic_word_starts": true,
+      "last_word_end_ms": 7199400,
+      "source": "US Supreme Court docket 24-656 oral argument; first 7200 continuous seconds",
+      "source_sha256": "fa6c1458117eb22dc4f58b0761675f52463a92242816af2fc2e0173f25d36539",
+      "input_audio_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10",
+      "vad": true
+    },
+    "earnings21": {
+      "development_only": true,
+      "decoded_duration_ms": null,
+      "chunks": 1070,
+      "initialization_seconds": 3.731083856022451,
+      "verification_seconds": 0.0,
+      "decode_and_recognition_seconds": 291.2127850949764,
+      "local_total_seconds": 294.9438689509989,
+      "input_duration_seconds": 5740.608,
+      "normalized_hypothesis_words": 14121,
+      "timed_normalized_hypothesis_words": 14033,
+      "timed_fraction": 0.9937681467318179,
+      "valid_bounded_word_intervals": true,
+      "monotonic_word_starts": true,
+      "last_word_end_ms": 5740340,
+      "source": "Revai/earnings21@33b26fbc8bb1e1ab1815d89867c65f13ffdb7422/4341191",
+      "vad": true,
+      "input_audio_sha256": "271e8e00b952dfce89c62628be6eb96a09f8f946a2eb595b11d63e81c6e2c749",
+      "reference_sha256": "e494a1306b67355186bf4fff603ceebd0b95114bff11ce4b4ece544c7348de2f",
+      "reference_format": "published NLP token column, RFC-007 normalized words",
+      "reference_tokens_with_timestamps": 0,
+      "reference_words": 14742,
+      "edit_operations": {
+        "insert": 511,
+        "replace": 990,
+        "delete": 1132
+      },
+      "word_error_rate": 0.17860534527201194
+    },
+    "digital_silence": {
+      "development_only": true,
+      "decoded_duration_ms": null,
+      "chunks": 40,
+      "initialization_seconds": 4.417241786024533,
+      "verification_seconds": 0.0,
+      "decode_and_recognition_seconds": 84.32096280599944,
+      "local_total_seconds": 88.73820459202398,
+      "input_duration_seconds": 1200.0,
+      "normalized_hypothesis_words": 0,
+      "timed_normalized_hypothesis_words": 0,
+      "timed_fraction": null,
+      "valid_bounded_word_intervals": null,
+      "monotonic_word_starts": null,
+      "last_word_end_ms": null,
+      "source": "20 minutes of generated digital silence, passed directly to recognition",
+      "vad": false,
+      "input_audio_sha256": "c814253a3f95bb05b67c1c62654f713388dded0b83414c355e95f185beae25d5",
+      "inserted_words": 0,
+      "inserted_words_per_minute": 0.0
+    }
+  }
+}

@@ -41,4 +41,6 @@ Account for CPU, memory and startup charges using the actual Modal billing break
 
 Break-even lecture hours equal self-hosted minus hosted fixed monthly costs divided by hosted minus self-hosted variable cost per lecture hour, when self-hosting saves on marginal costs and incurs higher fixed costs. M6 monthly capacity equals off-peak hours × audio hours per active M6 hour × observed admission headroom fraction. Send hours beyond measured off-peak capacity to Modal.
 
+The local Parakeet diagnostic processed two hours of verified Opus in 373.99 seconds, including startup. This is about 19.25 audio hours per hour of observed local wall time with two ONNX intra-op threads. The run incurred no hosted charges and did not measure electricity, billed compute, DeepSeek or storage. It cannot be used as a GPU utilization or M6 capacity estimate. [Development diagnostics](long-development.md)
+
 GPU utilization, billable retries, the two-hour serving trial, DeepSeek token counts and M6 headroom are pending. Primary, fallback and quotas remain unset until the frozen RFC 007 comparisons and cost checks pass.

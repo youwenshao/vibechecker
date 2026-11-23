@@ -292,18 +292,24 @@ class WhisperLargeV3:
 class ParakeetTdtV2:
     supports_glossary = False
 
-    def __init__(self, model_dir: Path):
+    def __init__(self, model_dir: Path, *, intra_threads: int | None = None):
         if not model_dir.is_dir():
             raise AsrError("model_unavailable")
         try:
             import onnx_asr
+            from onnxruntime import SessionOptions
 
+            options = None
+            if intra_threads is not None:
+                options = SessionOptions()
+                options.intra_op_num_threads = intra_threads
             self.model = onnx_asr.load_model(
                 "nemo-parakeet-tdt-0.6b-v2",
                 model_dir,
                 quantization="int8",
                 providers=["CPUExecutionProvider"],
-            )
+                sess_options=options,
+            ).with_timestamps()
         except Exception:  # noqa: BLE001 - onnxruntime exposes several unrelated native exception types.
             raise AsrError("model_unavailable") from None
 
@@ -311,9 +317,39 @@ class ParakeetTdtV2:
         if terms:
             raise AsrError("glossary_unsupported")
         try:
-            text = self.model.recognize(_samples(chunk), sample_rate=16_000)
+            result = self.model.recognize(_samples(chunk), sample_rate=16_000)
         except Exception:  # noqa: BLE001 - native inference errors can include sample diagnostics.
             raise AsrError("model_failed") from None
-        if not isinstance(text, str):
+        if not isinstance(result.text, str):
             raise AsrError("provider_response")
-        return Recognition(text)
+        return Recognition(
+            result.text,
+            _parakeet_words(result.text, result.tokens, result.timestamps, chunk.duration_ms),
+        )
+
+
+def _parakeet_words(
+    text: str, tokens: list[str] | None, timestamps: list[float] | None, duration_ms: int
+) -> tuple[Word, ...]:
+    if not tokens or not timestamps or len(tokens) != len(timestamps):
+        return ()
+    if any(not isinstance(token, str) for token in tokens):
+        return ()
+    if any(type(time) not in (int, float) or not math.isfinite(time) for time in timestamps):
+        return ()
+    decoded = "".join(tokens)
+    if decoded.strip() != text.strip():
+        return ()
+    times = [
+        round(time * 1000) for token, time in zip(tokens, timestamps, strict=True) for _ in token
+    ]
+    words = []
+    for match in re.finditer(r"\S+", decoded):
+        start = times[match.start()]
+        last = times[match.end() - 1]
+        # Parakeet v2 emits token starts at an 80 ms encoder stride. End at the
+        # last token's frame boundary, capped by the audio supplied to the model.
+        end = min(last + 80, duration_ms)
+        if 0 <= start <= last < end:
+            words.append(Word(match.group(), start, end))
+    return tuple(words)

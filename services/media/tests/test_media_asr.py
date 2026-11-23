@@ -1,12 +1,14 @@
 import subprocess
 import wave
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
 from vibechecker_media.asr import (
     AsrError,
     DeepSeekAsr,
+    ParakeetTdtV2,
     Recognition,
     Scribe,
     Word,
@@ -65,6 +67,23 @@ def test_ffmpeg_normalization_and_silence_control(tmp_path):
     chunks = list(audio_chunks(source, vad=False))
     assert [(chunk.start_ms, chunk.duration_ms) for chunk in chunks] == [(0, 1000)]
     assert len(chunks[0].pcm) == 32_000
+
+
+def test_parakeet_converts_subword_starts_to_bounded_word_intervals():
+    provider = object.__new__(ParakeetTdtV2)
+    result = SimpleNamespace(
+        text="Linear algebra.",
+        tokens=[" Lin", "ear", " al", "ge", "bra", "."],
+        timestamps=[0.08, 0.16, 0.32, 0.40, 0.56, 0.56],
+    )
+    provider.model = SimpleNamespace(recognize=lambda *_args, **_kwargs: result)
+    chunk = AudioChunk(0, b"\0" * 19_200)
+
+    assert provider.recognize(chunk, ()) == Recognition(
+        "Linear algebra.", (Word("Linear", 80, 240), Word("algebra.", 320, 600))
+    )
+    result.tokens = ["different"] * len(result.timestamps)
+    assert provider.recognize(chunk, ()) == Recognition("Linear algebra.")
 
 
 def test_scribe_requests_native_timing_and_glossary():

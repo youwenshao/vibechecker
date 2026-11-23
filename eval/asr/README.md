@@ -31,3 +31,18 @@ uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.js
 ```
 
 The command writes aggregate JSON and Markdown. `--enforce` returns a failure status until the release gates have a passing primary and fallback in independent domains. Development, source and held-out statistics use distinct fields.
+
+## Local long-recording diagnostics
+
+The [public source register](LICENSES.md) records the pinned Earnings21 sample and the public court audio. For the two-hour trial, take the first 7,200 seconds of the continuous court recording and create a mono Opus upload fixture.
+
+```powershell
+ffmpeg -nostdin -i argument.mp3 -t 7200 -vn -ar 16000 -ac 1 -c:a libopus -b:a 24k two-hours.ogg
+uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/media/asr_long_dev.py `
+  eval/data/asr-long-development/scotus/two-hours.ogg artifacts/asr/parakeet-tdt-0.6b-v2-int8 `
+  eval/data/asr-long-development/scotus/two-hour-run --reserved-seconds 7200
+```
+
+The command requires FFmpeg and FFprobe. The [local CPU image](../../ops/media/tts-eval.Dockerfile) also provides these and the pinned runtime. Mount services/media/src at `/media`, the input directories and script read-only, and write results under `eval/data` in the container working directory. Run with `--network none` and record the CPU allotment and the reported artifacts. The command verifies the actual decoded Opus duration, then measures decoding and local recognition with the worker's routines. Omit `--reserved-seconds` for the publisher's WAV file. For the digital silence control, generate 1,200 seconds of 16 kHz mono PCM with FFmpeg's `anullsrc` and pass `--no-vad` so every sample reaches the recognizer. Observations contain transcripts and stay under ignored `eval/data`.
+
+Parakeet v2 uses the first token offset as the word start. It estimates word ends from the last token and one 80 ms encoder frame, bounded by the chunk. Score word timing coverage separately from accuracy against independently verified anchors. The CPU diagnostic measures model initialization, Opus verification and recognition. The release latency gate also needs serving hardware, worker overhead and DeepSeek post-processing.

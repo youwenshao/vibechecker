@@ -24,6 +24,10 @@
 
 The development clips use [AppTek's pinned diarization release](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues/tree/82a72903da3c868604f6dc20ddc8788b25ed4f86). The [aggregate report](../../eval/reports/asr-v0/report.md) and [cost model](../../eval/reports/asr-v0/cost.md) record the inputs and coverage. Raw recordings, model weights, references and per-recording predictions are local ignored files. The comparisons use existing local compute. Hosted probes used the existing provider accounts for one short synthetic recording each.
 
+The long-recording development trial processed 7,200 seconds of verified mono Opus in 373.99 seconds on local CPU, including Parakeet startup. Every normalized hypothesis word had a corresponding timing. The sample is continuous public oral argument. This trial excludes DeepSeek, Storage and serving queue time. [Long-recording diagnostics](../../eval/reports/asr-v0/long-development.md) · [Source rights and coverage](../../eval/asr/LICENSES.md)
+
+The timestamp adapter regression test passed with the media suite. In Linux, the full Python suite passed 136 tests with one MLX skip. `pnpm verify` and all 22 Playwright tests passed. The lecture and study browser tests used test backends. `asr report --enforce` still returned exit status 1 for the current development inventory.
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.
