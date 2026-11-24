@@ -1,0 +1,235 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+  "code_sha256": "cfc7e7eb1c69dcb379f8753b095d881a1b991a6196a3746eb5b223777973a685",
+  "backends": {
+    "metal": {
+      "protocol": "RFC-007",
+      "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+      "code_sha256": "cfc7e7eb1c69dcb379f8753b095d881a1b991a6196a3746eb5b223777973a685",
+      "split": "dev",
+      "backend": "metal",
+      "device": "Apple M6",
+      "precision": "float16",
+      "model_revision": "49e6aa286ad60c14352c404340ded53710378a11",
+      "weights_sha256": {
+        "config.json": "34982ce6ae286095000f82ae9583b3431639e8b092bf60c961f203745e6500e3",
+        "weights.npz": "05ff791ce3630fae47e7c51004e9666204d786246ec07cac6110af768099b40d"
+      },
+      "runtime": {
+        "mlx-whisper": "0.4.3",
+        "mlx": "0.32.4",
+        "numpy": "2.5.5",
+        "webrtcvad-wheels": "2.0.14.post1",
+        "numba": "0.68.1"
+      },
+      "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers"
+    },
+    "cpu": {
+      "protocol": "RFC-007",
+      "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+      "code_sha256": "cfc7e7eb1c69dcb379f8753b095d881a1b991a6196a3746eb5b223777973a685",
+      "split": "dev",
+      "backend": "cpu",
+      "device": "cpu",
+      "precision": "float32",
+      "model_revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+      "weights_sha256": {
+        "config.json": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9",
+        "model.bin": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1",
+        "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+        "tokenizer.json": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca",
+        "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+      },
+      "runtime": {
+        "faster-whisper": "1.2.1",
+        "ctranslate2": "4.9.1",
+        "numpy": "2.5.5",
+        "webrtcvad-wheels": "2.0.14.post1"
+      },
+      "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers"
+    }
+  },
+  "recordings_with_matched_pcm": 5,
+  "gates": {
+    "micro_gap": true,
+    "slice_gaps": false,
+    "timestamp_gates": false
+  },
+  "missing_evidence": [
+    "cuda_capture",
+    "held_out_split",
+    "held_out_accent_coverage",
+    "long_form_timestamp_references"
+  ],
+  "passed": false,
+  "pooled": {
+    "metal": {
+      "recordings": 5,
+      "groups": 5,
+      "words": 473,
+      "errors": 152,
+      "rate": 0.321353065539112,
+      "interval95": [
+        0.1976284584980237,
+        0.5489690721649485
+      ]
+    },
+    "comparison": {
+      "recordings": 5,
+      "groups": 5,
+      "words": 473,
+      "errors": 154,
+      "rate": 0.32558139534883723,
+      "interval95": [
+        0.1976284584980237,
+        0.5502222859375389
+      ]
+    },
+    "absolute_gap": 0.004228329809725159,
+    "within_limit": true
+  },
+  "accents": {
+    "chinese": {
+      "metal": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 23,
+        "rate": 0.24468085106382978,
+        "interval95": null
+      },
+      "comparison": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 25,
+        "rate": 0.26595744680851063,
+        "interval95": null
+      },
+      "absolute_gap": 0.02127659574468085,
+      "within_limit": false
+    },
+    "indian": {
+      "metal": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 12,
+        "rate": 0.1276595744680851,
+        "interval95": null
+      },
+      "comparison": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 12,
+        "rate": 0.1276595744680851,
+        "interval95": null
+      },
+      "absolute_gap": 0.0,
+      "within_limit": true
+    },
+    "scottish": {
+      "metal": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 111,
+        "errors": 31,
+        "rate": 0.27927927927927926,
+        "interval95": null
+      },
+      "comparison": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 111,
+        "errors": 31,
+        "rate": 0.27927927927927926,
+        "interval95": null
+      },
+      "absolute_gap": 0.0,
+      "within_limit": true
+    },
+    "southern-us": {
+      "metal": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 113,
+        "errors": 33,
+        "rate": 0.2920353982300885,
+        "interval95": null
+      },
+      "comparison": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 113,
+        "errors": 33,
+        "rate": 0.2920353982300885,
+        "interval95": null
+      },
+      "absolute_gap": 0.0,
+      "within_limit": true
+    },
+    "general-american": {
+      "metal": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 61,
+        "errors": 53,
+        "rate": 0.8688524590163934,
+        "interval95": null
+      },
+      "comparison": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 61,
+        "errors": 53,
+        "rate": 0.8688524590163934,
+        "interval95": null
+      },
+      "absolute_gap": 0.0,
+      "within_limit": true
+    }
+  },
+  "sources": {
+    "apptek": {
+      "metal": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 152,
+        "rate": 0.321353065539112,
+        "interval95": [
+          0.1976284584980237,
+          0.5489690721649485
+        ]
+      },
+      "comparison": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 154,
+        "rate": 0.32558139534883723,
+        "interval95": [
+          0.1976284584980237,
+          0.5502222859375389
+        ]
+      },
+      "absolute_gap": 0.004228329809725159,
+      "within_limit": true
+    }
+  },
+  "long_form": {
+    "metal": {},
+    "cpu": {}
+  },
+  "recognition_seconds": {
+    "metal": 43.84885545796715,
+    "cpu": 890.0853939080262
+  },
+  "capture_sha256": {
+    "metal": "9ed4cb6abcde048d4164f2485221b8ae8aad4711d07ce93753afc38f1b8dc26a",
+    "cpu": "2975230b8cc1915227a1d8fc7fdbe7baf488e42a57795588f206ad562503f517"
+  }
+}
