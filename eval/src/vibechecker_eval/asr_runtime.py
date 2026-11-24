@@ -1,119 +1,18 @@
-"""Capture and verify the recognizer configuration used by locked ASR runs."""
+"""Capture an ASR runtime configuration and open evaluation recognizers."""
 
 from __future__ import annotations
 
 import argparse
-import inspect
 import json
 import os
 import subprocess
-from hashlib import sha256 as hash_bytes
-from importlib.metadata import version
 from pathlib import Path
-from typing import Literal
 
 import httpx
-from vibechecker_media import asr, audio
+from vibechecker_media import asr
+from vibechecker_media.asr_runtime import MODELS, Settings, capture
 
-from .asr_data import Record
 from .registry import sha256
-
-MODELS = {
-    "scribe-v3": asr.Scribe,
-    "assemblyai-stt-3.7": asr.AssemblyAsr,
-    "whisper-large-v3": asr.WhisperLargeV3,
-    "parakeet-tdt-0.6b-v2": asr.ParakeetTdtV2,
-}
-_FILES = {
-    "whisper-large-v3": (
-        "config.json",
-        "model.bin",
-        "preprocessor_config.json",
-        "tokenizer.json",
-        "vocabulary.json",
-    ),
-    "parakeet-tdt-0.6b-v2": (
-        "config.json",
-        "decoder_joint-model.int8.onnx",
-        "encoder-model.int8.onnx",
-        "nemo128.onnx",
-        "vocab.txt",
-    ),
-}
-_PACKAGES = {
-    "whisper-large-v3": ("faster-whisper", "ctranslate2", "numpy", "tokenizers"),
-    "parakeet-tdt-0.6b-v2": ("onnx-asr", "onnxruntime", "numpy"),
-    "scribe-v3": ("httpx",),
-    "assemblyai-stt-3.7": ("httpx",),
-}
-
-
-class Settings(Record):
-    candidate: Literal[
-        "scribe-v3", "assemblyai-stt-3.7", "whisper-large-v3", "parakeet-tdt-0.6b-v2"
-    ]
-    device: Literal["cpu", "cuda"] = "cpu"
-    precision: Literal["int8", "float16", "int8_float16"] = "int8"
-    parakeet_threads: int | None = None
-    zero_retention: bool = False
-
-    @classmethod
-    def from_args(cls, args) -> Settings:
-        return cls(
-            candidate=args.candidate,
-            device=args.device,
-            precision=args.precision,
-            parakeet_threads=args.parakeet_threads,
-            zero_retention=args.zero_retention,
-        )
-
-
-def capture(settings: Settings, model_dir: Path | None) -> dict:
-    name = settings.candidate
-    files = _FILES.get(name, ())
-    if (
-        bool(files) != (model_dir is not None)
-        or (name != "whisper-large-v3" and (settings.device, settings.precision) != ("cpu", "int8"))
-        or (settings.zero_retention and name != "scribe-v3")
-        or (
-            settings.parakeet_threads is not None
-            and (name != "parakeet-tdt-0.6b-v2" or settings.parakeet_threads < 1)
-        )
-    ):
-        raise ValueError("ASR settings do not match the selected adapter")
-
-    package_names = (*_PACKAGES[name], "webrtcvad-wheels")
-    try:
-        decoder = subprocess.run(
-            ["ffmpeg", "-version"], capture_output=True, text=True, check=True, timeout=10
-        ).stdout.splitlines()[0]
-        runtimes = {package: version(package) for package in package_names}
-    except (OSError, ImportError, IndexError, subprocess.SubprocessError):
-        raise ValueError("ASR decoder or runtime is unavailable") from None
-    return {
-        "protocol": "RFC-007",
-        "settings": settings.model_dump(mode="json"),
-        "implementation": {
-            "recognizer": sha256(Path(inspect.getfile(MODELS[name]))),
-            "audio": sha256(Path(inspect.getfile(audio))),
-        },
-        "weights": {file: sha256(model_dir / file) for file in files} if model_dir else {},
-        "runtime": runtimes,
-        "decoder": decoder,
-    }
-
-
-def read_verified(path: Path, expected: str, model_dir: Path | None) -> Settings:
-    payload = path.read_bytes()
-    if hash_bytes(payload).hexdigest() != expected:
-        raise ValueError("ASR runtime configuration checksum differs")
-    document = json.loads(payload)
-    settings = Settings.model_validate(
-        document.get("settings") if isinstance(document, dict) else None
-    )
-    if capture(settings, model_dir) != document:
-        raise ValueError("ASR runtime, adapter or weights differ from the frozen artifact")
-    return settings
 
 
 def credentials(name: str) -> str:

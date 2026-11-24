@@ -34,7 +34,7 @@ def _clips(root, scripts):
 
 
 @pytest.fixture
-def assembled_inputs(tmp_path, monkeypatch):
+def assembled_inputs(tmp_path, monkeypatch, asr_release_report):
     workspace = tmp_path / "workspace"
     freeze(BANK, ANCHORS, workspace, [ELEVEN, KOKORO])
     shortlist = _read_shortlist(workspace)
@@ -63,23 +63,8 @@ def assembled_inputs(tmp_path, monkeypatch):
             list(_clips(workspace, scripts)),
         ),
     )
-    candidate = {"passed": True, "domain": "one", "artifact": "a" * 64, "runtime_verified": True}
     asr = tmp_path / "asr.json"
-    write_json(
-        asr,
-        {
-            "protocol": "RFC-007",
-            "version": "asr-test",
-            "release_ready": True,
-            "monthly_audio_seconds": 1800,
-            "primary": "scribe-v3",
-            "fallback": "assemblyai-stt-3.7",
-            "candidates": {
-                "scribe-v3": candidate,
-                "assemblyai-stt-3.7": {**candidate, "domain": "two"},
-            },
-        },
-    )
+    write_json(asr, asr_release_report(version="asr-test"))
     recognition = {
         "scripts": 12,
         "asr_scored": 12,

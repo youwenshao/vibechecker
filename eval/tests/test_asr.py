@@ -197,10 +197,18 @@ def test_empty_enforced_report_fails(tmp_path: Path):
     assert payload["primary"] is None
 
 
-def test_release_requires_bound_operating_budget_and_measured_failover(tmp_path, monkeypatch):
+def test_release_requires_bound_operating_budget_and_measured_failover(
+    tmp_path, monkeypatch, asr_release_report
+):
     monkeypatch.setattr(asr, "PRIVATE", tmp_path)
     primary, fallback = "scribe-v3", "assemblyai-stt-3.7"
-    models = {primary: "a" * 64, fallback: "b" * 64}
+    fixture = asr_release_report(version="test", primary=primary, fallback=fallback)
+    models = {name: entry["artifact"] for name, entry in fixture["candidates"].items()}
+    runtime_paths = []
+    for name, snapshot in fixture["serving_configurations"].items():
+        path = tmp_path / f"{name}.json"
+        path.write_bytes(snapshot.encode())
+        runtime_paths.append(str(path))
     shared = {"allowed_hosted": list(models)}
     rows = [
         recording(
@@ -303,6 +311,7 @@ def test_release_requires_bound_operating_budget_and_measured_failover(tmp_path,
     report_path = results / "report.json"
     assert main(args) == 1
     assert "monthly_audio_seconds" not in json.loads(report_path.read_bytes())
+    runtime_args = ["--runtime-config", *runtime_paths]
     operations_path = tmp_path / "operations.json"
     operations = {
         "inventory_sha256": freeze,
@@ -323,7 +332,7 @@ def test_release_requires_bound_operating_budget_and_measured_failover(tmp_path,
     }
     operations_path.write_text(json.dumps(operations))
     args += ["--operations", str(operations_path)]
-    assert main(args) == 1
+    assert main(args + runtime_args) == 1
     assert json.loads(report_path.read_bytes())["ranked_pair"] == {
         "primary": primary,
         "fallback": fallback,
@@ -334,6 +343,8 @@ def test_release_requires_bound_operating_budget_and_measured_failover(tmp_path,
         "workload": workload(288_000, 72_000, 70_000),
     }
     operations_path.write_text(json.dumps(operations))
+    assert main(args) == 1
+    args += runtime_args
     assert main(args) == 0
     release = read_release(str(report_path))
     assert (release.primary, release.fallback, release.monthly_audio_seconds) == (
@@ -342,6 +353,7 @@ def test_release_requires_bound_operating_budget_and_measured_failover(tmp_path,
         6000,
     )
     report = json.loads(report_path.read_bytes())
+    assert report["serving_configurations"] == fixture["serving_configurations"]
     assert report["operational_evidence_sha256"] == sha256(operations_path)
     assert report["conservative_cost_usd_per_audio_hour"] == 0.36
     operations["monthly_budget_usd_micros"] = 12_100_000

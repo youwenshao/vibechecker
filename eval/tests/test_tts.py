@@ -8,11 +8,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from vibechecker_eval import asr_runtime, tts_holdout, tts_roundtrip
+from vibechecker_eval import tts_holdout, tts_roundtrip
 from vibechecker_eval.tts_anchors import ANCHOR_HASH, score_anchors
 from vibechecker_eval.tts_dev import BANK_HASH, EvaluationError, Sample, digest, read_bank
 from vibechecker_eval.tts_listening import score_ratings
 from vibechecker_eval.tts_metrics import prepare_listening, term_counts, timing_counts
+from vibechecker_media import asr_runtime
 from vibechecker_media.asr import Recognition
 from vibechecker_media.narration import TimedSpeech
 from vibechecker_media.study_video import Caption
@@ -148,7 +149,9 @@ def test_held_out_timings_count_absent_and_invalid_anchors_separately(tmp_path):
     assert clip not in str(report)
 
 
-def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(tmp_path, monkeypatch):
+def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(
+    tmp_path, monkeypatch, asr_release_report
+):
     anchors = BANK.with_name("held-out-anchors.json")
     root = tmp_path / "held-out"
     candidates = ["eleven_v4", "kokoro-onnx-int8"]
@@ -260,40 +263,13 @@ def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(tmp_pa
         assert timing[name] == observations["review_inputs"][name]
     assert all(row["paired"] == 48 for row in timing["candidates"].values())
 
-    settings = {
-        "candidate": "scribe-v3",
-        "device": "cpu",
-        "precision": "int8",
-        "parakeet_threads": None,
-        "zero_retention": True,
-    }
+    release = asr_release_report(version="asr-fixture")
+    snapshot = release["serving_configurations"][release["primary"]]
     runtime = root / "runtime.json"
-    snapshot = {"protocol": "RFC-007", "settings": settings, "weights": {}}
-    runtime.write_text(json.dumps(snapshot), encoding="utf8")
-    monkeypatch.setattr(asr_runtime, "capture", lambda *_: snapshot)
+    runtime.write_bytes(snapshot.encode())
+    monkeypatch.setattr(asr_runtime, "capture", lambda *_: json.loads(snapshot))
     speech_report = root / "eligible-asr.json"
-    speech_report.write_text(
-        json.dumps(
-            {
-                "protocol": "RFC-007",
-                "version": "asr-fixture",
-                "release_ready": True,
-                "monthly_audio_seconds": 1800,
-                "primary": "scribe-v3",
-                "fallback": "assemblyai-stt-3.7",
-                "candidates": {
-                    "scribe-v3": {
-                        "passed": True,
-                        "domain": "first",
-                        "artifact": digest(runtime),
-                        "runtime_verified": True,
-                    },
-                    "assemblyai-stt-3.7": {"passed": True, "domain": "second"},
-                },
-            }
-        ),
-        encoding="utf8",
-    )
+    speech_report.write_text(json.dumps(release), encoding="utf8")
     args = SimpleNamespace(
         workspace=root,
         bank=BANK,

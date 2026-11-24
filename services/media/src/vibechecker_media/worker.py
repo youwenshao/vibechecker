@@ -15,13 +15,14 @@ from threading import Event, Thread
 import httpx
 
 from .asr import AsrError, AssemblyAsr, Recognition, Recognizer, Scribe, WhisperLargeV3
+from .asr_runtime import Settings, check_installed
 from .audio import AudioChunk, AudioError, verify_lecture
 from .deepseek import DeepSeek
 from .envelope import open_media
 from .generated_transcription_request import TranscriptionJobRequest
 from .pipeline import transcribe_lecture
 from .queue import AudioExpired, Claim, Queue, QueueUnavailable
-from .release import Release, read_release
+from .release import Release, read_release_evidence, serving_configurations
 
 
 class LeaseLost(Exception):
@@ -199,20 +200,28 @@ def configured_worker(
 ) -> Iterator[Worker]:
     """The runtime must be able to serve both models named in RFC-007 evidence."""
     try:
-        release = read_release(os.environ["MEDIA_RELEASE_REPORT"])
+        release, report, _ = read_release_evidence(os.environ["MEDIA_RELEASE_REPORT"])
         key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
         deepseek_key = os.environ["DEEPSEEK_API_KEY"]
-        selected = (release.primary, release.fallback)
-        needs_gpu = "whisper-large-v3" in selected
+        configurations = serving_configurations(report)
         if (
-            runtime != ("whisper" if needs_gpu else "hosted")
+            runtime != release.worker_profile
             or len(key) != 32
             or not deepseek_key
             or not which("ffmpeg")
             or not which("ffprobe")
         ):
             raise ValueError
-    except (KeyError, ValueError):
+        weights = Path(os.environ["MEDIA_WHISPER_WEIGHTS"]) if runtime == "whisper" else None
+        for settings, snapshot in configurations.values():
+            if settings.candidate == "scribe-v3":
+                retention_override = os.getenv("MEDIA_SCRIBE_ZERO_RETENTION")
+                expected_retention = "1" if settings.zero_retention else "0"
+                if retention_override not in (None, "", expected_retention):
+                    raise ValueError
+            model_dir = weights if settings.candidate == "whisper-large-v3" else None
+            check_installed(settings, snapshot, model_dir)
+    except (KeyError, OSError, ValueError):
         raise WorkerConfiguration from None
     with (
         configured_queue() as queue,
@@ -225,19 +234,20 @@ def configured_worker(
                 raise WorkerConfiguration
             return value
 
-        def recognizer(name: str) -> Recognizer:
-            if name == "scribe-v3":
+        def recognizer(settings: Settings) -> Recognizer:
+            if settings.candidate == "scribe-v3":
                 return Scribe(
                     providers,
                     provider_key("ELEVENLABS_API_KEY"),
-                    zero_retention=os.getenv("MEDIA_SCRIBE_ZERO_RETENTION") == "1",
+                    zero_retention=settings.zero_retention,
                 )
-            if name == "assemblyai-stt-3.7":
+            if settings.candidate == "assemblyai-stt-3.7":
                 return AssemblyAsr(providers, provider_key("ASSEMBLYAI_API_KEY"))
-            return CudaWhisper(Path(os.environ["MEDIA_WHISPER_WEIGHTS"]))
+            assert weights is not None
+            return CudaWhisper(weights)
 
         try:
-            primary, fallback = map(recognizer, selected)
+            primary, fallback = (recognizer(settings) for settings, _ in configurations.values())
         except (AsrError, KeyError):
             raise WorkerConfiguration from None
         yield Worker(

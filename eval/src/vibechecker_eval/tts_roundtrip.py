@@ -14,11 +14,12 @@ from time import perf_counter
 
 import httpx
 from vibechecker_media.asr import AsrError, Recognizer, recognize_recording
+from vibechecker_media.asr_runtime import Settings, read_verified
 from vibechecker_media.audio import AudioError
 from vibechecker_media.release import read_release_evidence
 
 from .asr_data import HOSTED
-from .asr_runtime import Settings, open_recognizer, read_verified
+from .asr_runtime import open_recognizer
 from .tts_anchors import ANCHOR_HASH
 from .tts_dev import BANK_HASH, CANDIDATES, EvaluationError, digest, read_bank, write_json
 from .tts_holdout import PRIVATE, comparison_digest

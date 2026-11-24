@@ -53,9 +53,9 @@ The default screens transcripts without fetching audio. With `--stage-speakers`,
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
-For a candidate that may serve as the Phase 4 recognizer, create its runtime configuration on the evaluation environment before locking the shortlist. This command records the selected adapter, settings, decoder, package versions and local weight checksums. Use its SHA-256 as the candidate's artifact and pass the same file to `infer --runtime-config` with the matching model arguments. The scorer carries `runtime_verified` through to the candidate report. The narration round trip requires that verification on the selected model's evidence.
+For a candidate that may serve lecture uploads or the Phase 4 narration round trip, create its runtime configuration in the same software environment as the intended worker before locking the shortlist. This command records the selected adapter, settings, FFmpeg version, package versions and local weight checksums. Use its SHA-256 as the candidate's artifact and pass the same file to `infer --runtime-config` with the matching model arguments. The scorer carries `runtime_verified` through to the candidate report. The narration round trip requires that verification on the selected model's evidence.
 
-For hosted recognition, this records the client adapter and request settings. Record service revisions separately when the provider makes them available.
+For hosted recognition, this records the client adapter and request settings. Capture Scribe with `--zero-retention` when using that request setting. Record service revisions separately when the provider makes them available. The deployed Whisper profile uses CUDA and `int8_float16`.
 
 ```powershell
 uv run python -m vibechecker_eval.asr_runtime --candidate whisper-large-v3 --device cuda --precision int8_float16 --model-dir artifacts/asr/whisper-large-v3 --output eval/data/asr/whisper-cuda-runtime.json
@@ -71,7 +71,7 @@ uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.js
   --shortlist eval/data/asr/shortlist.json --enforce
 ```
 
-The command writes aggregate JSON and Markdown. `--enforce` returns a failure status until the release gates have a passing primary and fallback in independent domains. Development, source and held-out statistics use distinct fields.
+The command writes aggregate JSON and Markdown. Development, source and held-out statistics use distinct fields. Add `--runtime-config path/to/primary.json path/to/fallback.json` with the original snapshots under `eval/data` when generating release evidence. The report checks their exact digests against the shortlist and embeds the selected pair's snapshots when the release passes. `--enforce` returns a failure status until a passing pair in independent domains has supported, verified runtime configurations and meets the operating gates below.
 
 ### Measure and bind the upload budget
 

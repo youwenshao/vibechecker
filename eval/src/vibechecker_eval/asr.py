@@ -17,8 +17,8 @@ from vibechecker_media.asr import (
     LlamaCppSpeech,
     recognize_recording,
 )
+from vibechecker_media.asr_runtime import parse_snapshot, read_verified, serving_profile
 from vibechecker_media.audio import AudioError
-from vibechecker_media.release import SUPPORTED_WORKER_MODELS
 
 from .asr_data import (
     CANDIDATES,
@@ -40,7 +40,6 @@ from .asr_runtime import (
     add_settings_arguments,
     credentials,
     open_recognizer,
-    read_verified,
 )
 from .asr_sherpa import CohereTranscribe
 from .asr_transcribe_cpp import CanaryQwen
@@ -89,6 +88,20 @@ def _shortlist(path: Path | None, manifest: Path) -> dict[str, str]:
     ):
         raise ValueError("shortlist does not match the frozen inventory and protocol")
     return selection.artifacts
+
+
+def _serving_configurations(paths: list[Path], shortlist: dict[str, str]) -> dict[str, str]:
+    configurations = {}
+    for path in paths:
+        payload = _private(path).read_bytes()
+        settings, _ = parse_snapshot(payload)
+        name = settings.candidate
+        if shortlist.get(name) != hash_bytes(payload).hexdigest() or name in configurations:
+            raise ValueError("serving configuration differs from the locked shortlist")
+        if serving_profile(settings) is None:
+            raise ValueError("serving configuration has no production worker profile")
+        configurations[name] = payload.decode("utf8")
+    return configurations
 
 
 def _inputs(directory):
@@ -236,7 +249,7 @@ def _markdown(report):
         lines += [
             (
                 "Release gate pending. RFC 007 requires a passing pair in independent failure domains "
-                "and measured budget and capacity for that pair."
+                "with frozen serving configurations and measured budget and capacity for that pair."
             ),
             "",
         ]
@@ -314,6 +327,7 @@ def _report(args):
 
     models = dict.fromkeys(CANDIDATES)
     rows, frozen_hash = [], None
+    configurations = {}
     operations = operations_digest = None
     if args.inventory is not None:
         manifest = _private(args.inventory)
@@ -322,6 +336,7 @@ def _report(args):
         groups = validate_splits(rows)
         ids = {row.id: row for row in rows}
         shortlist = _shortlist(args.shortlist, manifest)
+        configurations = _serving_configurations(args.runtime_config, shortlist)
         if args.operations is not None:
             payload = _private(args.operations).read_bytes()
             operations = Operations.model_validate_json(payload)
@@ -375,8 +390,8 @@ def _report(args):
             elif operations:
                 candidate.cost_reviewed = False
             models[name] = score(candidate, rows, predictions, groups)
-    elif args.predictions or args.operations:
-        raise ValueError("predictions and operational measurements require a frozen inventory")
+    elif args.predictions or args.operations or args.runtime_config:
+        raise ValueError("release evidence requires a frozen inventory")
     eligible = sorted(
         (
             name
@@ -384,7 +399,7 @@ def _report(args):
             if stats is not None
             and stats["passed"]
             and stats["runtime_verified"]
-            and name in SUPPORTED_WORKER_MODELS
+            and name in configurations
         ),
         key=lambda name: (
             models[name]["worst_slice_wer"],
@@ -415,6 +430,9 @@ def _report(args):
         report["operational_evidence"] = operations.model_dump(mode="json")
     if limits:
         report.update(limits)
+        report["serving_configurations"] = {
+            name: configurations[name] for name in (primary, fallback)
+        }
     write_report(report, args.reports, markdown=_markdown(report))
     return int(args.enforce and not report["release_ready"])
 
@@ -459,6 +477,7 @@ def main(argv=None):
     report.add_argument("--predictions", type=Path, nargs="*", default=[])
     report.add_argument("--shortlist", type=Path)
     report.add_argument("--operations", type=Path)
+    report.add_argument("--runtime-config", type=Path, nargs="+", default=[])
     report.add_argument("--reports", type=Path, default=Path("eval/reports/asr-v0"))
     report.add_argument("--enforce", action="store_true")
     args = parser.parse_args(argv)

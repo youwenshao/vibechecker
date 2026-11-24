@@ -97,31 +97,11 @@ def test_worker_encrypts_input_and_never_accepts_a_stale_upload(monkeypatch, acc
     ],
 )
 def test_study_release_binds_cost_limits_and_the_asr_round_trip(
-    tmp_path, provider, model, voice_id, provenance
+    tmp_path, provider, model, voice_id, provenance, asr_release_report
 ):
     asr = tmp_path / "asr.json"
-    asr.write_text(
-        json.dumps(
-            {
-                "protocol": "RFC-007",
-                "release_ready": True,
-                "monthly_audio_seconds": 1800,
-                "version": "asr-test",
-                "primary": "scribe-v3",
-                "fallback": "whisper-large-v3",
-                "candidates": {
-                    "scribe-v3": {
-                        "passed": True,
-                        "domain": "hosted",
-                        "artifact": "a" * 64,
-                        "runtime_verified": True,
-                    },
-                    "whisper-large-v3": {"passed": True, "domain": "modal"},
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
+    speech = asr_release_report(version="asr-test", fallback="whisper-large-v3")
+    asr.write_text(json.dumps(speech), encoding="utf-8")
     tts = tmp_path / "tts.json"
     voice = {"voice_id": voice_id, "locales": ["en"]}
     config = {
@@ -131,7 +111,7 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(
         "asr_release_version": "asr-test",
         "asr_release_sha256": sha256(asr.read_bytes()).hexdigest(),
         "asr_round_trip_model": "scribe-v3",
-        "asr_round_trip_artifact": "a" * 64,
+        "asr_round_trip_artifact": speech["candidates"][speech["primary"]]["artifact"],
         "monthly_drafts": 2,
         "monthly_renders": 1,
         "selected_voice": {

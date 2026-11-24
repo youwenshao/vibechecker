@@ -2,8 +2,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from vibechecker_eval import asr_runtime
 from vibechecker_eval.registry import sha256
+from vibechecker_media import asr_runtime
 
 
 def test_verified_runtime_checks_the_config_and_each_installed_weight(tmp_path, monkeypatch):

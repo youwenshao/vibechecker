@@ -129,20 +129,11 @@ def test_transcription_capabilities_require_a_signed_configured_endpoint():
     }
 
 
-def test_lecture_quota_uses_release_limit_in_rpc_and_signed_capabilities(tmp_path, monkeypatch):
+def test_lecture_quota_uses_release_limit_in_rpc_and_signed_capabilities(
+    tmp_path, monkeypatch, asr_release_report
+):
     report_file = tmp_path / "release.json"
-    report = {
-        "protocol": "RFC-007",
-        "release_ready": True,
-        "version": "quota-fixture",
-        "primary": "scribe-v3",
-        "fallback": "whisper-large-v3",
-        "monthly_audio_seconds": 1500,
-        "candidates": {
-            "scribe-v3": {"passed": True, "domain": "hosted"},
-            "whisper-large-v3": {"passed": True, "domain": "local"},
-        },
-    }
+    report = asr_release_report(version="quota-fixture", fallback="whisper-large-v3", seconds=1500)
     report_file.write_text(json.dumps(report))
     monkeypatch.setenv("MEDIA_RELEASE_REPORT", str(report_file))
     monkeypatch.setenv("MEDIA_KEK", base64.b64encode(KEY).decode("ascii"))

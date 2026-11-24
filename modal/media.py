@@ -38,8 +38,7 @@ if mode:
 
     source_report = os.environ["MEDIA_RELEASE_REPORT"]
     release = read_release(source_report)
-    needs_gpu = "whisper-large-v3" in (release.primary, release.fallback)
-    if mode != ("whisper" if needs_gpu else "hosted"):
+    if mode != release.worker_profile:
         raise ValueError("Modal worker mode does not match the selected ASR pair")
     cpu = cpu.add_local_file(source_report, release_path)
     cuda = cuda.add_local_file(source_report, release_path)

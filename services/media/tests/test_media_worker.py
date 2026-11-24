@@ -1,11 +1,16 @@
+import base64
 import json
 import shutil
 import subprocess
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from types import SimpleNamespace
 
 import httpx
 import pytest
-from vibechecker_media import asr
+from vibechecker_media import asr, asr_runtime
+from vibechecker_media import worker as media_worker
 from vibechecker_media.deepseek import Usage
 from vibechecker_media.envelope import open_media, seal_media
 from vibechecker_media.queue import Queue
@@ -179,20 +184,9 @@ def test_worker_fences_non_success_paths(ogg, condition, outcome, error):
     assert ("lecture-audio" in calls) == (error is not None)
 
 
-def test_requires_eligible_release(tmp_path):
+def test_requires_eligible_release(tmp_path, asr_release_report):
     path = tmp_path / "report.json"
-    report = {
-        "protocol": "RFC-007",
-        "release_ready": True,
-        "version": PAIR.version,
-        "primary": PAIR.primary,
-        "fallback": PAIR.fallback,
-        "monthly_audio_seconds": PAIR.monthly_audio_seconds,
-        "candidates": {
-            PAIR.primary: {"passed": True, "domain": "elevenlabs"},
-            PAIR.fallback: {"passed": True, "domain": "assemblyai"},
-        },
-    }
+    report = asr_release_report(version=PAIR.version)
     path.write_text(json.dumps(report), encoding="utf8")
     assert read_release(str(path)) == PAIR
     report.pop("monthly_audio_seconds")
@@ -204,3 +198,72 @@ def test_requires_eligible_release(tmp_path):
     path.write_text(json.dumps(report), encoding="utf8")
     with pytest.raises(ValueError, match="ineligible"):
         read_release(str(path))
+
+
+def test_release_rejects_a_changed_snapshot_and_a_cpu_whisper_baseline(
+    tmp_path, asr_release_report
+):
+    report = asr_release_report(version=PAIR.version, fallback="whisper-large-v3")
+    path = tmp_path / "report.json"
+    model = report["fallback"]
+    document = json.loads(report["serving_configurations"][model])
+    document["settings"].update(device="cpu", precision="int8")
+    payload = json.dumps(document)
+    report["serving_configurations"][model] = payload
+    path.write_text(json.dumps(report), encoding="utf8")
+    with pytest.raises(ValueError, match="ineligible"):
+        read_release(str(path))
+    report["candidates"][model]["artifact"] = sha256(payload.encode()).hexdigest()
+    path.write_text(json.dumps(report), encoding="utf8")
+    with pytest.raises(ValueError, match="ineligible"):
+        read_release(str(path))
+
+
+@pytest.mark.parametrize("changed", ["retention", "decoder", "runtime", "weights"])
+def test_worker_matches_frozen_serving_configurations_before_opening_queue(
+    tmp_path, monkeypatch, asr_release_report, changed
+):
+    cuda = changed == "weights"
+    fallback = "whisper-large-v3" if cuda else "assemblyai-stt-3.7"
+    profile = "whisper" if cuda else "hosted"
+    report_file = tmp_path / "report.json"
+    report_file.write_text(json.dumps(asr_release_report(version=PAIR.version, fallback=fallback)))
+    for name, value in {
+        "MEDIA_RELEASE_REPORT": str(report_file),
+        "MEDIA_KEK": base64.b64encode(KEY).decode(),
+        "DEEPSEEK_API_KEY": "fixture",
+        "ELEVENLABS_API_KEY": "fixture",
+        "ASSEMBLYAI_API_KEY": "fixture",
+        "MEDIA_WHISPER_WEIGHTS": str(tmp_path / "weights"),
+    }.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv("MEDIA_SCRIBE_ZERO_RETENTION", raising=False)
+    monkeypatch.setattr(media_worker, "which", lambda program: program)
+    monkeypatch.setattr(asr_runtime, "version", lambda _package: "1.0.0")
+    decoder = "ffmpeg version test\n"
+    monkeypatch.setattr(
+        asr_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout=decoder)
+    )
+    opened = []
+
+    @contextmanager
+    def queue():
+        opened.append(True)
+        yield object()
+
+    monkeypatch.setattr(media_worker, "configured_queue", queue)
+    with media_worker.configured_worker(profile) as worker:
+        assert worker.primary.zero_retention is True
+        assert worker.release.fallback == fallback
+    assert opened == [True]
+    if changed == "retention":
+        monkeypatch.setenv("MEDIA_SCRIBE_ZERO_RETENTION", "0")
+    elif changed == "decoder":
+        decoder = "ffmpeg version replacement\n"
+    elif changed == "runtime":
+        monkeypatch.setattr(asr_runtime, "version", lambda _package: "1.1.0")
+    else:
+        (tmp_path / "weights" / "model.bin").write_bytes(b"changed weights")
+    with pytest.raises(media_worker.WorkerConfiguration), media_worker.configured_worker(profile):
+        pytest.fail("drifted runtime was allowed to claim audio")
+    assert opened == [True]
