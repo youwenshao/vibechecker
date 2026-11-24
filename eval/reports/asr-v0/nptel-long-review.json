@@ -1,0 +1,53 @@
+{
+  "source": "NPTEL",
+  "course": "Digital Image Processing",
+  "lecturer": "P. K. Biswas",
+  "catalog_english_verified_pdf_counts": {
+    "108105102": 64,
+    "117105079": 40
+  },
+  "packet_sha256": "8683c16cb8c282a7c17c772fd0727cd0332ac6a5e28f8742857a955b45ea6a9d",
+  "source_manifest_sha256": "18906399d1880453de8304ad1981e6e8849f7f853f33b58c5cf66bd1f467e1f9",
+  "windows": 2,
+  "anchor_prompts": 22,
+  "human_labels": 0,
+  "recording_id": "117105079-1",
+  "recording_sha256": "d3ab3a92e4c13261640e55a4b931faa69c970e4e5a202fb38364e574683c320f",
+  "transcript_sha256": "5c6f77b92e2fca4e476e19f1e26ef015ff4c2517dee2ff5b25151c1fd1e0e67f",
+  "decoded_frames": 51853643,
+  "decoded_seconds": 3240.8526875,
+  "publisher_slide_markers": 41,
+  "matching_pdf_slides": [
+    {"page": 2, "marker_seconds": 140, "video_frame_seconds": 141},
+    {"page": 11, "marker_seconds": 891, "video_frame_seconds": 892},
+    {"page": 31, "marker_seconds": 3000, "video_frame_seconds": 3001}
+  ],
+  "window_checks": {
+    "first": {
+      "start_sample": 0,
+      "end_sample_exclusive": 14400000,
+      "audio_sha256": "8dc3524be9f124f35d4845d85f7b5061dad9da763766e969fcef40c9d3a4c6cd",
+      "draft_words": 2097,
+      "prompts": 11
+    },
+    "last": {
+      "start_sample": 37453643,
+      "end_sample_exclusive": 51853643,
+      "audio_sha256": "068c8ad579f4019d8c4931cc8aa499e4b7dfeb08eda977cefded31c1774dcbb0",
+      "draft_words": 2032,
+      "prompts": 11
+    }
+  },
+  "verification": {
+    "packet_reproduced": true,
+    "offline_browser_review_round_trip": true,
+    "absolute_offset_export": true,
+    "modified_audio_digest_rejected": true
+  },
+  "eligible_for_held_out_scoring": false,
+  "pending": [
+    "independent verbatim references and word timing labels",
+    "recording and transcript rights confirmation",
+    "lecturer links and frozen split assignment"
+  ]
+}

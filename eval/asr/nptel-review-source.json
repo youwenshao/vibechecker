@@ -1,0 +1,22 @@
+{
+  "course_id": "117105079",
+  "lesson_id": "1",
+  "title": "Digital Image Processing, Lecture 1",
+  "lecturer": "P. K. Biswas",
+  "course_url": "https://nptel.ac.in/courses/117105079",
+  "downloads_url": "https://nptel.ac.in/api/downloads/117105079",
+  "recording": {
+    "filename": "117105079-1-video.mp4",
+    "url": "https://media.dev.nptel.ac.in/content/mp4/117/105/117105079/MP4/lec01.mp4",
+    "bytes": 226156728,
+    "sha256": "d3ab3a92e4c13261640e55a4b931faa69c970e4e5a202fb38364e574683c320f",
+    "published_audio_seconds": 3240.874
+  },
+  "transcript": {
+    "filename": "117105079-1-transcript.pdf",
+    "url": "https://drive.google.com/file/d/1g5f6eHqoGuEqA4mITnOGhuftqa4FmGPo/view",
+    "publisher_language": "english-Verified",
+    "bytes": 712501,
+    "sha256": "5c6f77b92e2fca4e476e19f1e26ef015ff4c2517dee2ff5b25151c1fd1e0e67f"
+  }
+}

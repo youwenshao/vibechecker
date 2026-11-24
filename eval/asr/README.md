@@ -353,6 +353,28 @@ uv run --with 'tokenizers==0.23.3' --with 'jinja2==3.1.6' python ops/media/asr_p
 
 The replay verifies Opus with FFmpeg and FFprobe and checks that the encrypted transcript preserves the archived word timings. Choose a fresh output filename on each run. Compare the resulting counts against the tracked development aggregate. Use live API usage and timings for the release budget. [Request replay results](../reports/asr-v0/cost.md#deepseek-request-replay)
 
+### NPTEL long-recording window review
+
+Save the [pinned publisher MP4 and PDF](nptel-review-source.json) under `eval/data/asr-corpora/nptel-long` with the filenames shown in the manifest. Put FFmpeg on `PATH`. The tool verifies both files before extracting the exact first and last 15 minutes of decoded mono audio.
+
+```powershell
+New-Item -ItemType Directory -Force eval/data/asr-nptel-long-review
+uv run --with pypdf==7.1.1 python -m ops.media.nptel_review_packet `
+  eval/data/asr-corpora/nptel-long eval/data/asr-nptel-long-review/listening
+```
+
+Open the generated `listen.html` with both WAVs alongside it. The draft includes whole slide sections at the cut points. Trim words outside the windows and correct the text by listening. Mark the beginning and end of each prompted word by ear. The slide markers supply search bands, and the word timing fields start blank.
+
+Save the downloaded review under ignored `eval/data`. This command verifies the packet and audio hashes, requires a timed word from each window, and writes the corrected references with absolute word offsets.
+
+```powershell
+uv run --with pypdf==7.1.1 python -m ops.media.nptel_review_packet `
+  eval/data/asr-corpora/nptel-long eval/data/asr-nptel-long-review/verified.json `
+  --review eval/data/asr-nptel-long-review/nptel-117105079-1-review.json
+```
+
+Use the reviewed output for intake once rights, lecturer disjointness and frozen split membership have been confirmed. [Source audit](LICENSES.md#digital-image-processing-long-recording-review) · [Technical evidence](../reports/asr-v0/nptel-long-review.json)
+
 ### Earnings21 window review
 
 The pinned catalog links calls through exact normalized names and companies before selecting review recordings. The two longest calls in separate groups outside the earlier development group are `4359732` and `4346923`. Save the [pinned source files](earnings21-review-sources.json) under `eval/data/asr-earnings21-review`, preserving the keys in `paths` as relative filenames. The intake checks every pinned file it uses and verifies both WAV windows contain exactly 14,400,000 samples at 16 kHz. [Publisher repository and revision](https://github.com/revdotcom/speech-datasets/tree/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings21)

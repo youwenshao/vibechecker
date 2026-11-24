@@ -41,6 +41,7 @@
       document.querySelector('#draft-help').textContent = 'Listen to each full window and correct the transcript draft to match the speech. Include fillers and audible words at the edges of each window. Remove transcript markers that are not spoken.';
       document.querySelector('#prompt-help').textContent = 'Listen within each suggested search band and mark the first and last audible instants of the word. Times are relative to the selected clip. Choose “Missing or unclear” if you cannot locate the word.';
     }
+    if (packet.draft_help) document.querySelector('#draft-help').textContent = packet.draft_help;
     const select = document.querySelector('#window');
     const status = document.querySelector('#status');
     const clips = new Map();
