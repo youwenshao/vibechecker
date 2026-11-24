@@ -91,15 +91,18 @@ def _ass_time(milliseconds: int) -> str:
     return f"0:{minutes:02}:{seconds:02}.{centiseconds:02}"
 
 
-def _write_captions(path: Path, duration_ms: int, audio_ms: int, captions: tuple[Caption, ...]):
+def checked_caption_text(audio_ms: int, captions: tuple[Caption, ...]) -> list[str]:
     if not captions or len(captions) > 150:
         raise StudyVideoError("caption_timing_unavailable")
     previous = 0
-    events = [f"Dialogue: 0,0:00:00.00,{_ass_time(duration_ms)},Disclosure,,0,0,0,,AI-narrated"]
+    bodies = []
     plain_text = str.maketrans({"\\": "＼", "{": "｛", "}": "｝", "\x00": None})
     for cue in captions:
         if not (
-            previous <= cue.start_ms < cue.end_ms <= audio_ms + 100
+            type(cue.start_ms) is int
+            and type(cue.end_ms) is int
+            and isinstance(cue.text, str)
+            and previous <= cue.start_ms < cue.end_ms <= audio_ms + 100
             and cue.end_ms - cue.start_ms >= 20
             and len(cue.text) <= 120
             and cue.text.strip()
@@ -111,6 +114,13 @@ def _write_captions(path: Path, duration_ms: int, audio_ms: int, captions: tuple
         body = " ".join(cue.text.translate(plain_text).split())
         if not body:
             raise StudyVideoError("caption_timing_unavailable")
+        bodies.append(body)
+    return bodies
+
+
+def _write_captions(path: Path, duration_ms: int, audio_ms: int, captions: tuple[Caption, ...]):
+    events = [f"Dialogue: 0,0:00:00.00,{_ass_time(duration_ms)},Disclosure,,0,0,0,,AI-narrated"]
+    for cue, body in zip(captions, checked_caption_text(audio_ms, captions), strict=True):
         events.append(
             f"Dialogue: 0,{_ass_time(cue.start_ms)},{_ass_time(min(cue.end_ms, duration_ms))},"
             f"Narration,,0,0,0,,{body}"

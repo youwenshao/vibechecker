@@ -24,6 +24,8 @@ from .tts_dev import BANK_HASH, CANDIDATES, EvaluationError, digest, read_bank, 
 from .tts_holdout import PRIVATE, comparison_digest
 from .tts_metrics import term_counts
 
+ROUND_TRIP_METRIC = "technical_term_and_number_round_trip"
+
 
 @dataclass(frozen=True)
 class Clip:
@@ -31,6 +33,7 @@ class Clip:
     script: dict
     audio: Path
     duration_ms: int
+    alignment: dict | None = None
 
 
 def _check_playback(path: Path, root: Path, sample: dict) -> None:
@@ -94,10 +97,21 @@ def read_comparison(root: Path, bank: Path, split: str) -> tuple[dict, list[Clip
         candidate, script = sample["candidate"], sample["script"]
         path = (playback / candidate / (script + ".wav")).resolve(strict=True)
         _check_playback(path, playback, sample)
-        clips.append(Clip(candidate, scripts[script], path, sample["duration_ms"]))
+        clips.append(
+            Clip(candidate, scripts[script], path, sample["duration_ms"], sample.get("alignment"))
+        )
     if split == "development":
         # Only the held-out phrase inventory has a pre-registered content hash.
         identity.pop("anchors_sha256")
+    elif "review_inputs" in document:
+        keys = ("listening_map_sha256", "caption_map_sha256", "caption_estimates_sha256")
+        review_inputs = {key: document["review_inputs"][key] for key in keys}
+        if any(
+            not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value)
+            for value in review_inputs.values()
+        ):
+            raise EvaluationError("review input checksums are invalid")
+        identity["review_inputs"] = review_inputs
     return {
         **identity,
         "shortlist_sha256": shortlist_sha,
@@ -105,32 +119,47 @@ def read_comparison(root: Path, bank: Path, split: str) -> tuple[dict, list[Clip
     }, clips
 
 
+def phase3_binding(path: Path) -> dict:
+    release, report, report_sha = read_release_evidence(str(path))
+    entry = report["candidates"][release.primary]
+    artifact = entry.get("artifact")
+    if (
+        entry.get("runtime_verified") is not True
+        or not isinstance(artifact, str)
+        or not re.fullmatch(r"[a-f0-9]{64}", artifact)
+    ):
+        raise EvaluationError("the Phase 3 winner has no verified runtime artifact")
+    return {
+        "asr_release_version": release.version,
+        "asr_release_sha256": report_sha,
+        "asr_round_trip_model": release.primary,
+        "asr_round_trip_artifact": artifact,
+    }
+
+
 def _recognizer_configuration(args) -> tuple[Settings, dict]:
     if args.development:
         if args.asr_report is not None:
             raise EvaluationError("a provisional run uses only its recorded runtime")
         artifact = digest(args.runtime_config)
-        model = release_version = report_sha = None
+        binding = {
+            "asr_release_version": None,
+            "asr_release_sha256": None,
+            "asr_round_trip_model": None,
+            "asr_round_trip_artifact": artifact,
+        }
     else:
         if args.asr_report is None:
             raise EvaluationError("the eligible Phase 3 release report is required")
-        release, document, report_sha = read_release_evidence(str(args.asr_report))
-        model, release_version = release.primary, release.version
-        entry = document["candidates"][model]
-        artifact = entry["artifact"]
-        if entry["runtime_verified"] is not True or not re.fullmatch(r"[a-f0-9]{64}", artifact):
-            raise EvaluationError("the Phase 3 winner has no verified runtime artifact")
-    settings = read_verified(args.runtime_config, artifact, args.model_dir)
-    if model and settings.candidate != model:
+        binding = phase3_binding(args.asr_report)
+    settings = read_verified(
+        args.runtime_config, binding["asr_round_trip_artifact"], args.model_dir
+    )
+    if binding["asr_round_trip_model"] not in (None, settings.candidate):
         raise EvaluationError("ASR runtime differs from the selected Phase 3 model")
     if settings.candidate in HOSTED and (args.development or not args.allow_hosted):
         raise EvaluationError("the round trip requires an approved hosted processor")
-    return settings, {
-        "asr_release_version": release_version,
-        "asr_release_sha256": report_sha,
-        "asr_round_trip_model": settings.candidate,
-        "asr_round_trip_artifact": artifact,
-    }
+    return settings, {**binding, "asr_round_trip_model": settings.candidate}
 
 
 def score_clips(clips: list[Clip], provider: Recognizer) -> tuple[dict, bool]:
@@ -192,7 +221,7 @@ def run(args) -> dict:
     report = {
         **identity,
         **binding,
-        "metric": "technical_term_and_number_round_trip",
+        "metric": ROUND_TRIP_METRIC,
         "status": "complete" if complete else "incomplete",
         "candidates": candidates,
     }

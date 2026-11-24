@@ -31,6 +31,8 @@ The initial smoke narration used eSpeak NG on local CPU with one cue per scene. 
 
 Both release reports are required. The RFC-008 report must identify the eligible RFC-007 report's SHA-256 and version, its selected recognition model and verified runtime artifact, a supported stock voice configuration with passed evidence and the evaluated locales, and report-derived monthly draft and render limits. The checked-in reports keep admission closed.
 
+The narration release assembler verifies the common held-out comparison and the installed renderer's caption rules. It ranks eligible voices and derives separate monthly draft and render quotas from recurring costs, including failed attempts, and measured workload capacity. A synthetic fixture exercised the selection and limits through the actual study admission reader. The current evidence produces an ineligible report with no selected voice or quotas. [Release evidence workflow](../../eval/tts/README.md#assemble-a-release-report)
+
 The CPU ingress and worker definitions are in [modal/study.py](../../modal/study.py). The web runtime uses its CPU endpoint through STUDY_INFERENCE_URL. Supported configurations include George with Eleven v4 REST dialogue or Flash v2.5 REST speech, and the English `af_heart` Kokoro INT8 preset. The selected bake-off winner needs a serving adapter and its provenance recorded before admission can open.
 
 - VibeChecker's Supabase URL, service credential and 32-byte MEDIA_KEK go in the study storage secret. The web runtime needs the matching media key and its existing Supabase configuration. The cleanup job uses the existing media Storage credentials in Supabase Vault.

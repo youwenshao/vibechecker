@@ -8,6 +8,7 @@ import random
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 from statistics import fmean
 
@@ -84,7 +85,8 @@ def _interval(ratings: list[Rating]) -> list[float] | None:
 
 
 def score_ratings(mapping: Path, files: list[Path]) -> dict:
-    data = json.loads(mapping.read_text(encoding="utf-8"))
+    payload = mapping.read_bytes()
+    data = json.loads(payload)
     split = data.get("split")
     shortlist = data.get("shortlist_sha256")
     comparison = data.get("comparison_sha256")
@@ -127,5 +129,9 @@ def score_ratings(mapping: Path, files: list[Path]) -> dict:
         comparisons.append(result)
     report = {"split": split, "script_bank": BANK_HASH, "comparisons": comparisons}
     if split == "held_out":
-        report.update(shortlist_sha256=shortlist, comparison_sha256=comparison)
+        report.update(
+            shortlist_sha256=shortlist,
+            comparison_sha256=comparison,
+            listening_map_sha256=sha256(payload).hexdigest(),
+        )
     return report

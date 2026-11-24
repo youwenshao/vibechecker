@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import re
@@ -46,9 +47,9 @@ def read_anchors(bank: Path, anchor_file: Path) -> dict[str, list[str]]:
     return anchors
 
 
-def _read_times(path: Path, allowed: set[tuple[str, str]]) -> dict:
+def _read_times(payload: bytes, allowed: set[tuple[str, str]]) -> dict:
     times = {}
-    with path.open(encoding="utf-8-sig", newline="") as source:
+    with io.StringIO(payload.decode("utf-8-sig"), newline="") as source:
         reader = csv.DictReader(source)
         if reader.fieldnames != COLUMNS:
             raise EvaluationError("unexpected anchor timing columns")
@@ -81,7 +82,8 @@ def score_anchors(
     bank: Path, anchor_file: Path, manifest: Path, human: Path, estimates: Path
 ) -> dict:
     anchors = read_anchors(bank, anchor_file)
-    data = json.loads(manifest.read_text(encoding="utf-8"))
+    map_payload = manifest.read_bytes()
+    data = json.loads(map_payload)
     if data["anchors_sha256"] != ANCHOR_HASH or data["split"] != "held_out":
         raise EvaluationError("clip map does not match the frozen held-out anchors")
     binding = {key: data[key] for key in ("shortlist_sha256", "comparison_sha256") if key in data}
@@ -100,7 +102,14 @@ def score_anchors(
     if len(identified) != len(clips):
         raise EvaluationError("multiple clips for one candidate and script")
     allowed = {(clip, phrase) for clip, row in clips.items() for phrase in anchors[row["script"]]}
-    reference, instrument = _read_times(human, allowed), _read_times(estimates, allowed)
+    estimates_payload = estimates.read_bytes()
+    reference = _read_times(human.read_bytes(), allowed)
+    instrument = _read_times(estimates_payload, allowed)
+    if binding:
+        binding.update(
+            caption_map_sha256=hashlib.sha256(map_payload).hexdigest(),
+            caption_estimates_sha256=hashlib.sha256(estimates_payload).hexdigest(),
+        )
     counts = defaultdict(Counter)
     starts, ends = defaultdict(list), defaultdict(list)
     for clip, row in clips.items():

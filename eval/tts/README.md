@@ -82,6 +82,24 @@ uv run python -m vibechecker_eval.tts_roundtrip --workspace $studyEval --asr-rep
 
 The example assumes the eligible report selected that Whisper configuration. For a selected hosted recognizer, omit the local weights and pass `--allow-hosted` when the processor and usage budget are approved. Use `--development` for a prepared development comparison with a provisional local runtime. The resulting report carries the development split and has no Phase 3 release identity.
 
+### Assemble a release report
+
+Save the held-out listening and timing aggregates alongside the locked round trip. Prepare an operations JSON with the same `split`, `script_bank`, `shortlist_sha256` and `comparison_sha256` values as `review/observations.json`. Record `consented_student_study`, `pricing_as_of` as an ISO date, `members_covered`, and the approved `draft_budget_usd_micros` and `render_budget_usd_micros`. One USD is one million micros. Keep the source study material and workload receipts in the private workspace.
+
+| Operations field | Required measurements |
+| --- | --- |
+| `draft` | `successful_jobs`, `failed_jobs`, `monthly_attempt_capacity` and `costs_usd_micros` with `storyboard` and `fixed_share` |
+| `renders`, keyed by candidate model | The same job counts and capacity, plus `configuration_sha256`, `concurrency`, `rendered_ms` and `attempt_wall_ms`. Include cost totals for `narration`, `alignment`, `worker`, `signing`, `storage`, `egress` and `fixed_share`. |
+| `rights`, keyed by candidate model | `provider`, `voice_id`, `provenance`, `approved` and an HTTPS `source` documenting use rights |
+
+The assembler reports each candidate's configuration SHA-256 even when operations evidence is missing. Use that digest to tie cost and latency measurements to the same serving configuration as the evaluated clips. Record explicit zeroes for cost categories that incurred no recurring expense. [Quota calculation](../reports/tts-v0/cost.md#monthly-allowances)
+
+```powershell
+uv run python -m vibechecker_eval.tts_release_report --workspace $studyEval --asr-report eval/reports/asr-v0/report.json --listening "$studyEval/listening-aggregate.json" --timing "$studyEval/timing-aggregate.json" --operations "$studyEval/operations.json" --output "$studyEval/release.json" --enforce
+```
+
+The command rechecks the locked comparison and WAV hashes and verifies that the scorers used the prepared listening map, caption map and caption estimates. It records the evidence digests and candidate eligibility. With `--enforce`, an ineligible report exits with status 1 and has no selected voice or quotas. Invalid or mismatched evidence exits with status 2. A passing report carries the exact Phase 3 release and runtime identity required by study admission.
+
 ## Held-out caption anchors
 
 [held-out-anchors.json](held-out-anchors.json) freezes four ordered phrases on each of the 12 held-out scripts, including technical terms and spoken numbers. It was frozen before any held-out samples were synthesized. Its UTF-8 SHA-256 with LF line endings is `1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569`.

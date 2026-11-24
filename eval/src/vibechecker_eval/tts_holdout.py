@@ -345,7 +345,15 @@ def prepare(bank: Path, anchors: Path, root: Path) -> None:
             scripts, list(shortlist.candidates), tracks, stage / "listening", experiment
         )
         _write_caption_review(stage / "captions", tracks, observations, phrases, experiment)
-        write_json(stage / "observations.json", {**experiment, "samples": samples})
+        review_inputs = {
+            "listening_map_sha256": digest(stage / "listening" / "private-map.json"),
+            "caption_map_sha256": digest(stage / "captions" / "clip-map.json"),
+            "caption_estimates_sha256": digest(stage / "captions" / "estimates.csv"),
+        }
+        write_json(
+            stage / "observations.json",
+            {**experiment, "review_inputs": review_inputs, "samples": samples},
+        )
         stage.rename(output)
 
 

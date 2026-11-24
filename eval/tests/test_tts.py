@@ -249,10 +249,15 @@ def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(tmp_pa
     assert pair["planned_tasks"] == pair["rated_tasks"] == len(scripts)
     assert pair["tie_weighted_preference"] == 0.5
     assert preference["comparison_sha256"] == observations["comparison_sha256"]
+    assert (
+        preference["listening_map_sha256"] == observations["review_inputs"]["listening_map_sha256"]
+    )
 
     estimates = review / "captions" / "estimates.csv"
     timing = score_anchors(BANK, anchors, caption_map, estimates, estimates)
     assert timing["comparison_sha256"] == observations["comparison_sha256"]
+    for name in ("caption_map_sha256", "caption_estimates_sha256"):
+        assert timing[name] == observations["review_inputs"][name]
     assert all(row["paired"] == 48 for row in timing["candidates"].values())
 
     settings = {
