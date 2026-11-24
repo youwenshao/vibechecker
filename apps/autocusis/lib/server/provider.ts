@@ -22,6 +22,10 @@ export function plannerSupabaseUrl() {
 export function consentVersion() {
   return env("AUTOCUSIS_CONSENT_VERSION");
 }
+
+export function plannerUnverifiedBeta() {
+  return process.env.AUTOCUSIS_UNVERIFIED_BETA === "1";
+}
 export function serverFetch(input: RequestInfo | URL, init?: RequestInit) {
   const timeout = AbortSignal.timeout(8000);
   const signal = init?.signal ? AbortSignal.any([timeout, init.signal]) : timeout;

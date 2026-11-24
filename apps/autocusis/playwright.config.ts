@@ -24,6 +24,7 @@ const env = {
   AUTOCUSIS_DEEPSEEK_USER_SECRET: "local-browser-fixture-pseudonym-key",
   AUTOCUSIS_HISTORY_KEK: Buffer.alloc(32, 7).toString("base64"),
   AUTOCUSIS_GLOBAL_TURN_LIMIT: "10",
+  AUTOCUSIS_UNVERIFIED_BETA: "1",
   NEXT_TELEMETRY_DISABLED: "1",
 };
 

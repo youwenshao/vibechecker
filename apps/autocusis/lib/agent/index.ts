@@ -5,6 +5,7 @@ import {
   consentVersion,
   plannerDatabase,
   plannerOrigin,
+  plannerUnverifiedBeta,
   testModelFetch,
   verifyPlannerChallenge,
 } from "../server/provider.ts";
@@ -43,7 +44,7 @@ export function createAutoCusisAgent(
     consentVersion: activeConsent,
     authenticate,
     model: plannerDeepSeek(modelFetch),
-    rulesMode: modelFetch ? "draft" : "production",
+    rulesMode: modelFetch || plannerUnverifiedBeta() ? "draft" : "production",
     userPseudonym: providerUserId,
     globalLimit: Number(env("AUTOCUSIS_GLOBAL_TURN_LIMIT")),
     dailyTokenLimit: Number(process.env.AUTOCUSIS_DAILY_TOKEN_LIMIT || 2 * turnReservation),

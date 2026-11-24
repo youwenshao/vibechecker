@@ -21,7 +21,15 @@ const detectorOrigin = /^[a-z0-9-]+\.vercel\.app$/.test(detectorPreviewHost)
   ? `https://${detectorPreviewHost}`
   : "https://vibechecker.io";
 
-export default function Planner({ locale, siteKey }: { locale: Locale; siteKey: string }) {
+export default function Planner({
+  locale,
+  siteKey,
+  unverifiedBeta,
+}: {
+  locale: Locale;
+  siteKey: string;
+  unverifiedBeta: boolean;
+}) {
   const t = useTranslations();
   const [state, setState] = useState<Workspace | null>(null);
   const [issue, setIssue] = useState("");
@@ -335,6 +343,11 @@ export default function Planner({ locale, siteKey }: { locale: Locale; siteKey: 
           ) : null}
         </div>
         <div className="workspace-feedback">
+          {unverifiedBeta ? (
+            <p className="result-note">
+              <strong>{t("betaLabel")}</strong> {t("betaBody")}
+            </p>
+          ) : null}
           {issue ? (
             <p role="alert" className="issue">
               {t(t.has(`error.${issue}`) ? `error.${issue}` : "error.unavailable")}

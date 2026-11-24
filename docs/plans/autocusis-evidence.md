@@ -116,3 +116,17 @@ The VibeChecker header links to AutoCUSIS on the same locale path. The AutoCUSIS
 `pnpm verify`, 18 detector browser cases and six planner browser cases passed, including the localized link assertions and existing accessibility scans. The detector suite used isolated loopback ports because the default ports were occupied.
 
 The public destination is `https://autocusis.vibechecker.io`. After the launch approvals, attach the hostname to the AutoCUSIS deployment, use it for `AUTOCUSIS_ORIGIN`, configure Turnstile for that hostname, and allow the exact `/api/auth/callback?locale=en` and `/api/auth/callback?locale=zh-HK` URLs in Supabase. Verify both localized paths, sign-in, a chat lookup and the exact-release source offer on the custom host before enabling the link in the detector build. The private preview uses its separate protected hostname.
+
+### Term-code retest · 24 November 2026
+
+The private AutoCUSIS Preview `dpl_D2TUweGge1Rr23QSJtgs4yMNeFKn` and VibeChecker navigation Preview `dpl_A6tHWV7g46SiwveUNa3Ungm7uDqi` both serve commit `e810c78`. Both required Vercel Authentication for anonymous requests.
+
+After completing Turnstile in a fresh signed-in chat, the CSCI2100 lookup returned **Data Structures · 3 units** and listed terms **2420** and **2430** without unverified-course warnings. Vercel recorded `POST /api/turn` with HTTP 200 at 12:28:18 HKT.
+
+The live reply emphasized the term numbers with Markdown. A separate check passed the original plain-text phrase “offered in terms 2420 and 2430” through the validator against the pinned staging catalog. It verified CSCI2100 and returned zero unknown codes. The same check kept warnings for the invented course codes `FAKE2420` and `FAKE2430`.
+
+Public launch remains gated on written catalog redistribution approval and human review of the pilot degree rules.
+
+### Public beta decision · 24 November 2026
+
+The release owner waived the separate written catalog approval and the human review requirement for this unverified beta. The release retains the pinned catalog attribution and AGPL Corresponding Source offer. Pilot rules retain their draft status and empty reviewer fields. The server option `AUTOCUSIS_UNVERIFIED_BETA=1` enables these rules alongside a bilingual disclosure in the workspace and unverified labels on degree results. The reviewed-only loader remains the default.

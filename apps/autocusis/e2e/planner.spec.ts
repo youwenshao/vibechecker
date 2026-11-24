@@ -96,6 +96,7 @@ test("Google PKCE, current consent, Turnstile, catalog validation and encrypted 
     ),
   ).toBe(true);
   await expect(page.getByText(/processing in mainland China/)).toBeVisible();
+  await expect(page.getByText("Unverified beta.", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to VibeChecker" })).toHaveAttribute(
     "href",
     "https://vibechecker.io/en",
@@ -174,6 +175,7 @@ test("Traditional Chinese on a phone with reduced motion and both privacy notice
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "zh-HK");
+  await expect(page.getByText("未經核實的測試版。", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "返回 VibeChecker" })).toHaveAttribute(
     "href",
     "https://vibechecker.io/zh-HK",
@@ -237,7 +239,7 @@ test("completed courses are validated and confirmed before the degree and audit 
   await ask(page, "Help me plan my degree");
   await page.getByRole("button", { name: "Terms", exact: true }).click();
   await expect(page.getByRole("heading", { name: /2026.*Term 1/ })).toBeVisible();
-  await expect(page.getByText(/Draft requirements/).first()).toBeVisible();
+  await expect(page.getByText(/Unverified draft requirements/).first()).toBeVisible();
   await page.getByRole("button", { name: "Requirements", exact: true }).click();
   await expect(page.getByRole("link", { name: "Read requirement source" }).first()).toBeVisible();
   await accessible(page);

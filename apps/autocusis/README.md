@@ -35,10 +35,11 @@ An `approval` event contains a proposal ID and its exact arguments for student r
 | `AUTOCUSIS_DEEPSEEK_API_KEY`, `AUTOCUSIS_DEEPSEEK_USER_SECRET` | Provider credential and a separate HMAC secret of at least 32 bytes |
 | `AUTOCUSIS_DEEPSEEK_MODEL` | Optional model override. The default is `deepseek-flash`. |
 | `AUTOCUSIS_GLOBAL_TURN_LIMIT` | Shared active turn cap. Set it below the account's provider concurrency limit. |
+| `AUTOCUSIS_UNVERIFIED_BETA` | Set to `1` to show the bilingual beta disclosure and allow draft requirements with unverified labels. Other deployments require reviewed degree rules. |
 | `AUTOCUSIS_DAILY_TOKEN_LIMIT` | Per-user token budget on a UTC day. The default covers two simultaneous maximum reservations. |
 | `NEXT_PUBLIC_CORRESPONDING_SOURCE_URL` | Public HTTPS source archive or immutable repository link for the deployed revision. Set at build time for the AGPL source offer. |
 
-The model runs for up to eight steps and can retry a 429 at most twice per request within the turn deadline. A turn reserves capacity before generation and reconciles reported usage after settling. Missing provider usage leaves the reservation charged for the admission day. Production degree tools require human-reviewed rule sets.
+The model runs for up to eight steps and can retry a 429 at most twice per request within the turn deadline. A turn reserves capacity before generation and reconciles reported usage after settling. Missing provider usage leaves the reservation charged for the admission day. Degree tools require human-reviewed rule sets by default.
 
 ## Evaluation
 
