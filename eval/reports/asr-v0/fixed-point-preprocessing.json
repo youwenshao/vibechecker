@@ -1,0 +1,196 @@
+{
+  "protocol": "RFC-007",
+  "split": "development",
+  "manifest_sha256": "e143e40286efbfb40502d11bcf47a1c3d75336f2453c898173cea394c594b4a0",
+  "captures_sha256": [
+    "7fd144874530737ac0cc02dd9cec4f01748d81c6206d0f0262a54e198c316c01",
+    "885f73a4a795e4015a26c960bb916226d2d24378a2560b079bcf613906bc181c"
+  ],
+  "hosts": [
+    {
+      "host": {
+        "system": "Linux",
+        "architecture": "x86_64"
+      },
+      "runtime": {
+        "protocol": "RFC-007",
+        "settings": {
+          "candidate": "scribe-v3",
+          "device": "cpu",
+          "precision": "int8",
+          "parakeet_threads": null,
+          "zero_retention": true
+        },
+        "implementation": {
+          "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+          "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+        },
+        "weights": {},
+        "runtime": {
+          "httpx": "0.28.1",
+          "webrtcvad-wheels": "2.0.14.post1"
+        },
+        "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ffprobe": "ffprobe version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2007-2026 the FFmpeg developers"
+    },
+    {
+      "host": {
+        "system": "Darwin",
+        "architecture": "arm64"
+      },
+      "runtime": {
+        "protocol": "RFC-007",
+        "settings": {
+          "candidate": "scribe-v3",
+          "device": "cpu",
+          "precision": "int8",
+          "parakeet_threads": null,
+          "zero_retention": true
+        },
+        "implementation": {
+          "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+          "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+        },
+        "weights": {},
+        "runtime": {
+          "httpx": "0.28.1",
+          "webrtcvad-wheels": "2.0.14.post1"
+        },
+        "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ffprobe": "ffprobe version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2007-2026 the FFmpeg developers"
+    }
+  ],
+  "runtime_fields_differing": [],
+  "fixtures": {
+    "court-two-hours": {
+      "audio_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10",
+      "audio_bytes": 22041802,
+      "reserved_seconds": 7200,
+      "duration_ms": [
+        7200000,
+        7200000
+      ],
+      "decoded_pcm_matches": true,
+      "chunks": [
+        658,
+        658
+      ],
+      "matching_chunk_boundaries": 658,
+      "matching_chunk_wavs": 658,
+      "verify_seconds": [
+        38.94,
+        3.53
+      ],
+      "chunk_seconds": [
+        70.36,
+        3.365
+      ],
+      "prepared_input_identical": true
+    },
+    "apptek-browser-webcodecs": {
+      "audio_sha256": "7901a0df9eaa5c094fc6114f1eac818fd582bd89200214da8ddf8cebda677adc",
+      "audio_bytes": 121738,
+      "reserved_seconds": 60,
+      "duration_ms": [
+        59358,
+        59358
+      ],
+      "decoded_pcm_matches": true,
+      "chunks": [
+        7,
+        7
+      ],
+      "matching_chunk_boundaries": 7,
+      "matching_chunk_wavs": 7,
+      "verify_seconds": [
+        8.024,
+        0.033
+      ],
+      "chunk_seconds": [
+        2.862,
+        0.03
+      ],
+      "prepared_input_identical": true
+    },
+    "apptek-browser-wasm": {
+      "audio_sha256": "6b456443050e31b43e494b9f724d241c669e0f7921be0e143903a2295e562741",
+      "audio_bytes": 122583,
+      "reserved_seconds": 60,
+      "duration_ms": [
+        59340,
+        59340
+      ],
+      "decoded_pcm_matches": true,
+      "chunks": [
+        8,
+        8
+      ],
+      "matching_chunk_boundaries": 8,
+      "matching_chunk_wavs": 8,
+      "verify_seconds": [
+        2.578,
+        0.032
+      ],
+      "chunk_seconds": [
+        2.938,
+        0.03
+      ],
+      "prepared_input_identical": true
+    }
+  },
+  "all_prepared_inputs_identical": true,
+  "sources": {
+    "ffmpeg": {
+      "version": "9.0.2",
+      "sha256": "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e",
+      "pgp_signer": "FCF986EA15E6E293A5644F10B4322F04D67658D8"
+    },
+    "libopus": {
+      "version": "1.6.1",
+      "sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+      "arithmetic": "fixed-point"
+    }
+  },
+  "build_recipe_sha256": "c3193b5ec6135a1f696d489ed91c5cbf97d8a6eac833128c2230366e55a8ebdd",
+  "built_binary_sha256": {
+    "linux": {
+      "ffmpeg": "19d51d923e6e1b6a89fc2e46feb44bbb62371dd993b69ef2f5d00bd4db98778e",
+      "ffprobe": "348da0eb5b6e67e466b74658d0149bade605aba18f7fa44ffcd4f4a67694e807"
+    },
+    "m6": {
+      "ffmpeg": "09188efab6437856dd2ac542cb0d1f0af0434868e0369d4b11741956c2854ec8",
+      "ffprobe": "106f8fef29f1d5de59708db3032ad1e7efd3aa7ed14e00e6c1ba7ca8d85233b9"
+    }
+  },
+  "compilers": {
+    "linux": "GCC 12.2.0 (Debian 12.2.0-14+deb12u1)",
+    "m6": "Apple clang 21.0.0 (clang-2100.3.34.2)"
+  },
+  "native_opus_control": {
+    "duration_s": 7200,
+    "matching_boundaries": 660,
+    "matching_wavs": 659,
+    "different_wav_start_ms": 4410500
+  },
+  "hosted_snapshots_sha256": "8ecf1e524f0c6d715e38e332bbc8363ae85ad9de93e3f454412d3c713b999f36",
+  "linux_snapshots_verified_on_m6": [
+    "scribe-v3",
+    "assemblyai-stt-3.7"
+  ],
+  "linux_snapshots_rejected_with_stock_m6_decoder": true,
+  "provider_calls": 0,
+  "pcm_wav_path_control": {
+    "input_sha256": "b8f1053106a06a9baaa21dc579cdb6555b238ce73aadc90b1364be3cd604e589",
+    "matching_chunks": 7,
+    "matched_offsets_and_wavs_sha256": "a29b6d7fa3ec64944ca4c3332346a945464456eccfe68680bba429b6dcadf210"
+  },
+  "local_modal_image_checks": {
+    "linux_x86_64_bundle_accepted": true,
+    "macho_rejected": true,
+    "missing_bundle_rejected": true,
+    "development_release_report_refused": true,
+    "synthetic_release_with_measured_snapshots_accepted": true
+  }
+}

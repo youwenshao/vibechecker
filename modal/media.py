@@ -18,11 +18,23 @@ dependencies = [
     "cryptography==50.0.2",
 ]
 cpu = (
-    modal.Image.debian_slim(python_version="3.12")
-    .apt_install("ffmpeg")
-    .pip_install(*dependencies)
-    .add_local_python_source("vibechecker_media")
+    modal.Image.debian_slim(python_version="3.12").apt_install("ffmpeg").pip_install(*dependencies)
 )
+if decoder_dir := os.getenv("MEDIA_HOSTED_DECODER_DIR"):
+    for name in ("ffmpeg", "ffprobe"):
+        binary = Path(decoder_dir) / name
+        with binary.open("rb") as source:
+            header = source.read(20)
+        if header[:6] != b"\x7fELF\x02\x01" or header[18:20] != b"\x3e\x00":
+            raise ValueError("The hosted decoder must be built for Linux x86-64")
+        cpu = cpu.add_local_file(binary, f"/opt/vibechecker/decoder/{name}", copy=True)
+    cpu = cpu.dockerfile_commands(
+        [
+            "RUN chmod 0755 /opt/vibechecker/decoder/ffmpeg /opt/vibechecker/decoder/ffprobe",
+            "ENV PATH=/opt/vibechecker/decoder:${PATH}",
+        ]
+    )
+cpu = cpu.add_local_python_source("vibechecker_media")
 cuda = (
     modal.Image.from_registry("nvidia/cuda:12.3.2-cudnn9-runtime-ubuntu22.04", add_python="3.12")
     .apt_install("ffmpeg")

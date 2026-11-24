@@ -108,6 +108,17 @@ uv run python ops/media/asr_preprocessing_replay.py compare eval/data/preprocess
 
 Run each capture on its matching host, then bring the two JSON files together for comparison. `--enforce` exits with status 1 if any prepared input differs. The comparison measures preprocessing only. The serving worker still verifies its installed runtime against the passed candidate's frozen snapshot. [Measured Linux and M6 comparison](../reports/asr-v0/long-development.md#upload-preprocessing-across-linux-and-m6)
 
+### Build the same hosted ASR decoder on Linux and M6
+
+Download the pinned FFmpeg 9.0.2 and Opus 1.6.1 source archives. Run the script on Linux x86-64 and M6 with a C compiler, `make`, `pkg-config` and `tar` with xz and gzip support. It checks both source hashes and builds FFmpeg and FFprobe with fixed-point libopus. The tools accept mono Ogg Opus uploads and 16-bit PCM WAV evaluation fixtures. [FFmpeg source and signatures](https://ffmpeg.org/download.html) · [Opus source and checksum](https://opus-codec.org/release/stable/2026/01/14/libopus-1_6_1.html)
+
+```sh
+sh ops/media/build_asr_decoder.sh eval/data/ffmpeg-9.0.2.tar.xz eval/data/opus-1.6.1.tar.gz eval/data/asr-decoder
+PATH="$PWD/eval/data/asr-decoder/ffmpeg:$PATH" uv run python ops/media/asr_preprocessing_replay.py capture eval/data/preprocessing/uploads.json eval/data/preprocessing/fixed-point.json
+```
+
+Use the built tools when capturing hosted recognizer configurations. Point `MEDIA_HOSTED_DECODER_DIR` at the Linux build's `ffmpeg` directory when assembling the hosted Modal image. On M6, prepend the absolute directory containing its two binaries to `PATH` in `media-service.json`. Verify the two runtime snapshots and replay the prepared audio with both builds before collecting release measurements. The fixed-point path must be evaluated with the frozen comparison before it is used for real uploads. [Matched build evidence](../reports/asr-v0/long-development.md#fixed-point-opus-builds)
+
 ### Measure and bind the upload budget
 
 Add `--operations eval/data/asr/operations.json` to the report command when workload measurements are available. Set `inventory_sha256` to the frozen inventory digest. Provide `pricing_as_of` as an ISO date, the `budget_approved` and `retention_reviewed` decisions, `members_covered` for the planned cohort, and `monthly_budget_usd_micros` and `monthly_fixed_usd_micros`. One USD is one million micros. Review retention for the ASR and post-processing services used by the measured pair.
