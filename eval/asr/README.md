@@ -37,6 +37,16 @@ uv run python ops/media/vctk_review.py eval/data/asr-corpora/vctk eval/data/asr-
 
 The command produces `review.json` and the local WAV files. Use the published prompt as a starting point for listening to each clip. Record a reviewer identifier and the verbatim reference for usable clips. The review file becomes an evaluation intake only after curator approval, verification of cross-source speaker links, and a protocol revision admitting the source. Recalculate the word coverage from the reviewed references before freezing.
 
+## Southern US reference review
+
+The DASS2019 intake checks the original University of Georgia reel transcripts for single-informant turns with 4 or more normalized words and durations of 1.5–30 seconds. It excludes overlap, doubtful text and other marked turns. For each speaker, it takes the first 340 or more eligible words from the first suitable reel. The published transcripts are manual and time-aligned at turn level. [Publisher files and use terms](https://www.lap.uga.edu/Projects/DASS2019/readme_DASS2019.txt)
+
+```powershell
+uv run python ops/media/dass_review.py eval/data/asr-dass-southern-review/source eval/data/asr-dass-southern-review/staged --stage-speakers 32
+```
+
+The default screens transcripts without fetching audio. With `--stage-speakers`, the command selects a seeded subset of eligible speakers, fetches only the requested WAV header and PCM ranges, and emits 16 kHz mono clips. It records the exact transcript, source PCM and clip checksums. Reviewers should verify the reference, speaker isolation, and both cut points by listening. All reels for one informant share an interview identifier. Recalculate coverage and check links across corpora before admitting reviewed rows to a new protocol revision. The review manifest has no hosted permissions.
+
 ## Record model evidence
 
 `infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
