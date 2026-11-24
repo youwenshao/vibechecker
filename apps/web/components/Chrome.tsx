@@ -7,6 +7,11 @@ import { Icon } from "./Icons";
 import { StampedMark } from "./Marks";
 
 const sourceUrl = correspondingSourceUrl(process.env.NEXT_PUBLIC_CORRESPONDING_SOURCE_URL);
+const plannerEnabled = process.env.NEXT_PUBLIC_AUTOCUSIS_ENABLED === "1";
+const plannerPreviewHost = process.env.NEXT_PUBLIC_AUTOCUSIS_PREVIEW_HOST ?? "";
+const plannerOrigin = /^[a-z0-9-]+\.vercel\.app$/.test(plannerPreviewHost)
+  ? `https://${plannerPreviewHost}`
+  : "https://autocusis.vibechecker.io";
 
 export function Wordmark({ href, label }: { href?: string; label?: string }) {
   const t = useTranslations("chrome");
@@ -24,6 +29,16 @@ export function Masthead({ current }: { current?: "history" | "methodology" }) {
   return <header className="site-head wrap">
     <Wordmark href={"/" + locale} label={t("home")} />
     <nav className="nav" aria-label={t("nav")}>
+      {plannerEnabled && (
+        <a
+          className="planner-link"
+          href={`${plannerOrigin}/${locale}`}
+          hrefLang={locale}
+          referrerPolicy="no-referrer"
+        >
+          {t("planner")}<Icon name="arrow" />
+        </a>
+      )}
       <a href={`/${locale}/history`} aria-current={here("history")}><Icon name="clock" />{t("history")}</a>
       <a href={`/${locale}/methodology`} aria-current={here("methodology")}><Icon name="book" />{t("methodology")}</a>
       <a href={switched} lang={other} hrefLang={other}><Icon name="globe" />{t("locale")}</a>

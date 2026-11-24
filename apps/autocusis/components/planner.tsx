@@ -16,6 +16,10 @@ import { ProfileEditor, ProposalCard } from "./profile.tsx";
 const suggestions = ["promptSchedule", "promptCourse", "promptDegree"] as const;
 const upstream = "https://github.com/EagleZhen/another-cuhk-course-planner";
 const sourceUrl = correspondingSourceUrl(process.env.NEXT_PUBLIC_CORRESPONDING_SOURCE_URL);
+const detectorPreviewHost = process.env.NEXT_PUBLIC_VIBECHECKER_PREVIEW_HOST ?? "";
+const detectorOrigin = /^[a-z0-9-]+\.vercel\.app$/.test(detectorPreviewHost)
+  ? `https://${detectorPreviewHost}`
+  : "https://vibechecker.io";
 
 export default function Planner({ locale, siteKey }: { locale: Locale; siteKey: string }) {
   const t = useTranslations();
@@ -235,6 +239,14 @@ export default function Planner({ locale, siteKey }: { locale: Locale; siteKey: 
           {t("brand")}
         </a>
         <nav className="toolbar" aria-label={t("workspace")}>
+          <a
+            className="plain-link"
+            href={`${detectorOrigin}/${locale}`}
+            hrefLang={locale}
+            referrerPolicy="no-referrer"
+          >
+            {t("vibechecker")}
+          </a>
           <a href={`/${alternate}${links}`} className="plain-link" lang={alternate}>
             {t("otherLanguage")}
           </a>

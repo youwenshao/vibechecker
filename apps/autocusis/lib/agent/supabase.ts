@@ -137,6 +137,26 @@ export function supabasePlanner(client: SupabaseClient): { store: TurnStore; cat
         units: { min: units_min, max: units_max },
       }));
     },
+    async termCodes(snapshot, codes, signal) {
+      const found = new Set<string>();
+      let remaining = [...codes];
+      while (remaining.length) {
+        const rows = value<{ term_code: string }[]>(
+          await db
+            .from("offerings")
+            .select("term_code")
+            .eq("snapshot_id", snapshot)
+            .in("term_code", remaining)
+            .limit(remaining.length)
+            .abortSignal(signal),
+        );
+        if (!rows.length) break;
+        // A term can have many offerings. Exclude each term once we've seen it.
+        for (const { term_code } of rows) found.add(term_code);
+        remaining = remaining.filter((code) => !found.has(code));
+      }
+      return [...found];
+    },
     async courses(snapshot, { codes, terms, allOfferings }, signal) {
       if (codes?.length === 0) return [];
       const includeOfferings = Boolean(allOfferings || terms?.length);

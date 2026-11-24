@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 const mock = "http://127.0.0.1:4328";
 const env = {
+  NEXT_PUBLIC_AUTOCUSIS_ENABLED: "1",
   NEXT_PUBLIC_CORRESPONDING_SOURCE_URL: "https://source.example.test/vibechecker",
   VIBE_E2E_BUILD: "1",
   APP_ORIGIN: "http://127.0.0.1:4327",

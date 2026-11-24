@@ -36,6 +36,7 @@ test.beforeEach(async ({ page }) => {
 
 test("word gate, keyboard disclosure, streamed result and device erasure", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("link", { name: "AutoCUSIS" })).toHaveAttribute("href", "https://autocusis.vibechecker.io/en");
   await expect(page.getByRole("link", { name: "Source code (AGPL-3.0)" })).toHaveAttribute("href", "https://source.example.test/vibechecker");
   const box = page.getByRole("textbox", { name: "Your essay" });
   const check = page.getByRole("button", { name: "Check my essay" });
@@ -126,6 +127,7 @@ test("renders Traditional Chinese on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/zh-HK");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-HK");
+  await expect(page.getByRole("link", { name: "選科規劃" })).toHaveAttribute("href", "https://autocusis.vibechecker.io/zh-HK");
   await expect(page.getByRole("textbox", { name: "你的文章" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

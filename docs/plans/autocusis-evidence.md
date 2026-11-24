@@ -91,4 +91,28 @@ On Node 24.19.0 the standalone run took 5.04 seconds from the burst through the 
 
 - The upstream AGPL file records the grant for material it covers. The plan’s separate written catalog permission and approval to redistribute the scraped CUHK data still need to be recorded.
 - New Asia is the configured pilot college. Confirm it for the initial cohort and obtain human approval of the programme and college requirements before enabling production degree planning and audit.
-- Choose the HTTPS planner origin, configure the exact Supabase Auth callbacks and provider settings, and publish the Corresponding Source for the deployed revision. The hosted check also needs to verify abuse limits for conversation creation and manual proposals, which use separate paths from the model quota.
+- Verify hosted abuse limits for conversation creation and manual proposals, which use separate paths from the model quota.
+
+## Private staging · 24 November 2026
+
+The detector staging domain serves a Preview rebuild of production deployment `dpl_LwYbkw6hZQzR2zo16J9HfFyci6KY`. Vercel records that deployment as the source for `dpl_8APnE9BhMsZyVQmzkqVJ2SgpVkGh`. Both detector domains returned HTTP 200 on `/en`, and the production alias still resolves to the original deployment.
+
+AutoCUSIS runs in the separate `autocusis-staging` Vercel project. Preview `dpl_Gb28XnD8E4oy6cuAcorHW6EZzv2P` deploys `28130ea9c8dfd80d28966aaecf0f6f761452c5f2` from `codex/autocusis-phase-a`. Vercel Authentication gate checks returned redirects for unauthenticated requests to `/en`, `/zh-HK`, the Auth callback and the source archive. The default production hostname returned 404. [Private planner](https://autocusis-staging-private-youwenshao.vercel.app/en)
+
+| Check | Result |
+| --- | --- |
+| Supabase catalog and privacy | Staging holds the 382-file snapshot at `7bb3f42aa0b0f050848fc9690d1f97ae03df401f`. All 14 planner tables have RLS. PostgREST serves the `cusis` schema to the server role. The database denies schema access to `anon` and `authenticated`, and a request with a publishable key returned HTTP 401 and PostgreSQL `42501`. |
+| Supabase Auth | Added both exact private callback URLs. Both locale-specific Supabase authorize requests reached Google. The English browser sign-in started at 11:56:45 HKT with HTTP 200 and reached `GET /api/auth/callback` at 11:56:52 HKT with HTTP 307. The browser reached the authenticated planner and kept its session after reload. |
+| Turnstile | The managed widget is restricted to the private hostname. Turnstile passed for sign-in and the browser chat. Siteverify rejected a synthetic invalid token with `invalid-input-response`. |
+| DeepSeek | The signed-in lookup completed with HTTP 200 at 11:59:57 HKT. The structured catalog result showed **CSCI2100 · Data Structures · 3 units**. It was still present after reload. The chat incorrectly marked terms 2420 and 2430 as unverified course codes. Both term codes match the pinned catalog. The direct live evaluation also previously flagged `TERM2610` before passing on retry. |
+| Corresponding Source | Both localized footers offered the protected archive. The English download matched the SHA-256 of the Git archive for the deployed commit, `7c158d314f0c3c9de5374def9ddb6874a425ca4b9d44b7a6dd3fe0540b94cd67`. |
+
+Public launch remains gated on written catalog redistribution approval and human review of the pilot degree rules. The hosted app uses the production rule loader, which rejects the draft rules.
+
+### Product navigation and public hostname
+
+The VibeChecker header links to AutoCUSIS on the same locale path. The AutoCUSIS toolbar links back to the matching VibeChecker home page. Both links use same-tab navigation and send no referrer. The detector only shows its AutoCUSIS link when built with `NEXT_PUBLIC_AUTOCUSIS_ENABLED=1`.
+
+`pnpm verify`, 18 detector browser cases and six planner browser cases passed, including the localized link assertions and existing accessibility scans. The detector suite used isolated loopback ports because the default ports were occupied.
+
+The public destination is `https://autocusis.vibechecker.io`. After the launch approvals, attach the hostname to the AutoCUSIS deployment, use it for `AUTOCUSIS_ORIGIN`, configure Turnstile for that hostname, and allow the exact `/api/auth/callback?locale=en` and `/api/auth/callback?locale=zh-HK` URLs in Supabase. Verify both localized paths, sign-in, a chat lookup and the exact-release source offer on the custom host before enabling the link in the detector build. The private preview uses its separate protected hostname.

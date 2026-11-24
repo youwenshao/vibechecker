@@ -17,6 +17,7 @@ export type Conversation = {
 export type CourseHit = Pick<Course, "code" | "subject" | "title" | "units">;
 export interface Catalog {
   search(snapshot: string, query: string, signal: AbortSignal): Promise<CourseHit[]>;
+  termCodes(snapshot: string, codes: readonly string[], signal: AbortSignal): Promise<string[]>;
   courses(
     snapshot: string,
     options: { codes?: readonly string[]; terms?: readonly string[]; allOfferings?: boolean },

@@ -34,6 +34,8 @@ export async function verifyCourseText(
   const text = input.normalize("NFKC");
   const pattern =
     /(?<![\p{L}\p{N}_])([a-z][a-z0-9_]{1,15}?)([\s\u200B-\u200D\u2010-\u2014-]*)(\d{4}[a-z]?|EXEMPT)(?![\p{L}\p{N}_])/giu;
+  const proseWord =
+    /^(in|from|for|by|during|since|until|before|after|on|through|the|year|term|intake|of|and|or|is|was|may|june)$/i;
   const candidates = [...text.matchAll(pattern)].map((match) => ({
     code: (match[1] + match[3]).toUpperCase(),
     start: match.index,
@@ -52,21 +54,32 @@ export async function verifyCourseText(
     );
     for (const { code } of courses) known.add(code);
   }
-  const references = candidates.flatMap(({ code, start, end, separated, subject, number }) => {
+  const checked = candidates.map(({ code, start, end, separated, subject, number }) => {
     const exists = known.has(code);
     // Avoid marking ordinary prose such as "in 2026" as an invented reference.
-    if (
+    const prose = separated && proseWord.test(subject);
+    const ordinaryText =
+      separated && ((prose && /^(19|20)\d{2}$/.test(number)) || /^EXEMPT$/i.test(number));
+    const possibleTerm =
       !exists &&
-      separated &&
-      ((/^(19|20)\d{2}$/.test(number) &&
-        /^(in|from|for|by|during|since|until|before|after|on|through|the|year|term|intake|of|and|or|is|was|may|june)$/i.test(
-          subject,
-        )) ||
-        number.toUpperCase() === "EXEMPT")
-    )
-      return [];
-    return [{ code, start, end, known: exists }];
+      !ordinaryText &&
+      /^\d{4}$/.test(number) &&
+      (prose || /^terms?$/i.test(subject));
+    return {
+      reference: { code, start, end, known: exists },
+      ordinaryText,
+      possibleTerm: possibleTerm ? number : undefined,
+    };
   });
+  const termCandidates = [...new Set(checked.flatMap(({ possibleTerm }) => possibleTerm ?? []))];
+  const terms = new Set(
+    termCandidates.length ? await catalog.termCodes(snapshot, termCandidates, signal) : [],
+  );
+  const references = checked.flatMap(({ reference, ordinaryText, possibleTerm }) =>
+    !reference.known && (ordinaryText || (possibleTerm && terms.has(possibleTerm)))
+      ? []
+      : [reference],
+  );
   return {
     text,
     references,

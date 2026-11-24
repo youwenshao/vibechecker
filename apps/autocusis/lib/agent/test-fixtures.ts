@@ -57,6 +57,13 @@ export const fixtureCatalog: Catalog = {
       item.code.includes(query.toUpperCase().replace(/\s/g, "")),
     );
   },
+  async termCodes(id, codes) {
+    if (id !== snapshot) throw new Error("Unexpected snapshot");
+    const terms = new Set(
+      courseFixtures.flatMap(({ offerings }) => offerings.map(({ termCode }) => termCode)),
+    );
+    return codes.filter((code) => terms.has(code));
+  },
   async courses(id, { codes, terms }) {
     if (id !== snapshot) throw new Error("Unexpected snapshot");
     return courseFixtures

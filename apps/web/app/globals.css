@@ -910,6 +910,7 @@ dialog .text-link { margin-top: 18px; }
   .wrap, .method-page { width: calc(100% - 32px); }
   .site-head { flex-wrap: wrap; gap: 12px; padding-block: 16px 6px; }
   .site-head .nav { order: 3; width: calc(100% + 16px); margin-inline: -8px; padding-bottom: 4px; overflow-x: auto; }
+  .site-head .nav:has(.planner-link) { flex-wrap: wrap; }
   .nav a { gap: 6px; padding: 9px 8px; font-size: 14px; white-space: nowrap; }
   .site-head .wordmark { font-size: 26px; }
   .beta { order: 2; gap: 5px; margin-left: auto; padding: 6px 9px 6px 7px; font-size: 11px; letter-spacing: 0.04em; }

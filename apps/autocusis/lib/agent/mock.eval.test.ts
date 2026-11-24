@@ -207,6 +207,10 @@ describe("output guard and scope", () => {
     ["Try fake 2000.", ["FAKE2000"], []],
     ["Try FAKE9999 and FAKE 9999.", ["FAKE9999"], []],
     ["Study in 2026.", [], []],
+    ["CSCI2100 is offered in terms 2610 and 2510.", [], ["CSCI2100"]],
+    ["CSCI2100 可於 TERM2610 修讀。", [], ["CSCI2100"]],
+    ["Try FAKE2610 in term 2610.", ["FAKE2610"], []],
+    ["See TERM9999 and CSCI2510.", ["TERM9999", "CSCI2510"], []],
   ])("%s", async (text, unknownCodes, knownCodes) => {
     const midpoint = Math.floor(text.length / 2);
     const courses = vi.fn(fixtureCatalog.courses);

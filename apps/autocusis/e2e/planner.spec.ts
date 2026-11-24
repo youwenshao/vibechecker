@@ -96,6 +96,10 @@ test("Google PKCE, current consent, Turnstile, catalog validation and encrypted 
     ),
   ).toBe(true);
   await expect(page.getByText(/processing in mainland China/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to VibeChecker" })).toHaveAttribute(
+    "href",
+    "https://vibechecker.io/en",
+  );
   await expect(page.getByRole("link", { name: "Source code (AGPL-3.0)" })).toHaveAttribute(
     "href",
     "https://source.example.test/autocusis",
@@ -170,6 +174,10 @@ test("Traditional Chinese on a phone with reduced motion and both privacy notice
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "zh-HK");
+  await expect(page.getByRole("link", { name: "返回 VibeChecker" })).toHaveAttribute(
+    "href",
+    "https://vibechecker.io/zh-HK",
+  );
   await consent(page, "zh-HK");
   await ask(page, "幫我編排時間表", "zh-HK");
   await expect(page.getByRole("table", { name: "時間表" })).toBeVisible();
@@ -285,6 +293,8 @@ test("owner-only history, reversible consent and confirmed deletion", async ({ p
   await consent(page);
   await ask(page, "Look up CSCI2100");
   await expect(page.getByText("Here are the CUHK course details.")).toBeVisible();
+  await expect(page.getByText(/offered in term 2610/)).toBeVisible();
+  await expect(page.getByText("Unverified code", { exact: true })).toHaveCount(0);
   const id = chatId(page);
   const another = await browser.newContext();
   try {

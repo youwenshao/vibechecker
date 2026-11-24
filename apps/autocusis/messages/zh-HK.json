@@ -2,6 +2,7 @@
   "title": "選科規劃",
   "description": "在同一個工作區規劃中大選科、課堂時間表和修讀進度。",
   "brand": "AutoCUSIS",
+  "vibechecker": "返回 VibeChecker",
   "workspace": "中大選科工作區",
   "skip": "跳至工作區",
   "locale": "語言",

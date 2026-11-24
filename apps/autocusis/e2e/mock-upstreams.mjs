@@ -72,6 +72,7 @@ function deepseek(response, payload) {
   }
   if (/audit/i.test(text) && !previousTool) return toolCall(response, "audit_progress", {});
   if (/look up|查詢/i.test(text) && !previousTool) return toolCall(response, "get_course", { code: "CSCI2100" });
+  if (/look up/i.test(text)) return sse(response, { content: "CSCI2100 is offered in term 2610. The catalog also lists term 2620. Here are the CUHK course details." });
   if (/timetable|時間表/i.test(text)) return sse(response, { content: zh ? "CSCI2100 可加入時間表。" : "CSCI2100 fits the published timetable. Check FAKE9999." });
   if (/degree|audit/i.test(text)) return sse(response, { content: "Review the draft requirement results in the plan." });
   return sse(response, { content: zh ? "CSCI2100 的科目資料已載入。" : "Here are the CUHK course details." });

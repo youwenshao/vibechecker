@@ -2,6 +2,7 @@
   "title": "Course planner",
   "description": "Plan your CUHK courses, timetable, and degree in one workspace.",
   "brand": "AutoCUSIS",
+  "vibechecker": "Back to VibeChecker",
   "workspace": "CUHK planning workspace",
   "skip": "Skip to workspace",
   "locale": "Language",
