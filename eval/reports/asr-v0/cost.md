@@ -45,7 +45,20 @@ The local Parakeet diagnostic processed two hours of verified Opus in 373.99 sec
 
 On the separate 285.9-second AppTek development set, the local Qwen3 and Granite configurations processed about 2.93× and 1.82× real time before startup, respectively. Both ran on the existing Windows host in a four-CPU Linux container on 24 November 2026. The wall times characterize this five-clip workload. Recurring billed compute and usable serving capacity are still unmeasured. [Matched development comparison](report.md#granite-and-qwen3-local-cpu-measurements--24-november-2026)
 
-GPU utilization, billable retries, the two-hour serving trial, DeepSeek token counts and M6 headroom are pending. Primary, fallback and quotas remain unset until the frozen RFC 007 comparisons and cost checks pass.
+GPU utilization, billable retries, the two-hour serving trial, live DeepSeek usage and M6 headroom are pending. Primary, fallback and quotas remain unset until the frozen RFC 007 comparisons and cost checks pass.
+
+## DeepSeek request replay
+
+The worker decoded the same two-hour court recording and reconstructed its archived Parakeet transcript across 660 chunks. With cleanup, study summary and notes, and Traditional Chinese translation enabled, the worker built 11 DeepSeek Flash payloads. A local HTTP double supplied fixture responses. Opening the resulting encrypted transcript verified that every archived word and its timing survived the pipeline. The provider grant balance was zero, and the replay sent zero completion requests to DeepSeek. [Long-recording diagnostics](long-development.md) · [Replay measurements](post-processing-development.json)
+
+| Stage | Requests | Locally counted input tokens | Sum of configured output limits |
+|---|---:|---:|---:|
+| Cleanup | 5 | 26,098 | 120,000 |
+| Summary and notes | 1 | 25,859 | 6,000 |
+| Traditional Chinese translation (`zh-HK`) | 5 | 26,173 | 240,000 |
+| Total | 11 | 78,130 | 366,000 |
+
+The pinned DeepSeek-V4.1-Flash-1017 tokenizer and chat template counted the actual request messages locally. Applying the peak cache-miss price to those input counts gives $0.023439 for two audio hours. Pricing every request at its configured output limit adds $0.439200 in this illustration. Release budgeting still requires the API's reported cache hits, cache misses, completion tokens and serving latency from a live workload. [Pinned model assets](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/tree/08c8657f02291e11b6f6b63e0e16014f8e748518) · [DeepSeek API prices](https://api-docs.deepseek.com/quick_start/pricing/) · [DeepSeek usage reporting](https://api-docs.deepseek.com/quick_start/token_usage/)
 
 ## Report-derived upload allowance
 

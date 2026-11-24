@@ -26,6 +26,8 @@ The development clips use [AppTek's pinned diarization release](https://huggingf
 
 The long-recording development trial processed 7,200 seconds of verified mono Opus in 373.99 seconds on local CPU, including Parakeet startup. Every normalized hypothesis word had a corresponding timing. The sample is continuous public oral argument. This trial excludes DeepSeek, Storage and serving queue time. [Long-recording diagnostics](../../eval/reports/asr-v0/long-development.md) · [Source rights and coverage](../../eval/asr/LICENSES.md)
 
+The offline DeepSeek replay used the same two-hour recording and archived recognition. The worker built 11 cleanup, summary and translation requests totaling 78,130 locally counted input tokens. The encrypted transcript preserved the archived word timings. All responses were fixtures, so live usage and latency remain pending. [Request replay](../../eval/reports/asr-v0/cost.md#deepseek-request-replay)
+
 The Earnings22 publisher intake verified 7,407.047 seconds of decoded audio and two sample-exact 15-minute windows for manual reference review. It includes the human transcript and separate candidate timings from the publisher's forced alignment. Audio rights and verified first and last window anchors still need confirmation. [Source evidence](../../eval/asr/LICENSES.md#earnings22-two-hour-review-intake)
 
 The frozen 20-minute generated non-speech bank produced zero inserted words with local Parakeet INT8 and 55 with local Whisper large-v3 CPU INT8. The runs bypassed VAD. A separate default worker VAD run forwarded 148 seconds, mostly from the ventilation-like clips. These measurements belong to development. [Non-speech results](../../eval/reports/asr-v0/report.md#non-speech-development-diagnostic--24-november-2026)

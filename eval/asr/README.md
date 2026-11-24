@@ -155,6 +155,20 @@ The command requires FFmpeg and FFprobe. The [local CPU image](../../ops/media/t
 
 Parakeet v2 uses the first token offset as the word start. It estimates word ends from the last token and one 80 ms encoder frame, bounded by the chunk. Score word timing coverage separately from accuracy against independently verified anchors. The CPU diagnostic measures model initialization, Opus verification and recognition. The release latency gate also needs serving hardware, worker overhead and DeepSeek post-processing.
 
+### Offline post-processing replay
+
+Use the original two-hour Opus fixture and its archived Parakeet `observation.json`. Copy `tokenizer.json` and `chat_template.jinja` from the pinned model into the ignored model directory. The script verifies the SHA-256 digests of all four files, uses a mock HTTP transport and writes only aggregate request sizes. [Pinned DeepSeek model assets](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/tree/08c8657f02291e11b6f6b63e0e16014f8e748518)
+
+```powershell
+$source = 'eval/data/asr-long-development/scotus'
+$replay = 'eval/data/asr-long-development/deepseek-request-replay'
+uv run --with 'tokenizers==0.23.3' --with 'jinja2==3.1.6' python ops/media/asr_postprocess_replay.py `
+  --audio "$source/two-hours.ogg" --observation "$source/two-hour-run/observation.json" `
+  --model-dir "$replay/model" --output "$replay/replay.json"
+```
+
+The replay verifies Opus with FFmpeg and FFprobe and checks that the encrypted transcript preserves the archived word timings. Choose a fresh output filename on each run. Compare the resulting counts against the tracked development aggregate. Use live API usage and timings for the release budget. [Request replay results](../reports/asr-v0/cost.md#deepseek-request-replay)
+
 ### Earnings22 window review
 
 The ignored `eval/data/asr-earnings22-review` folder contains the publisher MP3, original human reference, separate machine alignment and two WAV windows. `review.json` records the exact source and window digests. Decode the pinned MP3 as contiguous signed 16-bit mono PCM at 16 kHz and use the first and last 14,400,000 samples to reproduce the windows. The timeline starts at sample 0 and ends at sample 118,512,745 exclusive. The JSON timings in each window are relative to its first sample. Correct the text and the boundary tokens against the audio, then record independently checked anchors on the full-recording timeline. [Source, license and coverage](LICENSES.md#earnings22-two-hour-review-intake)

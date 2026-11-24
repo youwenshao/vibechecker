@@ -1,0 +1,100 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "date": "2026-11-24",
+  "measurement": "offline_deepseek_request_replay",
+  "provider_calls": 0,
+  "audio_seconds": 7200,
+  "audio_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10",
+  "archived_recognition_sha256": "0f4db8f2406c127c1d57d2e88d95ab18c6f3466ba507b7d3e8045565998a2a58",
+  "recognized_words": 20853,
+  "decoder_chunks": 660,
+  "transcript_segments": 658,
+  "post_processing": {
+    "model": "DeepSeek-V4.1-Flash-1017",
+    "tokenizer_revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "assets_sha256": {
+      "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+      "chat_template.jinja": "95b7033a693b321ceaefb6f89ad07d1e0cf2b095305711f934a4ac649456739d"
+    },
+    "runtime_packages": {
+      "tokenizers": "0.23.3",
+      "jinja2": "3.1.6"
+    },
+    "stages": {
+      "cleaning": [
+        {
+          "prompt_tokens": 5477,
+          "response_token_limit": 24000,
+          "request_bytes": 26348,
+          "paragraphs": 157
+        },
+        {
+          "prompt_tokens": 5482,
+          "response_token_limit": 24000,
+          "request_bytes": 25818,
+          "paragraphs": 134
+        },
+        {
+          "prompt_tokens": 5536,
+          "response_token_limit": 24000,
+          "request_bytes": 26435,
+          "paragraphs": 160
+        },
+        {
+          "prompt_tokens": 5429,
+          "response_token_limit": 24000,
+          "request_bytes": 25888,
+          "paragraphs": 117
+        },
+        {
+          "prompt_tokens": 4174,
+          "response_token_limit": 24000,
+          "request_bytes": 20579,
+          "paragraphs": 90
+        }
+      ],
+      "summarizing": [
+        {
+          "prompt_tokens": 25859,
+          "response_token_limit": 6000,
+          "request_bytes": 123151,
+          "paragraphs": 658
+        }
+      ],
+      "translating": [
+        {
+          "prompt_tokens": 5492,
+          "response_token_limit": 48000,
+          "request_bytes": 26427,
+          "paragraphs": 157
+        },
+        {
+          "prompt_tokens": 5497,
+          "response_token_limit": 48000,
+          "request_bytes": 25897,
+          "paragraphs": 134
+        },
+        {
+          "prompt_tokens": 5551,
+          "response_token_limit": 48000,
+          "request_bytes": 26514,
+          "paragraphs": 160
+        },
+        {
+          "prompt_tokens": 5444,
+          "response_token_limit": 48000,
+          "request_bytes": 25967,
+          "paragraphs": 117
+        },
+        {
+          "prompt_tokens": 4189,
+          "response_token_limit": 48000,
+          "request_bytes": 20658,
+          "paragraphs": 90
+        }
+      ]
+    }
+  },
+  "encrypted_envelope_bytes": 1856728
+}
