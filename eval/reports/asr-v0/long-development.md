@@ -18,6 +18,21 @@ The first 7,200 seconds of the official 149-minute oral argument for docket 24-6
 
 Word starts were monotonic and intervals stayed inside the verified audio duration. The measured timing coverage uses first-token starts. Inferred word ends extend through the final token's encoder frame. Temporal accuracy and drift require independent human anchors and reference windows. [ONNX ASR timestamp API](https://github.com/istupakov/onnx-asr/blob/v0.12.0/docs/usage.md#timestamps-and-log-probabilities)
 
+## The same two hours on Whisper large-v3 Metal
+
+The pinned FP16 MLX checkpoint processed the same Opus bytes on an Apple M6 with 32 GiB of unified memory and FFmpeg 9.0.2. A fresh process loaded the model in its first recognition call. One job ran at a time. [Configuration and reproduction](../../asr/README.md#whisper-large-v3-on-apple-metal) · [Aggregate measurements](whisper-mlx-development.json)
+
+| Measure | Result |
+| --- | ---: |
+| MLX runtime setup | 0.53 s |
+| Opus verification | 5.24 s |
+| Decode and recognize, including model load | 887.19 s |
+| Total observed local wall time | 892.99 s |
+| Chunks submitted | 660 |
+| Normalized hypothesis words with timing | 20,896 / 20,995 (99.53%) |
+
+Word starts were monotonic and every retained interval stayed inside the verified audio duration. This run measures local recognition and timing coverage. Human anchors, drift, Storage, queue and DeepSeek timing still need separate evidence. The run incurred zero hosted charges.
+
 ## Earnings21 development accuracy
 
 The longest recording in the pinned release is 95 minutes 40.608 seconds. Initializing the model, decoding and recognizing its PCM WAV took 294.94 seconds across 1,070 chunks. The comparison used the published human transcript's token column and the RFC-007 word normalization. The publisher's scoring tool allows additional equivalences, so benchmark leaderboard scores use a different protocol. [Earnings21 data and scoring](https://github.com/revdotcom/speech-datasets/blob/main/earnings21/README.md) · [Human transcription method](https://www.isca-archive.org/interspeech_2021/delrio21_interspeech.pdf)

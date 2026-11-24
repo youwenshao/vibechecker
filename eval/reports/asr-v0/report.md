@@ -57,6 +57,21 @@ Canary-Qwen 2.5B Q8_0 returned text for all five AppTek clips. It made 125 word 
 
 The paired glossary diagnostic measured recall and extra term matches for Granite and Whisper on 24 authored synthetic clips. The held-out glossary column remains pending. [Glossary diagnostic results](glossary-development.md)
 
+## Whisper large-v3 on M6 Metal · 24 November 2026
+
+The M6 trial used the same five pinned AppTek development clips and 473 reference words as the archived CPU baseline. The Metal configuration used MLX Whisper 0.4.3, FP16, greedy English decoding and the shared VAD with native word timestamps. It processed 285.88 audio seconds in about 44.5 seconds at concurrency one, including model load. The earlier Linux CPU INT8 run used beam size five and recorded 808.72 seconds for recognition after model initialization. [Reproduction and asset digests](../../asr/README.md#whisper-large-v3-on-apple-metal) · [Publisher checkpoint](https://huggingface.co/mlx-community/whisper-large-v3-mlx/tree/49e6aa286ad60c14352c404340ded53710378a11)
+
+| Development slice | Reference words | M6 Metal WER | Archived CPU WER |
+| --- | ---: | ---: | ---: |
+| Chinese-accented | 94 | 24.47% | 24.47% |
+| Indian-accented | 94 | 12.77% | 14.89% |
+| Scottish | 111 | 27.93% | 17.12% |
+| Southern US | 113 | 29.20% | 26.55% |
+| General American | 61 | 86.89% | 93.44% |
+| Pooled | 473 | 32.14% | 30.23% |
+
+The pooled M6 speaker-group interval was 19.76–54.90%. MLX returned 510 normalized words with valid timestamps out of 517 emitted words, and starts were monotonic in every clip. A 45.13-second repeat reproduced the word-error and timing counts after adding a check for alternate weight files. Each slice contains one group. Accurate word boundaries still require human anchors. The software, decoder and hardware differ across runs. CUDA parity and release eligibility remain pending. [Aggregate measurements](whisper-mlx-development.json)
+
 ## Non-speech development diagnostic · 24 November 2026
 
 Parakeet INT8 and Whisper large-v3 CPU INT8 each completed the same 40 nonzero, 30-second clips. Both ran in network-isolated Linux containers capped at two CPUs. The evaluator passed every sample directly to each recognizer with VAD bypassed and recorded the exact runtime and inventory digests. Signal generation used NumPy 2.5.5 and SciPy 1.18.1. [Reproduction](../../asr/README.md#local-non-speech-diagnostic) · [Aggregates and runtime hashes](non-speech-development.json)

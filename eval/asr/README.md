@@ -183,3 +183,16 @@ uv run python -m vibechecker_eval.asr freeze eval/data/asr-synthetic-nonspeech/i
 ```
 
 Use the local runtime capture and `infer` commands with this inventory. The silence record type sends each 30-second clip directly to the recognizer with VAD bypassed. Summarize normalized words with `asr_metrics.silence` and count input seconds only for completed observations. Keep the development manifest and all predictions under ignored `eval/data`.
+
+## Whisper large-v3 on Apple Metal
+
+On Apple Silicon, install FFmpeg and download `config.json` and `weights.npz` at the revision in the configuration. The script verifies both asset hashes and the original AppTek inventory or court Opus hash. It uses the lecture worker's decoder and VAD, greedy English recognition, FP16 and native word timestamps. Keep the model and inputs in ignored directories. [Pinned configuration](whisper-mlx.json) · [MLX Whisper implementation](https://github.com/ml-explore/mlx-examples/tree/main/whisper)
+
+```bash
+uv run --with mlx-whisper==0.4.3 --with mlx==0.32.4 --with numpy==2.5.5 --with numba==0.68.1 \
+  python ops/media/asr_whisper_mlx_dev.py --model-dir artifacts/asr/whisper-large-v3-mlx \
+  --apptek-inventory eval/data/asr-apptek-five/frozen.json \
+  --output eval/data/asr-whisper-mlx-dev/apptek-metal.json
+```
+
+Use `--court-opus eval/data/asr-long-development/scotus/two-hours.ogg` with a fresh output to measure decoding and recognition over the continuous fixture. The script writes aggregate measurements only. It loads weights locally and uses no hosted processor. The AppTek results use one group per slice. Compare them with the earlier CPU result as two development configurations. CUDA parity requires the matched frozen comparison.

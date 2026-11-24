@@ -38,6 +38,10 @@ The Qwen3-ASR 1.7B and Granite Speech 5.0 2B configurations completed the same f
 
 After adding both model configurations, `pnpm verify` and all 22 Playwright tests passed. The Linux Python suite passed 137 tests with one MLX skip.
 
+Whisper large-v3 on M6 Metal measured 32.14% WER and 98.65% normalized word timing coverage on the same five AppTek development clips as the archived CPU run. It used FP16 and greedy decoding. The archived CPU run measured 30.23% with INT8 and beam size five. The signed headroom probe returned HTTP 404 on the installed M6 inference service. A measured off-peak capacity and the matched CUDA comparison remain pending. [Metal development measurements](../../eval/reports/asr-v0/report.md#whisper-large-v3-on-m6-metal--24-november-2026)
+
+The same Metal configuration verified and recognized 7,200 seconds of public court audio in 892.99 seconds with 99.53% normalized timing coverage. The run excludes Storage, queue and post-processing time. [Two-hour Metal measurement](../../eval/reports/asr-v0/long-development.md#the-same-two-hours-on-whisper-large-v3-metal)
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.

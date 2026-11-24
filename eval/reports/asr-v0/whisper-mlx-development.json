@@ -1,0 +1,229 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "date": "2026-11-24",
+  "concurrency": 1,
+  "paid_asr_calls": 0,
+  "cuda_parity_measured": false,
+  "audio_module_sha256": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54",
+  "apptek_m6": {
+    "protocol": "RFC-007",
+    "split": "dev",
+    "configuration_sha256": "07b432f5ea28034135014796138bc00f01d08f73f9029ef812bd73196f8757c0",
+    "benchmark_sha256": "ca7b8781b06c0a3bd952cf13382d9c52e17bdd3cb8bb0ee0c88e78240e976063",
+    "adapter_sha256": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+    "decoder": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+    "runtime": {
+      "mlx-whisper": "0.4.3",
+      "mlx": "0.32.4",
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "webrtcvad-wheels": "2.0.14.post1"
+    },
+    "metal_device": "Apple M6",
+    "runtime_setup_seconds": 0.3874865830875933,
+    "total_wall_seconds": 44.48299483302981,
+    "measurements": {
+      "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+      "wer": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 152,
+        "rate": 0.321353065539112,
+        "interval95": [
+          0.1976284584980237,
+          0.5489690721649485
+        ]
+      },
+      "accents": {
+        "chinese": {
+          "audio_seconds": 59.34,
+          "recognition_seconds": 6.797432499937713,
+          "chunks": 7,
+          "hypothesis_words": 96,
+          "timed_words": 94,
+          "timed_fraction": 0.9791666666666666,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 94,
+            "errors": 23,
+            "rate": 0.24468085106382978,
+            "interval95": null
+          }
+        },
+        "general-american": {
+          "audio_seconds": 60.0,
+          "recognition_seconds": 18.511315624928102,
+          "chunks": 28,
+          "hypothesis_words": 103,
+          "timed_words": 98,
+          "timed_fraction": 0.9514563106796117,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 61,
+            "errors": 53,
+            "rate": 0.8688524590163934,
+            "interval95": null
+          }
+        },
+        "indian": {
+          "audio_seconds": 52.16,
+          "recognition_seconds": 8.292955541983247,
+          "chunks": 11,
+          "hypothesis_words": 93,
+          "timed_words": 93,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 94,
+            "errors": 12,
+            "rate": 0.1276595744680851,
+            "interval95": null
+          }
+        },
+        "scottish": {
+          "audio_seconds": 57.04,
+          "recognition_seconds": 5.476006167009473,
+          "chunks": 5,
+          "hypothesis_words": 97,
+          "timed_words": 97,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 111,
+            "errors": 31,
+            "rate": 0.27927927927927926,
+            "interval95": null
+          }
+        },
+        "southern-us": {
+          "audio_seconds": 57.34,
+          "recognition_seconds": 5.010057499981485,
+          "chunks": 4,
+          "hypothesis_words": 128,
+          "timed_words": 128,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 113,
+            "errors": 33,
+            "rate": 0.2920353982300885,
+            "interval95": null
+          }
+        }
+      }
+    }
+  },
+  "apptek_cpu_archive": {
+    "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+    "artifact_sha256": "a194890cabe3f0dfbd86577ee439982515dfa3a00674121b699cd37bd0d071e6",
+    "predictions_sha256": "66bb1fae7e6cf526edf5d63b896ec658d23f517a086e14b08ab1ee332381ae3f",
+    "audio_seconds": 285.88,
+    "recognition_seconds": 808.721649805957,
+    "wer": {
+      "recordings": 5,
+      "groups": 5,
+      "words": 473,
+      "errors": 143,
+      "rate": 0.3023255813953488,
+      "interval95": [
+        0.1765873015873016,
+        0.5606469002695418
+      ]
+    },
+    "accent_wer": {
+      "chinese": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 23,
+        "rate": 0.24468085106382978,
+        "interval95": null
+      },
+      "general-american": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 61,
+        "errors": 57,
+        "rate": 0.9344262295081968,
+        "interval95": null
+      },
+      "indian": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 14,
+        "rate": 0.14893617021276595,
+        "interval95": null
+      },
+      "scottish": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 111,
+        "errors": 19,
+        "rate": 0.17117117117117117,
+        "interval95": null
+      },
+      "southern-us": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 113,
+        "errors": 30,
+        "rate": 0.26548672566371684,
+        "interval95": null
+      }
+    }
+  },
+  "court_m6": {
+    "protocol": "RFC-007",
+    "split": "dev",
+    "configuration_sha256": "07b432f5ea28034135014796138bc00f01d08f73f9029ef812bd73196f8757c0",
+    "benchmark_sha256": "ca7b8781b06c0a3bd952cf13382d9c52e17bdd3cb8bb0ee0c88e78240e976063",
+    "adapter_sha256": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+    "decoder": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+    "runtime": {
+      "mlx-whisper": "0.4.3",
+      "mlx": "0.32.4",
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "webrtcvad-wheels": "2.0.14.post1"
+    },
+    "metal_device": "Apple M6",
+    "runtime_setup_seconds": 0.5320654159877449,
+    "total_wall_seconds": 892.9856080409372,
+    "measurements": {
+      "audio_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10",
+      "audio_seconds": 7200.0,
+      "chunks": 660,
+      "verification_seconds": 5.242241916013882,
+      "recognition_seconds": 887.1896769170417,
+      "hypothesis_words": 20995,
+      "timed_words": 20896,
+      "timed_fraction": 0.9952845915694213,
+      "valid_bounded_intervals": true,
+      "monotonic_word_starts": true
+    }
+  },
+  "apptek_repeat": {
+    "benchmark_sha256": "ac1574477add3b9fdf7e24b477a56c1f6bc12c9de778f548c5eea0276f2a073d",
+    "total_wall_seconds": 45.12754825002048,
+    "same_error_and_timing_counts": true
+  },
+  "m6_headroom_probe_http_status": 404
+}

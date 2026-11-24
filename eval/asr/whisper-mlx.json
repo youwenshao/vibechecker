@@ -1,0 +1,18 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "model": "mlx-community/whisper-large-v3-mlx",
+  "revision": "49e6aa286ad60c14352c404340ded53710378a11",
+  "weights_sha256": {
+    "config.json": "34982ce6ae286095000f82ae9583b3431639e8b092bf60c961f203745e6500e3",
+    "weights.npz": "05ff791ce3630fae47e7c51004e9666204d786246ec07cac6110af768099b40d"
+  },
+  "runtime": {"mlx-whisper": "0.4.3", "mlx": "0.32.4"},
+  "device": "metal",
+  "precision": "float16",
+  "language": "en",
+  "decoding": "greedy",
+  "word_timestamps": true,
+  "apptek_dev_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+  "court_opus_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10"
+}
