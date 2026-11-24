@@ -54,6 +54,8 @@ The M6 verified all pinned NVIDIA Nemotron NVFP4 files, including its native CTC
 
 The Gemini 3.5 Transcribe development adapter completed both offline request modes through the fixed-point decoder. Google offers native timing and glossary bias in separate modes. Live evaluation requires a configured key and an approved project. `pnpm verify` passed. The Python suite passed 224 tests with one skip, Playwright passed 22 tests, and the existing M6 Metal engine environment passed 35 tests. [Gemini evidence](../../eval/reports/asr-v0/report.md) · [Runtime configuration](../../eval/asr/README.md#gemini-35-transcribe)
 
+The BUT ReverbDB intake staged 26.00 minutes of publisher-labelled background audio from two recording sessions in one office. It checked native PCM and excluded parallel microphone channels. A repeat reproduced the complete private review manifest byte for byte, and the tool rejected a different archive. Human listening decisions, frozen membership and processor permissions are pending. [Source audit](../../eval/asr/LICENSES.md#but-reverbdb-room-tone) · [Aggregate intake](../../eval/reports/asr-v0/but-room-tone-review.json)
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.

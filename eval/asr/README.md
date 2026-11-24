@@ -336,6 +336,23 @@ uv run python -m vibechecker_eval.asr freeze eval/data/asr-synthetic-nonspeech/i
 
 Use the local runtime capture and `infer` commands with this inventory. The silence record type sends each 30-second clip directly to the recognizer with VAD bypassed. Summarize normalized words with `asr_metrics.silence` and count input seconds only for completed observations. Keep the development manifest and all predictions under ignored `eval/data`.
 
+## BUT ReverbDB room tone review
+
+Download the first 128 MiB of the university's June 2019 RIR-only tarball. The review command validates the exact prefix and extracts 26 selected one-minute mono files from microphone 01. It keeps the original samples and records the SHA-256 of each file and its decoded PCM. The review and recordings stay under ignored `eval/data`. [Publisher archive and CC BY 4.0 license](https://speech.fit.vut.cz/software/but-speech-fit-reverb-database)
+
+```powershell
+$roomReview = 'eval/data/asr-but-reverb-review'
+New-Item -ItemType Directory -Path $roomReview -Force | Out-Null
+$roomArchive = 'https://merlin.fit.vutbr.cz/ReverbDB/BUT_ReverbDB_rel_19_06_RIR-Only.tgz'
+$roomPrefix = Join-Path $roomReview 'rir-only-first-128m.tgz'
+$roomHeaders = @{ Range = 'bytes=0-134217727'; 'If-Match' = '"22ad5de1d-58a92c6c861a7"' }
+$roomResponse = Invoke-WebRequest -Uri $roomArchive -Headers $roomHeaders -OutFile $roomPrefix -PassThru
+if ($roomResponse.StatusCode -ne 206) { throw 'Expected a partial archive response' }
+uv run python -m ops.media.but_room_tone_review $roomPrefix (Join-Path $roomReview 'room-tone')
+```
+
+The private `review.json` identifies each WAV and provides fields for the listener's room-tone and speech-or-music decisions. The WebRTC VAD flags passages to check first and all selected clips need listening review. Keep the session links, apply the RFC 007 split, and attach explicit processor permission to any reviewed audio used for hosted evaluation. [Source audit](LICENSES.md#but-reverbdb-room-tone)
+
 ## Whisper large-v3 on Apple Metal
 
 On Apple Silicon, install FFmpeg and download `config.json` and `weights.npz` at the revision in the configuration. The script verifies both asset hashes and the original AppTek inventory or court Opus hash. It uses the lecture worker's decoder and VAD, greedy English recognition, FP16 and native word timestamps. Keep the model and inputs in ignored directories. [Pinned configuration](whisper-mlx.json) · [MLX Whisper implementation](https://github.com/ml-explore/mlx-examples/tree/main/whisper)

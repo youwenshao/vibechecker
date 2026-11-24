@@ -1,0 +1,24 @@
+{
+  "archive_url": "https://merlin.fit.vutbr.cz/ReverbDB/BUT_ReverbDB_rel_19_06_RIR-Only.tgz",
+  "archive_etag": "\"22ad5de1d-58a92c6c861a7\"",
+  "prefix_sha256": "818052f0cf235a73e90bbd705c854889e27b8281e6ef2b7ee077d1199b2c2628",
+  "prefix_bytes": 134217728,
+  "license": "CC-BY-4.0",
+  "room": "VUT_FIT_L207",
+  "microphone": "01",
+  "clips_per_session": {
+    "SpkID01_20171223_S": 2,
+    "SpkID01_20171225_T": 24
+  },
+  "candidate_seconds": 1560.06075,
+  "confirmed_seconds": 0,
+  "listening_triage": {
+    "detector": "webrtcvad-wheels",
+    "version": "2.0.14.post1",
+    "mode": 0,
+    "frame_ms": 20,
+    "positive_frame_seconds": 3.06,
+    "recordings_positive_at_or_after_one_second": 1
+  },
+  "review_manifest_sha256": "b98dae071907ccb0784aa80e656a03cbc20491dbf8e2a7a41c6e9a41129d83e2"
+}

@@ -107,6 +107,8 @@ Parakeet INT8 and Whisper large-v3 CPU INT8 each completed the same 40 nonzero, 
 
 Parakeet returned 0 inserted words per minute. Whisper returned 2.75, above the 0.5 threshold in RFC-007. The VAD column is a separate chunking measurement on the same bank. These results describe generated development audio and the named CPU configurations. The release runs still need the frozen evidence and serving runtimes.
 
+The BUT ReverbDB review intake staged 26.00 minutes of recorded office background with distinct PCM hashes across 26 files from two sessions. The screening VAD marked 3.06 seconds in total and found activity after the first second in one clip. This screen prioritizes passages for listening. Human confirmation and frozen comparison membership are pending. [Source and rights](../../asr/LICENSES.md#but-reverbdb-room-tone) · [Aggregate intake](but-room-tone-review.json)
+
 ## Additional accent sources under review
 
 The EdAcc intake linked 40 published test recordings into 30 independent groups. It staged 156 conversational excerpts with 3,212 words across nine groups. The staged counts are two Chinese, two Indian English, one Scottish English and four Mainstream US English groups. The US groups need curator confirmation for the General American control. Listening review and protocol admission are pending. The aggregate contains zero recognition runs and zero frozen split assignments. [Source audit](../../asr/LICENSES.md#edacc-conversational-reference-audit) · [Aggregate intake evidence](edacc-review.json)
