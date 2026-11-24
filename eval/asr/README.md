@@ -394,3 +394,20 @@ uv run --with 'mlx-audio @ git+https://github.com/Neywa-Labs/mlx-audio.git@19c51
 ```
 
 For paired glossary recall and false insertions, repeat with `--suite glossary`, `--inventory eval/data/asr-synthetic-glossary/frozen.json` and a fresh output. Both outputs include an aggregate report and a private prediction file. The evaluator keeps all per-recording output under ignored `eval/data`.
+
+## Nemotron 3.5 Transcribe on Apple Metal
+
+The development configuration uses NVIDIA's NVFP4 checkpoint and the embedded CTC alignment tokenizer. It retains the checkpoint's native word timing head. Greedy decoding uses the ASR task, one shared worker audio chunk at a time and the same settings for both glossary arms. The runner counts matched normalized hypothesis words with native timing and checks timestamps against the recording timeline. These measures characterize coverage and need independent anchors to establish accuracy. [Pinned NVIDIA checkpoint](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4/tree/66c6adc4020179567074d0399cda2a4eeb2bb347) · [OpenMDW-1.1 terms](https://openmdw.ai/license/1-1/) · [MLX Audio word timing](https://github.com/Neywa-Labs/mlx-audio/blob/19c519a3ed4581e82217fef8c492deb3e3b9dead/mlx_audio/stt/models/nemotron_transcribe/README.md#word-timestamps-and-speculative-decoding)
+
+Download the files listed in [the configuration](nemotron-mlx.json) at the pinned revision and use the matched FFmpeg build on `PATH`. The runner caps MLX allocations at 24 GiB and records peak memory. Native timing uses the supplied CTC model and SentencePiece tokenizer. Early-access conversions that omit these files cannot be used for this configuration. [Checkpoint compatibility](https://github.com/Neywa-Labs/mlx-audio/blob/19c519a3ed4581e82217fef8c492deb3e3b9dead/mlx_audio/stt/models/nemotron_transcribe/README.md#supported-checkpoints)
+
+```bash
+uv run --with 'mlx-audio @ git+https://github.com/Neywa-Labs/mlx-audio.git@19c519a3ed4581e82217fef8c492deb3e3b9dead' \
+  --with mlx==0.32.4 --with numpy==2.5.5 --with scipy==1.18.1 --with transformers==5.24.0 \
+  --with tokenizers==0.23.3 --with jinja2==3.1.6 --with safetensors==0.8.0 --with sentencepiece==0.2.3 \
+  python -m ops.media.asr_nemotron_mlx_dev --suite apptek \
+  --inventory eval/data/asr-apptek-five/frozen.json --model-dir artifacts/asr/nemotron-transcribe-nvfp4 \
+  --output eval/data/asr-nemotron-mlx-dev/apptek
+```
+
+Repeat with the frozen synthetic glossary inventory and `--suite glossary` for the paired recall and false-match trial. Keep the predictions below ignored `eval/data`.
