@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
@@ -25,6 +26,9 @@ def run(audio, models, output, *, reserved_seconds, threads, vad):
         "provider": "CPUExecutionProvider",
         "threads": threads,
         "vad": vad,
+        "decoder": subprocess.run(
+            ["ffmpeg", "-version"], capture_output=True, text=True, check=True, timeout=10
+        ).stdout.splitlines()[0],
         "runtime": {name: version(name) for name in ("onnx-asr", "onnxruntime")},
         "artifact_sha256": {
             path.name: sha256(path) for path in sorted(models.iterdir()) if path.is_file()

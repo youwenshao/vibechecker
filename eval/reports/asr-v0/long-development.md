@@ -51,6 +51,32 @@ Independent builds used the same signed FFmpeg 9.0.2 sources and pinned Opus 1.6
 
 The two recognizer snapshots for Scribe v3 and AssemblyAI STT-3.7 were captured on Linux and passed the worker's installed-runtime check on M6 with the fixed-point build. The stock M6 FFmpeg failed the same check. The fixed-point build changed the VAD chunk count on two of the three uploads against the earlier development path. Its accuracy and operating evidence still needs the frozen evaluation on the matched deployment path. The builds and replay made zero provider requests. [Build and replay instructions](../../asr/README.md#build-the-same-hosted-asr-decoder-on-linux-and-m6)
 
+### Recognition with the fixed-point build
+
+A local CPU run used Parakeet TDT 0.6B v2 INT8 with two intra-op threads and the worker's VAD. Each of the five AppTek WAVs was encoded once to mono Opus. Stock FFmpeg 5.1.9 and fixed-point FFmpeg 9.0.2 each verified and decoded the same checksummed uploads before recognition. WER uses the publisher's reference words. Each accent has one development recording. [Pinned AppTek release](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues/tree/82a72903da3c868604f6dc20ddc8788b25ed4f86) · [Reproduction](../../asr/README.md#compare-recognition-with-stock-and-fixed-point-opus)
+
+| AppTek measure | Stock | Fixed-point |
+| --- | ---: | ---: |
+| Word errors / 473 reference words | 156 | 147 |
+| Pooled WER | 32.98% | 31.08% |
+| 95% group bootstrap interval | 21.85–47.42% | 21.88–45.62% |
+| VAD chunks | 71 | 74 |
+
+The two sets of hypotheses differed by 44 normalized word edits. The Chinese excerpt accounted for 22 edits and 10 fewer errors. The Indian excerpt had two more errors and the Southern US excerpt had one fewer. Error counts stayed equal for the other two excerpts. These five groups give a small development comparison.
+
+The continuous recording used the same exact Opus input and model weights as the archived stock run. The archived configuration omits the decoder version. The original experiment recorded it in this report. The fixed-point container had a two-CPU limit and shared the host. The stock run used a four-CPU limit. The reported times reflect both the decoder and these differences in available CPU capacity.
+
+| Two-hour measure | Archived stock | Fixed-point |
+| --- | ---: | ---: |
+| Verified audio duration | 7,200.000 s | 7,200.000 s |
+| VAD chunks | 660 | 658 |
+| Timed normalized words / hypothesis words | 20,853 / 20,853 | 20,849 / 20,849 |
+| Observed local wall time | 373.99 s | 871.21 s |
+
+The hypotheses differed by 303 normalized edits, equivalent to 1.45% of the archived run's word count. Among the 20,669 lexically aligned timed tokens, the 95th percentile absolute shifts were 40 ms for starts and 60 ms for ends. Four aligned starts moved by more than 2 seconds. The maximum start and end shifts were 2.20 and 2.40 seconds. Both sets of starts were monotonic and every timed interval was inside the verified upload duration.
+
+Absolute accuracy and drift still require independently checked reference windows and time anchors. The evaluated recognizer and both corpora are development evidence. The local trials made zero hosted requests. [Aggregate measurements and fingerprints](fixed-point-recognition.json)
+
 ## Earnings21 development accuracy
 
 The longest recording in the pinned release is 95 minutes 40.608 seconds. Initializing the model, decoding and recognizing its PCM WAV took 294.94 seconds across 1,070 chunks. The comparison used the published human transcript's token column and the RFC-007 word normalization. The publisher's scoring tool allows additional equivalences, so benchmark leaderboard scores use a different protocol. [Earnings21 data and scoring](https://github.com/revdotcom/speech-datasets/blob/main/earnings21/README.md) · [Human transcription method](https://www.isca-archive.org/interspeech_2021/delrio21_interspeech.pdf)

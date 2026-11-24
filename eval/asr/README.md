@@ -119,6 +119,29 @@ PATH="$PWD/eval/data/asr-decoder/ffmpeg:$PATH" uv run python ops/media/asr_prepr
 
 Use the built tools when capturing hosted recognizer configurations. Point `MEDIA_HOSTED_DECODER_DIR` at the Linux build's `ffmpeg` directory when assembling the hosted Modal image. On M6, prepend the absolute directory containing its two binaries to `PATH` in `media-service.json`. Verify the two runtime snapshots and replay the prepared audio with both builds before collecting release measurements. The fixed-point path must be evaluated with the frozen comparison before it is used for real uploads. [Matched build evidence](../reports/asr-v0/long-development.md#fixed-point-opus-builds)
 
+### Compare recognition with stock and fixed-point Opus
+
+Use the pinned five-clip AppTek development inventory, the Parakeet INT8 model directory, and the Linux build from the preceding section. Install both builds' dependencies in the same environment and leave stock FFmpeg on `PATH` at startup. The short comparison encodes each checked WAV once as mono 24 kbps Opus and reuses those bytes for both decoder runs. It reports WER against the published references.
+
+```sh
+uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/media/asr_decoder_dev.py apptek \
+  eval/data/asr-apptek-five/frozen.json artifacts/asr/parakeet-tdt-0.6b-v2-int8 \
+  eval/data/asr-decoder/ffmpeg eval/data/asr-decoder-apptek
+```
+
+To replay the continuous recording, use the pinned two-hour Opus file. Run the same model and two intra-op threads for both decoder versions. The comparison reports normalized edits between the two hypotheses and time shifts for aligned tokens. Audio, hypotheses and individual timestamps stay in ignored `eval/data`. [Long-recording input](../reports/asr-v0/long-development.md#two-hours-of-continuous-speech)
+
+```sh
+uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/media/asr_long_dev.py \
+  eval/data/asr-long-development/scotus/two-hours.ogg artifacts/asr/parakeet-tdt-0.6b-v2-int8 \
+  eval/data/asr-decoder-long-stock --reserved-seconds 7200
+PATH="$PWD/eval/data/asr-decoder/ffmpeg:$PATH" \
+  uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/media/asr_long_dev.py \
+  eval/data/asr-long-development/scotus/two-hours.ogg artifacts/asr/parakeet-tdt-0.6b-v2-int8 \
+  eval/data/asr-decoder-long-fixed --reserved-seconds 7200
+uv run python ops/media/asr_decoder_dev.py long eval/data/asr-decoder-long-stock eval/data/asr-decoder-long-fixed
+```
+
 ### Measure and bind the upload budget
 
 Add `--operations eval/data/asr/operations.json` to the report command when workload measurements are available. Set `inventory_sha256` to the frozen inventory digest. Provide `pricing_as_of` as an ISO date, the `budget_approved` and `retention_reviewed` decisions, `members_covered` for the planned cohort, and `monthly_budget_usd_micros` and `monthly_fixed_usd_micros`. One USD is one million micros. Review retention for the ASR and post-processing services used by the measured pair.

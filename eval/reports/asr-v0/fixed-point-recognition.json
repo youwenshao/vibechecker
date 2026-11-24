@@ -1,0 +1,333 @@
+{
+  "measured_on": "2026-11-24",
+  "development_only": true,
+  "hosted_provider_requests": 0,
+  "execution": {
+    "host_cpu": "Intel Core Ultra 7 258V",
+    "platform": "Linux x86-64 containers",
+    "apptek": {
+      "cpu_limit": 2,
+      "image_id": "sha256:9b5f9470d6cf8b51cab84896451eeb65d788cc60a84b918750780c01ff223a6a"
+    },
+    "long_stock": {
+      "cpu_limit": 4,
+      "documented_ffmpeg_version": "5.1.9"
+    },
+    "long_fixed_point": {
+      "cpu_limit": 2,
+      "image_id": "sha256:2d5ae7c9f87c1b7c96cf71eb8271b0572aef4fadda94708598668d9d301d3359",
+      "numpy": "2.5.5",
+      "webrtcvad-wheels": "2.0.14.post1"
+    }
+  },
+  "apptek": {
+    "split": "development",
+    "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+    "uploads_manifest_sha256": "0a5429637950d1ddfc0f6df6162f2861405dbdb195ab29edf7132cd60e4035f1",
+    "configurations": {
+      "stock": {
+        "runtime": {
+          "protocol": "RFC-007",
+          "settings": {
+            "candidate": "parakeet-tdt-0.6b-v2",
+            "device": "cpu",
+            "precision": "int8",
+            "parakeet_threads": 2,
+            "zero_retention": false
+          },
+          "implementation": {
+            "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+            "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+          },
+          "weights": {
+            "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+            "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+            "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+            "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+            "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+          },
+          "runtime": {
+            "onnx-asr": "0.12.0",
+            "onnxruntime": "1.32.0",
+            "numpy": "2.5.5",
+            "webrtcvad-wheels": "2.0.14.post1"
+          },
+          "decoder": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers"
+        },
+        "wer": {
+          "recordings": 5,
+          "groups": 5,
+          "words": 473,
+          "errors": 156,
+          "rate": 0.3298097251585624,
+          "interval95": [
+            0.21850393700787402,
+            0.474209401709401
+          ]
+        },
+        "accents": {
+          "chinese": {
+            "duration_ms": 59340,
+            "chunks": 7,
+            "seconds": 13.243997551035136,
+            "hypothesis_words": 81,
+            "timed_words": 81,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 94,
+              "errors": 31,
+              "rate": 0.32978723404255317,
+              "interval95": null
+            }
+          },
+          "general-american": {
+            "duration_ms": 60000,
+            "chunks": 43,
+            "seconds": 26.1500261509791,
+            "hypothesis_words": 85,
+            "timed_words": 85,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 61,
+              "errors": 40,
+              "rate": 0.6557377049180327,
+              "interval95": null
+            }
+          },
+          "indian": {
+            "duration_ms": 52160,
+            "chunks": 12,
+            "seconds": 17.331304810999427,
+            "hypothesis_words": 91,
+            "timed_words": 91,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 94,
+              "errors": 13,
+              "rate": 0.13829787234042554,
+              "interval95": null
+            }
+          },
+          "scottish": {
+            "duration_ms": 57040,
+            "chunks": 5,
+            "seconds": 16.2758822410251,
+            "hypothesis_words": 101,
+            "timed_words": 101,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 111,
+              "errors": 36,
+              "rate": 0.32432432432432434,
+              "interval95": null
+            }
+          },
+          "southern-us": {
+            "duration_ms": 57340,
+            "chunks": 4,
+            "seconds": 21.467780445003882,
+            "hypothesis_words": 125,
+            "timed_words": 125,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 113,
+              "errors": 36,
+              "rate": 0.3185840707964602,
+              "interval95": null
+            }
+          }
+        }
+      },
+      "fixed_point": {
+        "runtime": {
+          "protocol": "RFC-007",
+          "settings": {
+            "candidate": "parakeet-tdt-0.6b-v2",
+            "device": "cpu",
+            "precision": "int8",
+            "parakeet_threads": 2,
+            "zero_retention": false
+          },
+          "implementation": {
+            "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+            "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+          },
+          "weights": {
+            "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+            "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+            "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+            "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+            "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+          },
+          "runtime": {
+            "onnx-asr": "0.12.0",
+            "onnxruntime": "1.32.0",
+            "numpy": "2.5.5",
+            "webrtcvad-wheels": "2.0.14.post1"
+          },
+          "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers"
+        },
+        "wer": {
+          "recordings": 5,
+          "groups": 5,
+          "words": 473,
+          "errors": 147,
+          "rate": 0.3107822410147992,
+          "interval95": [
+            0.21881390593047034,
+            0.45618556701030927
+          ]
+        },
+        "accents": {
+          "chinese": {
+            "duration_ms": 59340,
+            "chunks": 8,
+            "seconds": 19.300036775006447,
+            "hypothesis_words": 92,
+            "timed_words": 92,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 94,
+              "errors": 21,
+              "rate": 0.22340425531914893,
+              "interval95": null
+            }
+          },
+          "general-american": {
+            "duration_ms": 60000,
+            "chunks": 45,
+            "seconds": 37.281611533951946,
+            "hypothesis_words": 92,
+            "timed_words": 92,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 61,
+              "errors": 40,
+              "rate": 0.6557377049180327,
+              "interval95": null
+            }
+          },
+          "indian": {
+            "duration_ms": 52160,
+            "chunks": 12,
+            "seconds": 21.486220335005783,
+            "hypothesis_words": 93,
+            "timed_words": 93,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 94,
+              "errors": 15,
+              "rate": 0.1595744680851064,
+              "interval95": null
+            }
+          },
+          "scottish": {
+            "duration_ms": 57040,
+            "chunks": 5,
+            "seconds": 8.320824955007993,
+            "hypothesis_words": 102,
+            "timed_words": 102,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 111,
+              "errors": 36,
+              "rate": 0.32432432432432434,
+              "interval95": null
+            }
+          },
+          "southern-us": {
+            "duration_ms": 57340,
+            "chunks": 4,
+            "seconds": 15.810667251003906,
+            "hypothesis_words": 125,
+            "timed_words": 125,
+            "wer": {
+              "recordings": 1,
+              "groups": 1,
+              "words": 113,
+              "errors": 35,
+              "rate": 0.30973451327433627,
+              "interval95": null
+            }
+          }
+        }
+      }
+    },
+    "paired_prediction_edits": {
+      "chinese": 22,
+      "general-american": 16,
+      "indian": 3,
+      "scottish": 2,
+      "southern-us": 1
+    },
+    "hosted_provider_requests": 0
+  },
+  "continuous_recording": {
+    "split": "development",
+    "audio_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10",
+    "audio_seconds": 7200,
+    "model": {
+      "candidate": "parakeet-tdt-0.6b-v2",
+      "precision": "int8",
+      "provider": "CPUExecutionProvider",
+      "threads": 2,
+      "runtime": {
+        "onnx-asr": "0.12.0",
+        "onnxruntime": "1.32.0"
+      },
+      "artifact_sha256": {
+        "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+        "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+        "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+        "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+        "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+      },
+      "word_ends": "last token start plus one encoder frame, capped at chunk end"
+    },
+    "stock": {
+      "chunks": 660,
+      "initialization_seconds": 3.2870830669999123,
+      "verification_seconds": 9.450404338014778,
+      "decode_and_recognition_seconds": 361.2567534269765,
+      "local_total_seconds": 373.9942408319912,
+      "configuration_sha256": "8546b6400b0a09700d28de4a23ef0959ec12968e2866028d5ae18797a6efaae8",
+      "observation_sha256": "0f4db8f2406c127c1d57d2e88d95ab18c6f3466ba507b7d3e8045565998a2a58",
+      "hypothesis_words": 20853,
+      "timed_words": 20853,
+      "decoder": null
+    },
+    "fixed_point": {
+      "chunks": 658,
+      "initialization_seconds": 4.91997166199144,
+      "verification_seconds": 16.46284617902711,
+      "decode_and_recognition_seconds": 849.8311658939929,
+      "local_total_seconds": 871.2139837350114,
+      "configuration_sha256": "5f6166d0e141edba8c211e0f78dc891c12541262d6bc4848ce246df3a84d396a",
+      "observation_sha256": "b0e1f2f64e2a4109d046eb3f899a289a4cd5ec10e4cef46e2e852a8042a3b12c",
+      "hypothesis_words": 20849,
+      "timed_words": 20849,
+      "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers"
+    },
+    "disagreement_edits": {
+      "replace": 61,
+      "delete": 123,
+      "insert": 119
+    },
+    "aligned_timed_tokens": 20669,
+    "start_shift_nearest_rank_p95_ms": 40,
+    "end_shift_nearest_rank_p95_ms": 60,
+    "maximum_start_shift_ms": 2200,
+    "maximum_end_shift_ms": 2400,
+    "start_shifts_above_two_seconds": 4,
+    "hosted_provider_requests": 0
+  }
+}
