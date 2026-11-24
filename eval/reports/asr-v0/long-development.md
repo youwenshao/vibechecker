@@ -33,6 +33,18 @@ The pinned FP16 MLX checkpoint processed the same Opus bytes on an Apple M6 with
 
 Word starts were monotonic and every retained interval stayed inside the verified audio duration. This run measures local recognition and timing coverage. Human anchors, drift, Storage, queue and DeepSeek timing still need separate evidence. The run incurred zero hosted charges.
 
+## Upload preprocessing across Linux and M6
+
+A two-CPU Linux x86-64 container with FFmpeg 5.1.9 and an Apple M6 with FFmpeg 9.0.2 read identical Ogg Opus files through the lecture worker's upload verifier and VAD. Both loaded `httpx` 0.28.1 and `webrtcvad-wheels` 2.0.14.post1 with identical worker audio and ASR adapter source hashes. The short files came from the app's WebCodecs and ffmpeg.wasm encoders in Chromium 159.0.8154.6, using the same AppTek development excerpt. [Prepared audio comparison](preprocessing-comparison.json)
+
+| Upload | Verified duration on both hosts | Matching chunk boundaries | Identical chunk WAVs |
+| --- | ---: | ---: | ---: |
+| Two-hour oral argument | 7,200.000 s | 660 / 660 | 7 / 660 |
+| WebCodecs lecture upload | 59.358 s | 7 / 7 | 4 / 7 |
+| ffmpeg.wasm lecture upload | 59.340 s | 7 / 7 | 4 / 7 |
+
+The two short inputs differed by one signed 16-bit PCM unit at about 0.5% of decoded samples across hosts. Disabling CPU-specific instruction paths with `-cpuflags 0` and enabling FFmpeg bit-exact flags still left differences, including when explicitly selecting `libopus` on both hosts. A repeat in the Linux container reproduced all input and chunk digests. On the two-hour recording, verifying and preparing chunks took 28.18 seconds in the Linux container and 10.81 seconds on M6. These are local preprocessing times. The test used zero provider requests and leaves recognition equivalence and measured off-peak capacity unverified. [Replay procedure](../../asr/README.md#compare-upload-preparation-across-hosts) · [FFmpeg decoder documentation](https://ffmpeg.org/ffmpeg-codecs.html#libopus)
+
 ## Earnings21 development accuracy
 
 The longest recording in the pinned release is 95 minutes 40.608 seconds. Initializing the model, decoding and recognizing its PCM WAV took 294.94 seconds across 1,070 chunks. The comparison used the published human transcript's token column and the RFC-007 word normalization. The publisher's scoring tool allows additional equivalences, so benchmark leaderboard scores use a different protocol. [Earnings21 data and scoring](https://github.com/revdotcom/speech-datasets/blob/main/earnings21/README.md) · [Human transcription method](https://www.isca-archive.org/interspeech_2021/delrio21_interspeech.pdf)

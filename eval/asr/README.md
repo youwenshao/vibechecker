@@ -96,6 +96,18 @@ uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.js
 
 The command writes aggregate JSON and Markdown. Development, source and held-out statistics use distinct fields. Add `--runtime-config path/to/primary.json path/to/fallback.json` with the original snapshots under `eval/data` when generating release evidence. The report checks their exact digests against the shortlist and embeds the selected pair's snapshots when the release passes. `--enforce` returns a failure status until a passing pair in independent domains has supported, verified runtime configurations and meets the operating gates below.
 
+### Compare upload preparation across hosts
+
+Keep the same Opus bytes and manifest under ignored `eval/data` on both hosts. The manifest maps opaque fixture labels to `audio`, a path beside or below the manifest, `audio_sha256`, and `reserved_seconds`. Capture with the intended worker checkout, FFmpeg and FFprobe on `PATH`, and its pinned Python dependencies. The replay checks the exact upload bytes, uses the worker's mono Ogg Opus verifier and records the decoded PCM digest, chunk boundaries and WAV digests without calling a recognizer.
+
+```powershell
+uv run python ops/media/asr_preprocessing_replay.py capture eval/data/preprocessing/uploads.json eval/data/preprocessing/linux.json
+uv run python ops/media/asr_preprocessing_replay.py capture eval/data/preprocessing/uploads.json eval/data/preprocessing/m6.json
+uv run python ops/media/asr_preprocessing_replay.py compare eval/data/preprocessing/linux.json eval/data/preprocessing/m6.json --enforce
+```
+
+Run each capture on its matching host, then bring the two JSON files together for comparison. `--enforce` exits with status 1 if any prepared input differs. The comparison measures preprocessing only. The serving worker still verifies its installed runtime against the passed candidate's frozen snapshot. [Measured Linux and M6 comparison](../reports/asr-v0/long-development.md#upload-preprocessing-across-linux-and-m6)
+
 ### Measure and bind the upload budget
 
 Add `--operations eval/data/asr/operations.json` to the report command when workload measurements are available. Set `inventory_sha256` to the frozen inventory digest. Provide `pricing_as_of` as an ISO date, the `budget_approved` and `retention_reviewed` decisions, `members_covered` for the planned cohort, and `monthly_budget_usd_micros` and `monthly_fixed_usd_micros`. One USD is one million micros. Review retention for the ASR and post-processing services used by the measured pair.

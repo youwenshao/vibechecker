@@ -1,0 +1,179 @@
+{
+  "protocol": "RFC-007",
+  "split": "development",
+  "manifest_sha256": "e143e40286efbfb40502d11bcf47a1c3d75336f2453c898173cea394c594b4a0",
+  "captures_sha256": [
+    "6f93fb3891ce740421bf59d731ba1e965e55e80099aca2e4dff11d647a35ab13",
+    "7ecc68a1bc0bec9aff7e3d147af8c39ffd104865433196cdad43e0850273f041"
+  ],
+  "hosts": [
+    {
+      "host": {
+        "system": "Linux",
+        "architecture": "x86_64"
+      },
+      "runtime": {
+        "protocol": "RFC-007",
+        "settings": {
+          "candidate": "scribe-v3",
+          "device": "cpu",
+          "precision": "int8",
+          "parakeet_threads": null,
+          "zero_retention": true
+        },
+        "implementation": {
+          "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+          "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+        },
+        "weights": {},
+        "runtime": {
+          "httpx": "0.28.1",
+          "webrtcvad-wheels": "2.0.14.post1"
+        },
+        "decoder": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ffprobe": "ffprobe version 5.1.9-0+deb12u1 Copyright (c) 2007-2026 the FFmpeg developers"
+    },
+    {
+      "host": {
+        "system": "Darwin",
+        "architecture": "arm64"
+      },
+      "runtime": {
+        "protocol": "RFC-007",
+        "settings": {
+          "candidate": "scribe-v3",
+          "device": "cpu",
+          "precision": "int8",
+          "parakeet_threads": null,
+          "zero_retention": true
+        },
+        "implementation": {
+          "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+          "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+        },
+        "weights": {},
+        "runtime": {
+          "httpx": "0.28.1",
+          "webrtcvad-wheels": "2.0.14.post1"
+        },
+        "decoder": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+    }
+  ],
+  "runtime_fields_differing": [
+    "decoder"
+  ],
+  "fixtures": {
+    "court-two-hours": {
+      "audio_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10",
+      "audio_bytes": 22041802,
+      "reserved_seconds": 7200,
+      "duration_ms": [
+        7200000,
+        7200000
+      ],
+      "decoded_pcm_matches": false,
+      "chunks": [
+        660,
+        660
+      ],
+      "matching_chunk_boundaries": 660,
+      "matching_chunk_wavs": 7,
+      "verify_seconds": [
+        13.787,
+        5.407
+      ],
+      "chunk_seconds": [
+        14.396,
+        5.398
+      ],
+      "prepared_input_identical": false
+    },
+    "apptek-browser-webcodecs": {
+      "audio_sha256": "7901a0df9eaa5c094fc6114f1eac818fd582bd89200214da8ddf8cebda677adc",
+      "audio_bytes": 121738,
+      "reserved_seconds": 60,
+      "duration_ms": [
+        59358,
+        59358
+      ],
+      "decoded_pcm_matches": false,
+      "chunks": [
+        7,
+        7
+      ],
+      "matching_chunk_boundaries": 7,
+      "matching_chunk_wavs": 4,
+      "verify_seconds": [
+        0.239,
+        0.073
+      ],
+      "chunk_seconds": [
+        0.163,
+        0.055
+      ],
+      "prepared_input_identical": false
+    },
+    "apptek-browser-wasm": {
+      "audio_sha256": "6b456443050e31b43e494b9f724d241c669e0f7921be0e143903a2295e562741",
+      "audio_bytes": 122583,
+      "reserved_seconds": 60,
+      "duration_ms": [
+        59340,
+        59340
+      ],
+      "decoded_pcm_matches": false,
+      "chunks": [
+        7,
+        7
+      ],
+      "matching_chunk_boundaries": 7,
+      "matching_chunk_wavs": 4,
+      "verify_seconds": [
+        0.219,
+        0.071
+      ],
+      "chunk_seconds": [
+        0.169,
+        0.055
+      ],
+      "prepared_input_identical": false
+    }
+  },
+  "all_prepared_inputs_identical": false,
+  "browser": "Chromium 159.0.8154.6",
+  "web_encoder_source_sha256": "0b4620b58611bd217f832538e8a177b63901551bad79a18bdd5e31f3a4e932f9",
+  "browser_ffmpeg_wasm_sha256": "9f57947a5bd530d8f00c5b3f2cb2a3492faa7e5d823315342d6a8656d0a6b7b7",
+  "linux_image_sha256": "2d5ae7c9f87c1b7c96cf71eb8271b0572aef4fadda94708598668d9d301d3359",
+  "browser_pcm_controls": {
+    "webcodecs": {
+      "duration_ms": 59358,
+      "bytes": 121738,
+      "pcm_samples": 949725,
+      "different_pcm_samples": 4834,
+      "max_difference_pcm_units": 1,
+      "rms_difference_pcm_units": 0.071343,
+      "explicit_modes_pcm_matches": {
+        "native-default": false,
+        "native-bitexact": false,
+        "libopus-bitexact": false
+      }
+    },
+    "wasm": {
+      "duration_ms": 59340,
+      "bytes": 122583,
+      "pcm_samples": 949440,
+      "different_pcm_samples": 4775,
+      "max_difference_pcm_units": 1,
+      "rms_difference_pcm_units": 0.070917,
+      "explicit_modes_pcm_matches": {
+        "native-default": false,
+        "native-bitexact": false,
+        "libopus-bitexact": false
+      }
+    }
+  },
+  "provider_calls": 0
+}
