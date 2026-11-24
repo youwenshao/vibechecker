@@ -33,6 +33,20 @@ The pinned FP16 MLX checkpoint processed the same Opus bytes on an Apple M6 with
 
 Word starts were monotonic and every retained interval stayed inside the verified audio duration. This run measures local recognition and timing coverage. Human anchors, drift, Storage, queue and DeepSeek timing still need separate evidence. The run incurred zero hosted charges.
 
+## Two-hour NIST lecture on Parakeet
+
+Parakeet TDT 0.6B v2 INT8 processed the first 7,200 seconds of the NIST Handbook 133 webinar in **404.01 seconds** on a Windows 11 Intel Core Ultra 7 258V. The cold run used two ONNX CPU threads at concurrency one and checked the Opus and weight hashes. The worker decoded 7,200.000 seconds and submitted 717 chunks. [NIST recording](https://www.nist.gov/video/overview-nist-handbook-133-checking-net-contents-packaged-goods) · [Aggregate run evidence](nist-handbook-133-parakeet-development.json) · [Reproduction](../../asr/README.md#nist-handbook-133-technical-lecture-review)
+
+| Measure | Result |
+| --- | ---: |
+| Cold model initialization | 1.45 s |
+| Upload verification | 9.53 s |
+| Decode and recognize | 393.04 s |
+| Normalized hypothesis words covered by timing | 14,273 / 14,375 (99.29%) |
+| Final word end on source timeline | 7,199.680 s |
+
+All retained intervals were bounded and ordered by start. The exact upload's first and last 15-minute windows contain 1,641 and 1,853 words in complete publisher cues. The two clips and boundary-crossing cues are staged for human review. The run measures local recognition without Storage, queues or post-processing, and incurred no hosted charges. Drift and word-boundary accuracy require verified references and human timing anchors.
+
 ## Upload preprocessing across Linux and M6
 
 A two-CPU Linux x86-64 container with FFmpeg 5.1.9 and an Apple M6 with FFmpeg 9.0.2 read identical Ogg Opus files through the lecture worker's upload verifier and VAD. Both loaded `httpx` 0.28.1 and `webrtcvad-wheels` 2.0.14.post1 with identical worker audio and ASR adapter source hashes. The short files came from the app's WebCodecs and ffmpeg.wasm encoders in Chromium 159.0.8154.6, using the same AppTek development excerpt. [Prepared audio comparison](preprocessing-comparison.json)

@@ -19,6 +19,7 @@ VIDEO_SHA256 = "2e417e99edcc5614f04bc19cd9aecd217b91194be6bbea231870c93ef23ca6e0
 CAPTIONS_SHA256 = "1857cd7cbfe587893b3c2a6ec6500d33d77bd5b60262f7a9192de0fb5813c117"
 SAMPLE_RATE = 16_000
 WINDOW_FRAMES = 900 * SAMPLE_RATE
+UPLOAD_SECONDS = 7200
 CUE_TIME = re.compile(r"(\d{2}:\d{2}:\d{2}\.\d{3}) --> (\d{2}:\d{2}:\d{2}\.\d{3})(?: .*)?")
 
 
@@ -129,7 +130,7 @@ def stage(source: Path, output: Path) -> dict:
         "-i",
         str(pcm),
         "-t",
-        "7200",
+        str(UPLOAD_SECONDS),
         "-c:a",
         "libopus",
         "-b:a",
@@ -143,14 +144,15 @@ def stage(source: Path, output: Path) -> dict:
         str(opus),
     )
     with opus.open("rb") as upload:
-        verified_ms = verify_lecture(upload, 7200, lambda: None)
+        verified_ms = verify_lecture(upload, UPLOAD_SECONDS, lambda: None)
+    upload_frames = UPLOAD_SECONDS * SAMPLE_RATE
     with wave.open(str(pcm), "rb") as waveform:
         frames = waveform.getnframes()
         if (
             (waveform.getnchannels(), waveform.getsampwidth(), waveform.getframerate())
             != (1, 2, SAMPLE_RATE)
-            or frames < 7200 * SAMPLE_RATE
-            or verified_ms != 7_200_000
+            or frames < upload_frames
+            or verified_ms != UPLOAD_SECONDS * 1000
         ):
             raise ValueError("expected at least two hours of verified mono audio")
         if not cues or max(end for _, end, _ in cues) * (SAMPLE_RATE // 1000) > frames:
@@ -158,6 +160,9 @@ def stage(source: Path, output: Path) -> dict:
         windows = {
             "first": stage_window(waveform, output, "first", 0, cues),
             "last": stage_window(waveform, output, "last", frames - WINDOW_FRAMES, cues),
+            "upload_last": stage_window(
+                waveform, output, "upload-last", upload_frames - WINDOW_FRAMES, cues
+            ),
         }
     common = {
         "source_page": PAGE,

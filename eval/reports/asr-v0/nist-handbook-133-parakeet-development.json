@@ -1,0 +1,66 @@
+{
+  "review_date": "2026-11-24",
+  "source_page": "https://www.nist.gov/video/overview-nist-handbook-133-checking-net-contents-packaged-goods",
+  "source_mp4_sha256": "2e417e99edcc5614f04bc19cd9aecd217b91194be6bbea231870c93ef23ca6e0",
+  "host": "Windows 11, Intel Core Ultra 7 258V",
+  "concurrency": 1,
+  "cold_model_start": true,
+  "configuration": {
+    "candidate": "parakeet-tdt-0.6b-v2",
+    "precision": "int8",
+    "provider": "CPUExecutionProvider",
+    "threads": 2,
+    "vad": true,
+    "decoder": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "runtime": {
+      "onnx-asr": "0.12.0",
+      "onnxruntime": "1.32.0"
+    },
+    "artifact_sha256": {
+      "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+      "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+      "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+      "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+      "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+    },
+    "audio_sha256": "00b986de0291d617dabc8317c8e30c55292d1889ef112d2104b01cc9b83baf7f",
+    "word_ends": "last token start plus one encoder frame, capped at chunk end"
+  },
+  "development_only": true,
+  "decoded_duration_ms": 7200000,
+  "chunks": 717,
+  "initialization_seconds": 1.4481242999900132,
+  "verification_seconds": 9.526441899943165,
+  "decode_and_recognition_seconds": 393.03536700003315,
+  "local_total_seconds": 404.0099331999663,
+  "webrtcvad_wheels": "2.0.14.post1",
+  "normalized_hypothesis_words": 14375,
+  "timed_normalized_hypothesis_words": 14273,
+  "timed_fraction": 0.9929043478260869,
+  "valid_bounded_word_intervals": true,
+  "monotonic_word_starts": true,
+  "last_word_end_ms": 7199680,
+  "review_manifest_sha256": "7408ac24a74388360f3b9763acac7db4fc541c1328372d6d89c28009f0cc725e",
+  "review_windows": {
+    "first": {
+      "sha256": "9826c7439f9e250a505e2120b82723c7e0bfdcab03c3bde3f4437b7780b9935c",
+      "start_sample": 0,
+      "end_sample_exclusive": 14400000,
+      "complete_cues": 291,
+      "boundary_cues": 1,
+      "complete_cue_words": 1641
+    },
+    "upload_last": {
+      "sha256": "0c249cd736c13a43c26dc6ff6b6057920e053e3685bd40f1ea149e25e5bfe98a",
+      "start_sample": 100800000,
+      "end_sample_exclusive": 115200000,
+      "complete_cues": 325,
+      "boundary_cues": 2,
+      "complete_cue_words": 1853
+    }
+  },
+  "human_verified": false,
+  "post_processing_included": false,
+  "storage_and_queue_included": false,
+  "hosted_calls": 0
+}

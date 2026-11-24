@@ -323,7 +323,16 @@ Save the publisher's 360p rendition as `nist-handbook-133-360p.mp4`. Follow the 
 uv run python ops/media/nist_lecture_review.py eval/data/asr-corpora/nist-handbook-133 eval/data/asr-nist-handbook-133-review
 ```
 
-`review.json` pairs two exact 15-minute WAVs with publisher captions on the full lecture timeline. Use `start_sample` to convert a window-relative label to that timeline. Listen to each window to verify verbatim references and annotate independent word timings, including the cues flagged at the cut points. The separate 24 kbps upload contains the first two hours for a serving-duration trial. All media and reference text stay under ignored `eval/data`. [Source terms and aggregate evidence](LICENSES.md#nist-handbook-133-technical-lecture)
+`review.json` pairs exact 15-minute WAVs with publisher captions on the source timeline. Use `first` and `last` for the full lecture, or `first` and `upload_last` for the exact two-hour 24 kbps Opus upload. The latter window spans 105:00–120:00 in the source PCM. Use `start_sample` to convert a window-relative label to the source timeline. Listen to each window to verify verbatim references and annotate independent word timings, including the cues flagged at the cut points. All media and reference text stay under ignored `eval/data`. [Source terms and aggregate evidence](LICENSES.md#nist-handbook-133-technical-lecture)
+
+Use the pinned Parakeet INT8 weights to replay upload verification, chunking and recognition for the two-hour excerpt. The output contains private predictions. This command covers local ASR runtime and word timestamp coverage. The release runtime also needs measurements for post-processing and the serving infrastructure.
+
+```powershell
+uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/media/asr_long_dev.py `
+  eval/data/asr-nist-handbook-133-review/lecture-first-two-hours.ogg `
+  artifacts/asr/parakeet-tdt-0.6b-v2-int8 eval/data/asr-nist-handbook-133-parakeet-dev `
+  --reserved-seconds 7200 --threads 2
+```
 
 ## Local non-speech diagnostic
 
