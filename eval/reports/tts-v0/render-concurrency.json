@@ -1,0 +1,153 @@
+{
+  "protocol": "RFC-008",
+  "date": "2026-11-24",
+  "development_only": true,
+  "host": "Intel Core Ultra 7 258V, Docker Desktop Linux with cgroup v2 and eight logical CPUs",
+  "image_sha256": "549f0d3f7f71f93fdc99b3a0261e1a06bde517fa52542b48d69f7f53d4a0577e",
+  "shortlist_sha256": "536b9ffd719a14ebffcde48415f9507a5396241814f89e07820f13b1ce56621c",
+  "comparison_sha256": "10b970a4eebb14aa5d6ccd141ba05ea53ade4e66023d03bd686f8e5d5f0e436a",
+  "versions": {
+    "manim": "0.22.1",
+    "c2pa-python": "0.39.0",
+    "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+  },
+  "configuration_sha256": {
+    "eleven_flash_v2_5": "bcda4741a7e475cfed24dc6b0467a085a19b549badb8ea09b401e6f10404aaae",
+    "eleven_v4": "df8b905a22eee9e523db48766067ce5fb7de630085358686520b50f67e2dcbc2",
+    "eleven_v4_turbo": "cd2987863479e707c5ace4de41462e4f90838f3513f422a930a672294732ee62",
+    "kokoro-onnx-int8": "88601847e4b0941ecc0b86b9f19223bb81711656dd5d9bfb971d3007d6fcad1a"
+  },
+  "container_cpu_limit": "200000 100000",
+  "container_memory_limit_bytes": 4294967296,
+  "workloads": {
+    "short": {
+      "scenes": 1,
+      "planned_seconds": 6
+    },
+    "standard": {
+      "scenes": 3,
+      "planned_seconds": 30
+    },
+    "long": {
+      "scenes": 6,
+      "planned_seconds": 84
+    }
+  },
+  "raw_measurement_sha256": {
+    "serial.json": "98fcae0ac0074a3593c0dfaf5e3f7b0be3adac1c654808918f6c9b650cd48dc2",
+    "dual-a.json": "f739f5d8d93420e31363cfc261bf4d73c5c9134fa6bcbf666527a57a18c8db09",
+    "dual-b.json": "1defaa6d524a452bc8bfef27fb3f93c430e0d22d2e80cf22c5ad301270543280"
+  },
+  "serial": {
+    "concurrent_workers": 1,
+    "verified_successful_renders": 12,
+    "rejected_controls": 2,
+    "batch_wall_seconds": 280.106,
+    "successful_output_ms": 494434,
+    "successful_output_bytes": 39262344,
+    "total_attempt_wall_seconds": 273.453,
+    "worker_seconds_per_rendered_minute": 33.18376163451543,
+    "successful_renders_per_host_hour_during_batch": 154.22732822574312,
+    "illustrative_modal_active_compute_usd_per_rendered_minute": 0.001164086358138801,
+    "worker_wall_seconds_by_fixture": {
+      "short": {
+        "median": 4.666499999999999,
+        "min": 4.189,
+        "max": 7.975
+      },
+      "standard": {
+        "median": 15.982999999999999,
+        "min": 15.481,
+        "max": 17.151
+      },
+      "long": {
+        "median": 44.9755,
+        "min": 43.206,
+        "max": 46.104
+      }
+    },
+    "containers": [
+      {
+        "workload_order": [
+          "short",
+          "standard",
+          "long"
+        ],
+        "batch_wall_seconds": 280.121,
+        "container_peak_memory_bytes": 1474940928,
+        "container_cpu_time_usec": 536689879,
+        "container_cpu_throttled_usec": 109641241
+      }
+    ]
+  },
+  "dual": {
+    "concurrent_workers": 2,
+    "verified_successful_renders": 24,
+    "rejected_controls": 4,
+    "batch_wall_seconds": 316.36,
+    "successful_output_ms": 988868,
+    "successful_output_bytes": 77610208,
+    "total_attempt_wall_seconds": 617.934,
+    "worker_seconds_per_rendered_minute": 37.49341671486993,
+    "successful_renders_per_host_hour_during_batch": 273.1065874320394,
+    "illustrative_modal_active_compute_usd_per_rendered_minute": 0.001315269058357637,
+    "worker_wall_seconds_by_fixture": {
+      "short": {
+        "median": 6.193,
+        "min": 5.729,
+        "max": 9.113
+      },
+      "standard": {
+        "median": 18.3795,
+        "min": 18.037,
+        "max": 22.686
+      },
+      "long": {
+        "median": 49.2665,
+        "min": 48.384,
+        "max": 49.699
+      }
+    },
+    "containers": [
+      {
+        "workload_order": [
+          "short",
+          "standard",
+          "long"
+        ],
+        "batch_wall_seconds": 316.376,
+        "container_peak_memory_bytes": 747773952,
+        "container_cpu_time_usec": 593549270,
+        "container_cpu_throttled_usec": 86555447
+      },
+      {
+        "workload_order": [
+          "standard",
+          "long",
+          "short"
+        ],
+        "batch_wall_seconds": 316.159,
+        "container_peak_memory_bytes": 731553792,
+        "container_cpu_time_usec": 593400278,
+        "container_cpu_throttled_usec": 84986725
+      }
+    ],
+    "both_workers_in_attempt_seconds": 307.829,
+    "throughput_ratio_to_serial": 1.7708054115564544
+  },
+  "cost_illustration": {
+    "usd_per_requested_physical_core_second": 1.31e-05,
+    "usd_per_gib_second": 2.22e-06,
+    "assumed_modal_requested_physical_cores_per_worker": 2,
+    "assumed_modal_requested_gib_per_worker": 4,
+    "usd_per_active_attempt_second": 3.5079999999999996e-05
+  },
+  "dispatch": {
+    "configured_modal_render_containers": 2,
+    "current_schedule_minutes": 1,
+    "maximum_render_submissions_per_dispatch_call": 1,
+    "nominal_attempts_per_hour_ceiling": 60
+  },
+  "external_requests": 0,
+  "release_operational_evidence": false
+}

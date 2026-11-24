@@ -11,7 +11,7 @@ from importlib.metadata import version
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
-from time import perf_counter
+from time import perf_counter, time_ns
 
 from vibechecker_eval.tts_dev import EvaluationError, read_bank, write_json
 from vibechecker_eval.tts_holdout import _read_shortlist
@@ -186,15 +186,19 @@ def _measure(
         release = StudyRelease("tts-bench", model, ("en",), 1, 1)
         worker = StudyWorker(queue, release, TEST_KEY, replay, backgrounds, signer)
         started = perf_counter()
+        start_unix_ms = time_ns() // 1_000_000
         cpu_before = _cpu_seconds()
         status = worker.run_one()
         cpu = _cpu_seconds() - cpu_before
         finished = perf_counter()
+        finish_unix_ms = time_ns() // 1_000_000
         stages = list(queue.stage_times.items())
         edges = [when for _, when in stages] + [finished]
         row = {
             "status": status,
             "wall_seconds": round(finished - started, 3),
+            "start_unix_ms": start_unix_ms,
+            "finish_unix_ms": finish_unix_ms,
             "cpu_seconds": round(cpu, 3),
             "stage_wall_seconds": {
                 name: round(edges[index + 1] - start, 3)
@@ -220,6 +224,8 @@ def _measure(
 
 
 def run(args) -> dict:
+    batch_started = perf_counter()
+    start_unix_ms = time_ns() // 1_000_000
     identity, tracks = _replay_tracks(args.workspace, args.bank)
     shortlist = _read_shortlist(args.workspace)
     scripts = {row["id"]: row["text"] for row in read_bank(args.bank, "held_out")}
@@ -233,7 +239,8 @@ def run(args) -> dict:
     with TemporaryDirectory(prefix="study-bench-backgrounds-") as background_dir:
         backgrounds = load_backgrounds(prepare_backgrounds(Path(background_dir)))
         attempts = []
-        for index, (name, seconds, profile) in enumerate(WORKLOAD):
+        order = WORKLOAD[args.workload_rotation :] + WORKLOAD[: args.workload_rotation]
+        for index, (name, seconds, profile) in enumerate(order):
             storyboard = {
                 "version": 1,
                 "locale": "en",
@@ -285,6 +292,11 @@ def run(args) -> dict:
                     expected_error="caption_timing_unavailable",
                 )
                 print(f"missing-caption control: {failure['wall_seconds']} seconds", flush=True)
+    cgroup = Path("/sys/fs/cgroup")
+    cpu_stats = dict(line.split() for line in (cgroup / "cpu.stat").read_text().splitlines())
+    memory_limit = (cgroup / "memory.max").read_text().strip()
+    memory_peak = cgroup / "memory.peak"
+    memory_peak_bytes = int(memory_peak.read_text()) if memory_peak.exists() else None
     return {
         "protocol": "RFC-008",
         "measurement": "local_render_replay",
@@ -292,7 +304,15 @@ def run(args) -> dict:
         "shortlist_sha256": identity["shortlist_sha256"],
         "comparison_sha256": identity["comparison_sha256"],
         "concurrency": 1,
-        "container_cpu_limit": Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
+        "batch_wall_seconds": round(perf_counter() - batch_started, 3),
+        "start_unix_ms": start_unix_ms,
+        "finish_unix_ms": time_ns() // 1_000_000,
+        "workload_order": [name for name, _, _ in order],
+        "container_cpu_limit": (cgroup / "cpu.max").read_text().strip(),
+        "container_memory_limit_bytes": None if memory_limit == "max" else int(memory_limit),
+        "container_peak_memory_bytes": memory_peak_bytes,
+        "container_cpu_time_usec": int(cpu_stats["usage_usec"]),
+        "container_cpu_throttled_usec": int(cpu_stats["throttled_usec"]),
         "versions": {
             "manim": version("manim"),
             "c2pa-python": version("c2pa-python"),
@@ -320,6 +340,7 @@ def main() -> None:
     parser.add_argument("--test-key", type=Path, required=True)
     parser.add_argument("--test-cert", type=Path, required=True)
     parser.add_argument("--test-anchor", type=Path, required=True)
+    parser.add_argument("--workload-rotation", type=int, choices=range(len(WORKLOAD)), default=0)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():

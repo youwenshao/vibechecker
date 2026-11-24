@@ -19,6 +19,8 @@ The hosted arms submitted 1,482 authored characters each at concurrency one, usi
 
 Six blinded forms cover 72 script and candidate-pair combinations, with six appearances in each A/B position per matchup. The annotator kit holds 48 opaque WAVs and their anchor prompts. Every reviewer copy matched its normalized master. Chromium loaded all 144 listening WAV entries offline and exported a temporary test CSV. The study has received zero student ratings and zero human timing judgments. [Review kits and scoring](../../tts/README.md#held-out-synthesis-and-review)
 
+A routing check used the frozen form and task map to verify that one completed form from each of six distinct listeners covers all 12 scripts and gives six listener codes in every matchup. Local concurrent render trials also verified all four held-out audio configurations through signed MP4 export. The cost report records wall time, overlapping attempts and the current dispatch ceiling. [Concurrent render evidence](cost.md#concurrent-local-render-workers)
+
 ## Development comparison · 24 November 2026
 
 We synthesized each of the 12 original English development scripts per configuration. We ran the loudness-normalized 24 kHz mono audio through provisional CPU Parakeet TDT 0.6B v2 INT8 and scored exact normalized phrase matches against the frozen spelling alternatives. The numeric targets are a subset of the technical terms. These counts combine recognition and narration errors. [Scoring and reproduction](../../tts/README.md)

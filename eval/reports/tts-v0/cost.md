@@ -22,7 +22,7 @@ The quota calculation also needs storyboard generation and repair, billable narr
 
 The 24 November 2026 batch replays checksum-verified original narration and captions from the four held-out candidates. It runs the encrypted-job worker, Manim, FFmpeg and C2PA signing on the same Intel Core Ultra 7 258V host, capped at two CPUs and 4 GiB with one job in flight. The three fixtures span one, three and six scenes and cover all nine visual primitives. Queue and storage operations run against local doubles. Video signatures and asset hashes are checked after timing. [Reproduction](../../tts/README.md#measure-local-render-workload)
 
-Modal listed CPU at $0.0000131 per physical core-second and memory at $0.00000222 per GiB-second on 24 November 2026. Applying the configured request of two cores and 4 GiB to local worker wall time gives an active-compute illustration at $0.00003508 per second. Modal bills the higher of requested and actual resource use and includes startup and container scale-down time. The illustration covers the render worker's active CPU and memory component. Live hosted synthesis, queue and upload latency, startup, idle retention, usage charges and billed failure rates remain separate inputs. [Modal price list](https://modal.com/pricing) · [Resource billing](https://modal.com/docs/guide/resources)
+Modal listed CPU at $0.0000131 per physical core-second and memory at $0.00000222 per GiB-second on 24 November 2026. Applying the configured request of two physical cores and 4 GiB to local worker wall time gives an active-compute illustration at $0.00003508 per second. The local Docker cap is a quota of two logical CPU equivalents. Modal bills the higher of requested and actual resource use and includes startup and container scale-down time. The illustration covers the render worker's active CPU and memory component. Live hosted synthesis, queue and upload latency, startup, idle retention, usage charges and billed failure rates remain separate inputs. [Modal price list](https://modal.com/pricing) · [Resource billing](https://modal.com/docs/guide/resources)
 
 | Fixture | Output length (s) | Worker wall time (s) | CPU time (s) | Output (MB) | Active compute at median wall time (USD) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -35,6 +35,21 @@ Each range covers one replay per candidate. The 12 successful outputs total 494.
 At these observed sizes, 1,000 retained standard exports would occupy 2.435–2.563 GB if their file sizes stay within the measured range. One full download of each would transfer the same number of bytes. Production storage and egress charges depend on retained volume, download frequency and the project's billing terms.
 
 A second network-isolated replay used a private test trust anchor and verified every embedded credential before upload. The 12 successful jobs rendered the same 494.434 video seconds. The signing stage, including the new verification, took 0.073–0.256 seconds per successful job. A render with an untrusted test chain consumed 5.204 worker seconds and saved no file. The missing-caption control also stopped before upload. Other local tests shared the host during the replay. These measurements leave production signing, timestamping, and worker charges open. [Credential verification measurements](render-credential-verification.json)
+
+## Concurrent local render workers
+
+The matched local trial ran one batch alone and two batches concurrently on the same Docker host. Each batch used the same locked 12 renders, the two failure controls, the same image and a limit of two logical CPU equivalents and 4 GiB per container. The second concurrent batch started with the standard fixture group. Both concurrent workers spent 307.83 seconds in overlapping attempts. All 36 successful outputs passed the format, signature and media-hash checks. The six controls stopped before upload. [Measured batches and input hashes](render-concurrency.json) · [Reproduction](../../tts/README.md#measure-local-render-workload)
+
+| Measure | One worker | Two workers |
+| --- | ---: | ---: |
+| Successful renders | 12 | 24 |
+| Elapsed batch time | 280.11 s | 316.36 s |
+| Successful renders per host hour during the batch | 154.2 | 273.1 |
+| Median wall time for an 84-second render | 44.98 s | 49.27 s |
+| Attempt seconds per successful rendered minute, including controls | 33.18 | 37.49 |
+| Illustrated active compute per rendered minute at Modal request rates | $0.00116 | $0.00132 |
+
+Two workers delivered 1.77× the local batch throughput. The illustration applies the listed request rates to the sum of active attempt times across the containers, including the deliberate failures. The local runs incurred no provider charges. When enabled, the scheduled dispatcher has one opportunity per minute and submits at most one render per invocation, for a nominal ceiling of 60 attempts per hour even with two render containers configured. Measure capacity through the deployed dispatcher and use observed charges for the release budget. [Modal prices](https://modal.com/pricing) · [Schedule semantics](https://modal.com/docs/guide/cron) · [Dispatcher](../../../modal/study.py)
 
 ## Monthly allowances
 
