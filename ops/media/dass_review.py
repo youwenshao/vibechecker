@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 import httpx
-from vibechecker_eval.asr_data import SEED
+from vibechecker_eval.asr_data import SEED, Recording
 from vibechecker_eval.registry import sha256 as file_sha256
 from vibechecker_media.text import normalized_words
 
@@ -26,6 +26,8 @@ WORDS_PER_SPEAKER = 340
 SOURCE_HEADER_BYTES = 1024
 SOURCE_RATE = 48_000
 CLIP_RATE = 16_000
+REVIEW_SHA256 = "3eb36183fa002778f1716e7af8cf04c7a3e03765d995f84b8624aa6a418df116"
+DEVELOPMENT_INTERVIEWS = 4
 
 
 @dataclass(frozen=True)
@@ -386,14 +388,62 @@ def prepare(cache: Path, output: Path, stage_speakers: int) -> dict:
     return summary
 
 
+def development_inventory(sheet: Path, audio_root: Path) -> list[Recording]:
+    payload = sheet.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != REVIEW_SHA256:
+        raise ValueError("expected the pinned DASS2019 review manifest")
+    data = json.loads(payload)
+    if data["source"] != "DASS2019" or data["seed"] != SEED:
+        raise ValueError("unexpected DASS2019 source or seed")
+    rows = data["rows"]
+    speakers = sorted({row["speaker"].lower() for row in rows})
+    reserved = set(random.Random(SEED).sample(speakers, DEVELOPMENT_INTERVIEWS))
+    recordings = []
+    for row in rows:
+        speaker = row["speaker"].lower()
+        if speaker not in reserved:
+            continue
+        path = (sheet.parent / row["audio"]).resolve()
+        recording = Recording(
+            id=row["id"].lower(),
+            source="dass2019",
+            audio=path.relative_to(audio_root).as_posix(),
+            audio_sha256=row["audio_sha256"],
+            speakers=(speaker,),
+            session=row["session"].lower(),
+            accent="southern-us",
+            seconds=row["seconds"],
+            reference=row["published_reference"],
+            development_only=True,
+        )
+        recording.checked_audio(audio_root)
+        recordings.append(recording)
+    return recordings
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--stage-speakers", type=int, default=0)
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--stage-speakers", type=int, default=0)
+    actions.add_argument("--development-inventory", action="store_true")
     args = parser.parse_args()
     try:
-        print(json.dumps(prepare(args.cache, args.output, args.stage_speakers), indent=2))
+        if args.development_inventory:
+            audio_root = PRIVATE.resolve()
+            source, output = args.cache.resolve(), args.output.resolve()
+            if not all(path.is_relative_to(audio_root) for path in (source, output)):
+                raise ValueError("development data belong under ignored eval/data")
+            rows = development_inventory(source, audio_root)
+            with output.open("x", encoding="utf8", newline="\n") as stream:
+                json.dump([row.model_dump(mode="json") for row in rows], stream, indent=2)
+                stream.write("\n")
+            print(
+                f"Prepared {len(rows)} clips from {DEVELOPMENT_INTERVIEWS} development interviews."
+            )
+        else:
+            print(json.dumps(prepare(args.cache, args.output, args.stage_speakers), indent=2))
     except (
         ElementTree.ParseError,
         httpx.HTTPError,

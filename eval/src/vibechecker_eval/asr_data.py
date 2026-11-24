@@ -42,6 +42,7 @@ SOURCES = (
     "coraal-atl",
     "coraal-vld",
     "coraal-prv",
+    "dass2019",
     "earnings21",
     "prospective",
 )
@@ -127,6 +128,13 @@ class Recording(Record):
             raise ValueError("development-only recordings cannot be held out")
         if self.source == "speechocean762" and (not self.development_only or self.allowed_hosted):
             raise ValueError("Speechocean762 is restricted to local development diagnostics")
+        if self.source == "dass2019" and (
+            not self.development_only
+            or self.allowed_hosted
+            or self.accent != "southern-us"
+            or self.kind != "speech"
+        ):
+            raise ValueError("DASS2019 is restricted to local Southern US speech development")
         if self.source == "synthetic-glossary" and (
             not self.development_only or self.allowed_hosted
         ):

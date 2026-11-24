@@ -1,5 +1,9 @@
+import json
+from hashlib import sha256
+
 import httpx
 import pytest
+from vibechecker_eval.asr_data import Recording, assign_splits
 
 from ops.media import dass_review
 
@@ -64,3 +68,41 @@ def test_multipart_ranges_match_offsets_and_preserve_binary_payload(second_range
         else:
             with pytest.raises(ValueError, match="unexpected audio range data"):
                 dass_review._audio_ranges(*args)
+
+
+def test_dass_development_export_keeps_entire_interviews_and_checks_audio(tmp_path, monkeypatch):
+    rows = []
+    for speaker in ("010", "020", "030", "040", "050", "060A"):
+        for clip in (1, 2):
+            name = f"{speaker}-{clip}.wav"
+            audio = name.encode()
+            (tmp_path / name).write_bytes(audio)
+            rows.append(
+                {
+                    "id": f"dass-{speaker}-{clip}",
+                    "speaker": f"dass-{speaker}",
+                    "session": f"dass-{speaker}-interview",
+                    "audio": name,
+                    "audio_sha256": sha256(audio).hexdigest(),
+                    "seconds": 2,
+                    "published_reference": "The publisher transcribed this.",
+                }
+            )
+    manifest = tmp_path / "review.json"
+    manifest.write_text(json.dumps({"source": "DASS2019", "seed": dass_review.SEED, "rows": rows}))
+    monkeypatch.setattr(dass_review, "REVIEW_SHA256", dass_review.file_sha256(manifest))
+    reserved = dass_review.development_inventory(manifest, tmp_path)
+    speakers = {row.speakers[0] for row in reserved}
+    assert len(speakers) == 4
+    assert {row.id for row in reserved} == {
+        row["id"].lower() for row in rows if row["speaker"].lower() in speakers
+    }
+    assert all(row.split == "dev" and not row.allowed_hosted for row in assign_splits(reserved))
+    with pytest.raises(ValueError, match="restricted"):
+        Recording.model_validate({**reserved[0].model_dump(), "allowed_hosted": ["scribe-v3"]})
+    (tmp_path / reserved[0].audio).write_bytes(b"changed audio")
+    with pytest.raises(ValueError, match="checksum"):
+        dass_review.development_inventory(manifest, tmp_path)
+    manifest.write_bytes(b"[]")
+    with pytest.raises(ValueError, match="pinned"):
+        dass_review.development_inventory(manifest, tmp_path)

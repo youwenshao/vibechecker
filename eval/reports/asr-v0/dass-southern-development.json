@@ -1,0 +1,126 @@
+{
+  "protocol": "RFC-007 revision 6",
+  "partition": "development",
+  "source": "DASS2019 Linguistic Atlas Project, University of Georgia",
+  "source_terms": "https://www.lap.uga.edu/Projects/DASS2019/readme_DASS2019.txt",
+  "published_reference_type": "original time-aligned manual transcripts",
+  "private_review_sha256": "3eb36183fa002778f1716e7af8cf04c7a3e03765d995f84b8624aa6a418df116",
+  "frozen_development_inventory_sha256": "0902f5c708af728d6114584e5eac1183eafd4d7fe25ed0d843950a94c02be802",
+  "development_speaker_groups": 4,
+  "clips": 97,
+  "audio_seconds": 503.038,
+  "decoder_comparison": {
+    "clips_with_identical_pcm_and_chunk_offsets": 97,
+    "clips_compared": 97,
+    "linux_decode_fingerprint_sha256": "c449ef78239edebef827a1246945729438ed08a650dcdb71fc57f19ffa5d737a",
+    "chunks": 203
+  },
+  "candidates": {
+    "parakeet-tdt-0.6b-v2": {
+      "configuration": {
+        "protocol": "RFC-007",
+        "settings": {
+          "candidate": "parakeet-tdt-0.6b-v2",
+          "device": "cpu",
+          "precision": "int8",
+          "parakeet_threads": 2,
+          "zero_retention": false
+        },
+        "implementation": {
+          "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+          "audio": "da6a4f79df9212da321c4f5a264d52c8edbfb697afa8e5ab92234403ad6103a6"
+        },
+        "weights": {
+          "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+          "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+          "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+          "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+          "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+        },
+        "runtime": {
+          "onnx-asr": "0.12.0",
+          "onnxruntime": "1.32.0",
+          "numpy": "2.5.5",
+          "webrtcvad-wheels": "2.0.14.post1"
+        },
+        "decoder": "ffmpeg version 5.1.9-0+deb12u1 Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "artifact_sha256": "e250db832f0164b0b8e86e3c00450bcfd24c20ef8e9ec4a5b426b33a615578d2",
+      "predictions_sha256": "d3cc962db0e9a1aebeb90459d977a9b235c7428279fa080b20b36e43370941bf",
+      "device_conditions": "Linux CPU container, two CPUs, 4 GiB memory limit, two ONNX threads",
+      "wer": {
+        "recordings": 97,
+        "groups": 4,
+        "words": 1367,
+        "errors": 403,
+        "rate": 0.2948061448427213,
+        "interval95": [
+          0.16666666666666666,
+          0.42313323572474376
+        ]
+      },
+      "recognition_seconds_summed": 59.483,
+      "empty_normalized_outputs": 1,
+      "clips_with_usable_word_intervals": 96,
+      "clips_with_out_of_bounds_word_intervals": 0,
+      "normalized_output_words": 1324,
+      "normalized_output_words_matched_to_valid_word_intervals": 1316,
+      "timestamp_word_coverage": 0.9939577039274925
+    },
+    "whisper-large-v3": {
+      "configuration": {
+        "protocol": "RFC-007",
+        "inventory_sha256": "0902f5c708af728d6114584e5eac1183eafd4d7fe25ed0d843950a94c02be802",
+        "code_sha256": "60da0ce5ec91ff5325a44812f2ee755faac5284da7170d5fe6987a27acb1587b",
+        "split": "dev",
+        "backend": "metal",
+        "device": "Apple M6",
+        "precision": "float16",
+        "model_revision": "49e6aa286ad60c14352c404340ded53710378a11",
+        "weights_sha256": {
+          "config.json": "34982ce6ae286095000f82ae9583b3431639e8b092bf60c961f203745e6500e3",
+          "weights.npz": "05ff791ce3630fae47e7c51004e9666204d786246ec07cac6110af768099b40d"
+        },
+        "runtime": {
+          "mlx": "0.32.4",
+          "mlx-whisper": "0.4.3",
+          "numba": "0.68.1",
+          "numpy": "2.5.5",
+          "scipy": "1.18.1",
+          "tiktoken": "0.14.0",
+          "webrtcvad-wheels": "2.0.14.post1"
+        },
+        "decoder": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "capture_sha256": "c23b24cf44f7b9373f0c7ce09c285fde8c5d66e7b49d3c17565651aa81a885ca",
+      "device_conditions": "Apple M6, Metal FP16, greedy English recognition",
+      "wer": {
+        "recordings": 97,
+        "groups": 4,
+        "words": 1367,
+        "errors": 441,
+        "rate": 0.32260424286759326,
+        "interval95": [
+          0.20760233918128654,
+          0.4377745241581259
+        ]
+      },
+      "recognition_seconds_summed": 148.747,
+      "empty_normalized_outputs": 0,
+      "clips_with_usable_word_intervals": 97,
+      "clips_with_out_of_bounds_word_intervals": 0,
+      "normalized_output_words": 1267,
+      "normalized_output_words_matched_to_valid_word_intervals": 1247,
+      "timestamp_word_coverage": 0.984214680347277
+    }
+  },
+  "review_remaining": {
+    "candidate_interviews": 28,
+    "clips": 694,
+    "human_reviewed_clips": 0,
+    "prospective_lectures": 0,
+    "test_groups_if_all_reviewed_and_linked_as_staged": 8,
+    "minimum_words_across_any_eight_of_these_groups_before_review": 2726
+  },
+  "provider_spend_usd": 0
+}

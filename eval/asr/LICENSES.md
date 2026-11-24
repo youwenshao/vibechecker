@@ -132,6 +132,8 @@ The seeded local review subset contains 791 clips, 11,181 normalized reference w
 
 Keep the DASS source breakdown visible alongside any approved CORAAL components. Historical dialect interviews offer regional comparison material. Prospective lectures still require their own human references and consent. [Intake reproduction](README.md#southern-us-reference-review)
 
+The four whole interviews reserved under RFC 007 revision 6 are local development inputs and carry no hosted permissions. Keep later excerpts from those informants linked to the same development groups. The source attribution is Kretzschmar, Renwick, Lipani, Olsen, Olsen, Shi and Stanley, *Transcriptions of the Digital Archive of Southern Speech*, Linguistic Atlas Project, University of Georgia, 2019. The publisher's cost-of-reproduction terms apply. [Original source terms](https://www.lap.uga.edu/Projects/DASS2019/readme_DASS2019.txt) · [Development reservation](README.md#reserved-development-interviews)
+
 ## NPTEL2020 Pure Set audit
 
 The v0.1 release archive contains 1,000 exact matches across audio, original caption, corrected transcript and metadata filenames. These represent 970 underlying video IDs, 17,307 normalized corrected words and 7,819.561 seconds. The longest excerpt is 19.73 seconds. The original captions have 2,239 word edits against the corrected references with the RFC 007 normalizer. The archive SHA-256 is `cad8b68cce78adb4af2b432a2112d43c4c4425b0762564db20a03c3263bc051e`. [Published sample and annotation process](https://github.com/AI4Bharat/NPTEL2020-Indian-English-Speech-Dataset)

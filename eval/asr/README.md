@@ -87,6 +87,20 @@ uv run python ops/media/dass_review.py eval/data/asr-dass-southern-review/source
 
 The default screens transcripts without fetching audio. With `--stage-speakers`, the command selects a seeded subset of eligible speakers, fetches only the requested WAV header and PCM ranges, and emits 16 kHz mono clips. It records the exact transcript, source PCM and clip checksums. Reviewers should verify the reference, speaker isolation, and both cut points by listening. All reels for one informant share an interview identifier. Recalculate coverage and check links across corpora before admitting reviewed rows to a new protocol revision. The review manifest has no hosted permissions.
 
+### Reserved development interviews
+
+The local diagnostic uses four whole interviews from the pinned 32-interview sheet. The exporter verifies the sheet and every selected clip and preserves the original group IDs. Supply the resulting frozen file through `--dev-exposure` when preparing any later comparison that contains DASS material. [Protocol revision](../../docs/rfcs/007-speech-recognition.md#revision-6--historical-southern-speech-development)
+
+```powershell
+$studyDir = 'eval/data/asr-dass-southern-development'
+New-Item -ItemType Directory $studyDir -Force | Out-Null
+uv run python -m ops.media.dass_review --development-inventory `
+  eval/data/asr-dass-southern-review/staged/review.json "$studyDir/intake.json"
+uv run python -m vibechecker_eval.asr freeze "$studyDir/intake.json" "$studyDir/frozen.json"
+```
+
+Run Parakeet INT8 with two ONNX threads and the frozen runtime snapshot under the Linux CPU image with networking disabled. Set `--audio-root eval/data` when using the manifest paths as written. For the Metal comparison, copy the same frozen manifest to the root of a private `eval/data` tree and retain the relative paths for its checked WAVs. Run the matched Whisper capture command with `--split dev` and the pinned FP16 weights. The development report scores the publisher's original words and measures the fraction of normalized hypothesis words that have usable timestamps. [Matched Whisper capture](#matched-metal-and-cuda-comparison) · [Aggregate diagnostic](../reports/asr-v0/dass-southern-development.json)
+
 ## NPTEL technical lecture reference review
 
 Download `nptel-pure-set.tar.gz` from NPTEL2020 release v0.1 and save it under ignored `eval/data`. The intake verifies the archive hash, joins its video IDs to a pinned TIE Shorts release, and checks speaker overlap across the publisher's splits. The default command reads no audio. With `--output`, it fetches only the short clips linked to a historical recording-specific attribution label and verifies their LFS digests and decoded durations. [NPTEL2020 project](https://github.com/AI4Bharat/NPTEL2020-Indian-English-Speech-Dataset#downloads) · [Source audit](LICENSES.md#tie-shorts-technical-lecture-audit)
