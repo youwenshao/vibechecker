@@ -48,6 +48,8 @@ Whisper large-v3 on M6 Metal measured 32.14% WER and 98.65% normalized word timi
 
 The same Metal configuration verified and recognized 7,200 seconds of public court audio in 892.99 seconds with 99.53% normalized timing coverage. The run excludes Storage, queue and post-processing time. [Two-hour Metal measurement](../../eval/reports/asr-v0/long-development.md#the-same-two-hours-on-whisper-large-v3-metal)
 
+SOV-Transcribe-1 4-bit measured 22.83% WER across the five frozen AppTek development clips and ran in 45.70 seconds including setup on M6. Its paired glossary trial reached 60 of 60 exact matches with zero extra matches. The port emits text without native word timings. These runs incurred no hosted charges. [SOV development evidence](../../eval/reports/asr-v0/sov-mlx-development.json)
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.

@@ -52,6 +52,8 @@ On the separate 285.9-second AppTek development set, the local Qwen3 and Granite
 
 GPU utilization, billable retries, the two-hour serving trial, live DeepSeek usage and M6 headroom are pending. Primary, fallback and quotas remain unset until the frozen RFC 007 comparisons and cost checks pass.
 
+SOV-Transcribe-1 4-bit processed 285.88 seconds of AppTek development audio in 45.70 seconds including setup on M6, or 6.26 audio hours per active hour on this sample. The run peaked at 15.14 GiB of MLX memory and incurred no hosted charges. Sustained throughput and electricity remain unmeasured. [SOV development measurements](sov-mlx-development.json)
+
 ## DeepSeek request replay
 
 The worker decoded the same two-hour court recording and reconstructed its archived Parakeet transcript across 660 chunks. With cleanup, study summary and notes, and Traditional Chinese translation enabled, the worker built 11 DeepSeek Flash payloads. A local HTTP double supplied fixture responses. Opening the resulting encrypted transcript verified that every archived word and its timing survived the pipeline. The provider grant balance was zero, and the replay sent zero completion requests to DeepSeek. [Long-recording diagnostics](long-development.md) · [Replay measurements](post-processing-development.json)

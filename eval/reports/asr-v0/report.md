@@ -18,7 +18,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | cohere-transcribe-03-2026 | 32.98% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | canary-qwen-2.5b | 26.43% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | parakeet-tdt-0.6b-v2 | 27.27% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
-| sov-transcribe-1 | — | — | — | Pending measurement |
+| sov-transcribe-1 | 22.83% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 | whisper-large-v3 | 30.23% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 
 Nova-3 now has a version-checked adapter in the evaluation runner and lecture worker. The public catalog confirmed the pinned English batch revision. Fixtures exercised both glossary arms and native word timings. The account credential could read its project and received HTTP 403 when checking credits, so the adapter has no live recognition measurements. [Configuration and reproduction](../../asr/README.md#deepgram-nova-3)
@@ -38,6 +38,7 @@ The Azure development adapter ran both glossary arms through the evaluator and f
 | canary-qwen-2.5b | 23.40% | 13.83% | 25.23% | 23.89% | 57.38% |
 | granite-speech-5.0-2b | 41.49% | 15.96% | 24.32% | 32.74% | 116.39% |
 | parakeet-tdt-0.6b-v2 | 22.34% | 13.83% | 30.63% | 32.74% | 39.34% |
+| sov-transcribe-1 | 18.09% | 10.64% | 25.23% | 28.32% | 34.43% |
 | whisper-large-v3 | 24.47% | 14.89% | 17.12% | 26.55% | 93.44% |
 
 The JSON report includes observation counts and gate outcomes. Confidence intervals require at least two independent groups in a comparison.
@@ -63,7 +64,11 @@ Cohere Transcribe INT8 processed the same five AppTek development clips. The loc
 
 Canary-Qwen 2.5B Q8_0 returned text for all five AppTek clips. It made 125 word errors across 473 reference words, for 26.43% WER and a pooled 95% speaker-group interval of 18.31–39.49%. The four-thread run used transcribe.cpp 0.4.2 in a network-isolated Linux container. Other runs shared the host, so the measurements describe accuracy on these clips. [Pinned model and reproduction](../../asr/README.md#local-canary-qwen-q8-comparison)
 
-The paired glossary diagnostic measured recall and extra term matches for Granite and Whisper on 24 authored synthetic clips. The held-out glossary column remains pending. [Glossary diagnostic results](glossary-development.md)
+The paired glossary diagnostic measured recall and extra term matches for Granite, Whisper and SOV on 24 authored synthetic clips. The held-out glossary column remains pending. [Glossary diagnostic results](glossary-development.md)
+
+## SOV-Transcribe-1 on M6 Metal · 24 November 2026
+
+The pinned TypeWhisper 4-bit conversion made 108 errors across 473 reference words on the five frozen AppTek development clips. Pooled WER was 22.83% with a 95% speaker-group interval of 15.56–29.04%. The M6 processed 285.88 audio seconds in 45.70 seconds including 3.90 seconds of model setup. Peak MLX memory was 15.14 GiB. The separate synthetic glossary trial improved exact term recall from 46 of 60 to 60 of 60 with zero extra matches. The port has no native word times, and CUDA, verified room tone and held-out accuracy remain pending. Both runs used local inference and incurred no hosted charges. [Aggregate measurements](sov-mlx-development.json) · [Reproduction](../../asr/README.md#sov-transcribe-1-on-apple-metal)
 
 ## Whisper large-v3 on M6 Metal · 24 November 2026
 
@@ -118,6 +123,6 @@ The NIST Handbook 133 technical webinar provides 127 minutes and 40 seconds of c
 
 The Earnings22 intake adds one continuous 123-minute reference-review candidate. Both 15-minute windows have been cut from the same decoded PCM clock and checked for exact duration. The human reference and the separate machine alignment are staged for listening review. Audio rights, reviewed word anchors and release runtime measurements remain pending. [Earnings22 source audit](../../asr/LICENSES.md#earnings22-two-hour-review-intake)
 
-## Checkpoint requirements for the remaining large models
+## Checkpoint requirements for large models
 
-The verified local Linux environment has 16.50 GB of RAM and the host reports Intel Arc graphics. NVIDIA's smallest published Nemotron 3.5 Transcribe GGUF decoder and the required encoder together total 22.02 GB before inference buffers. Salesforce's published SOV-Transcribe-1 BF16 shards total 53.28 GB. Both models remain unmeasured on the project benchmark. Their next trials require a compatible serving environment and a compute budget that covers model startup and the matched runs. [NVIDIA GGUF files and hardware targets](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF) · [Salesforce checkpoint and runtime](https://huggingface.co/salesforce-sovereign-intelligence/SOV-Transcribe-1)
+The verified local Linux environment has 16.50 GB of RAM and the host reports Intel Arc graphics. NVIDIA's smallest published Nemotron 3.5 Transcribe GGUF decoder and the required encoder together total 22.02 GB before inference buffers. Nemotron remains unmeasured on this benchmark. Salesforce's published SOV-Transcribe-1 BF16 shards total 53.28 GB. The M6 measurement uses the 15.6 GB 4-bit conversion. [NVIDIA GGUF files and hardware targets](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF) · [Salesforce checkpoint and runtime](https://huggingface.co/salesforce-sovereign-intelligence/SOV-Transcribe-1) · [TypeWhisper conversion](https://huggingface.co/TypeWhisper/SOV-Transcribe-1-4bit/tree/eb6a7fe512832ef16e6c5e83e6904540ec601618)

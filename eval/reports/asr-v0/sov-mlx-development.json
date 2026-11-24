@@ -1,0 +1,139 @@
+{
+  "protocol": "RFC-007",
+  "candidate": "sov-transcribe-1",
+  "configuration_sha256": "44c96cebd97fab09911dc6cf4e4857af9b63ed3dcead3a81e4d8eb8c6496dc57",
+  "source_sha256": {
+    "runner": "3aba861e335ecc152c6562799ab91ec2e4453044d433e11962f1df469ccaa0b7",
+    "recognition": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+    "decoder": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+  },
+  "runtime": {
+    "mlx-audio": "0.6.4",
+    "mlx": "0.32.4",
+    "mlx-metal": "0.32.4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "transformers": "5.24.0",
+    "tokenizers": "0.23.3",
+    "jinja2": "3.1.6",
+    "rapidfuzz": "3.14.6",
+    "webrtcvad-wheels": "2.0.14.post1"
+  },
+  "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers",
+  "device": "Apple M6",
+  "device_memory_bytes": 34359738368,
+  "memory_limit_bytes": 19327352832,
+  "cache_limit_bytes": 536870912,
+  "native_word_timestamps": false,
+  "split": "dev",
+  "model_revision": "eb6a7fe512832ef16e6c5e83e6904540ec601618",
+  "date": "2026-11-24",
+  "artifact": "d499c1b9abf2037dc094eed493ed5d47cc08f7039838fd020b4ebb795e8b28fb",
+  "hosted_charges_usd": 0,
+  "apptek": {
+    "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+    "model_init_seconds": 3.8999270000495017,
+    "wall_seconds": 45.700943500036374,
+    "peak_mlx_bytes": 16253333858,
+    "audio_seconds": 285.88,
+    "predictions_sha256": "962133e8cd1d36cb743dd41dfd2c4f39ee7d7eb4eeeb4c46c7eaec2ed61ddb74",
+    "wer": {
+      "recordings": 5,
+      "groups": 5,
+      "words": 473,
+      "errors": 108,
+      "rate": 0.22832980972515857,
+      "interval95": [
+        0.15560640732265446,
+        0.290448343079922
+      ]
+    },
+    "accent_wer": {
+      "chinese": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 17,
+        "rate": 0.18085106382978725,
+        "interval95": null
+      },
+      "indian": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 94,
+        "errors": 10,
+        "rate": 0.10638297872340426,
+        "interval95": null
+      },
+      "scottish": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 111,
+        "errors": 28,
+        "rate": 0.25225225225225223,
+        "interval95": null
+      },
+      "southern-us": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 113,
+        "errors": 32,
+        "rate": 0.2831858407079646,
+        "interval95": null
+      },
+      "general-american": {
+        "recordings": 1,
+        "groups": 1,
+        "words": 61,
+        "errors": 21,
+        "rate": 0.3442622950819672,
+        "interval95": null
+      }
+    },
+    "recognition_seconds": 41.80039054318331
+  },
+  "glossary": {
+    "inventory_sha256": "822b925c435d1b5c4cc9116f05bce46afa66725899bea0d30b2ebc715cc29e6c",
+    "model_init_seconds": 3.889050583005883,
+    "wall_seconds": 55.31743204104714,
+    "peak_mlx_bytes": 16252089270,
+    "audio_seconds": 449.1185,
+    "predictions_sha256": "b693a8954e78082a70b55d58c4f1efd98984c8bc6c941b40fc3df759394338ff",
+    "results": {
+      "plain": {
+        "wer": {
+          "recordings": 24,
+          "groups": 2,
+          "words": 510,
+          "errors": 27,
+          "rate": 0.052941176470588235,
+          "interval95": [
+            0.043137254901960784,
+            0.06274509803921569
+          ]
+        },
+        "reference_terms": 60,
+        "recall": 0.7666666666666667,
+        "extra_matches": 0,
+        "foil_extra_matches": 0
+      },
+      "glossary": {
+        "wer": {
+          "recordings": 24,
+          "groups": 2,
+          "words": 510,
+          "errors": 3,
+          "rate": 0.0058823529411764705,
+          "interval95": [
+            0.00392156862745098,
+            0.00784313725490196
+          ]
+        },
+        "reference_terms": 60,
+        "recall": 1.0,
+        "extra_matches": 0,
+        "foil_extra_matches": 0
+      }
+    }
+  }
+}

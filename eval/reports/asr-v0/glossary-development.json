@@ -98,6 +98,47 @@
           "foil_extra_matches": 0
         }
       }
+    },
+    "sov-transcribe-1": {
+      "configuration_sha256": "d499c1b9abf2037dc094eed493ed5d47cc08f7039838fd020b4ebb795e8b28fb",
+      "predictions_sha256": "b693a8954e78082a70b55d58c4f1efd98984c8bc6c941b40fc3df759394338ff",
+      "matched_arms": 48,
+      "results": {
+        "plain": {
+          "wer": {
+            "recordings": 24,
+            "groups": 2,
+            "words": 510,
+            "errors": 27,
+            "rate": 0.052941176470588235,
+            "interval95": [
+              0.043137254901960784,
+              0.06274509803921569
+            ]
+          },
+          "reference_terms": 60,
+          "recall": 0.7666666666666667,
+          "extra_matches": 0,
+          "foil_extra_matches": 0
+        },
+        "glossary": {
+          "wer": {
+            "recordings": 24,
+            "groups": 2,
+            "words": 510,
+            "errors": 3,
+            "rate": 0.0058823529411764705,
+            "interval95": [
+              0.00392156862745098,
+              0.00784313725490196
+            ]
+          },
+          "reference_terms": 60,
+          "recall": 1.0,
+          "extra_matches": 0,
+          "foil_extra_matches": 0
+        }
+      }
     }
   }
 }

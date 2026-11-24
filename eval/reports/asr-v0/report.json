@@ -835,7 +835,171 @@
       },
       "passed": false
     },
-    "sov-transcribe-1": null,
+    "sov-transcribe-1": {
+      "artifact": "d499c1b9abf2037dc094eed493ed5d47cc08f7039838fd020b4ebb795e8b28fb",
+      "runtime_verified": false,
+      "prediction_digest": "962133e8cd1d36cb743dd41dfd2c4f39ee7d7eb4eeeb4c46c7eaec2ed61ddb74",
+      "domain": "local-mlx",
+      "dev_wer": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 108,
+        "rate": 0.22832980972515857,
+        "interval95": [
+          0.15560640732265446,
+          0.290448343079922
+        ]
+      },
+      "dev_accent_wer": {
+        "chinese": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 17,
+          "rate": 0.18085106382978725,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 94,
+          "errors": 10,
+          "rate": 0.10638297872340426,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 111,
+          "errors": 28,
+          "rate": 0.25225225225225223,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 113,
+          "errors": 32,
+          "rate": 0.2831858407079646,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 1,
+          "groups": 1,
+          "words": 61,
+          "errors": 21,
+          "rate": 0.3442622950819672,
+          "interval95": null
+        }
+      },
+      "dev_recognition_seconds": 41.80039054318331,
+      "accent_wer": {
+        "chinese": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "indian": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "scottish": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "southern-us": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        },
+        "general-american": {
+          "recordings": 0,
+          "groups": 0,
+          "words": 0,
+          "errors": 0,
+          "rate": null,
+          "interval95": null
+        }
+      },
+      "source_wer": {},
+      "worst_slice_wer": null,
+      "worst_accent_ratio": null,
+      "prospective_wer": {
+        "recordings": 0,
+        "groups": 0,
+        "words": 0,
+        "errors": 0,
+        "rate": null,
+        "interval95": null
+      },
+      "glossary": {
+        "plain": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        },
+        "glossary": {
+          "wer": {
+            "recordings": 0,
+            "groups": 0,
+            "words": 0,
+            "errors": 0,
+            "rate": null,
+            "interval95": null
+          },
+          "reference_terms": 0,
+          "recall": null,
+          "extra_matches": 0
+        }
+      },
+      "silence": {
+        "seconds": 0,
+        "words": 0,
+        "words_per_minute": null
+      },
+      "long_form": {},
+      "serving_runtime_seconds": null,
+      "cost_per_audio_hour": null,
+      "missing_predictions": {
+        "plain": 0,
+        "glossary": 0
+      },
+      "gates": {
+        "complete_comparison": false,
+        "accent_wer": false,
+        "accent_ratio": false,
+        "prospective_wer": false,
+        "glossary": false,
+        "silence": false,
+        "long_form": false,
+        "runtime": false,
+        "cost": false
+      },
+      "passed": false
+    },
     "whisper-large-v3": {
       "artifact": "a194890cabe3f0dfbd86577ee439982515dfa3a00674121b699cd37bd0d071e6",
       "prediction_digest": "66bb1fae7e6cf526edf5d63b896ec658d23f517a086e14b08ab1ee332381ae3f",
