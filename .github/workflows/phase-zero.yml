@@ -7,18 +7,56 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check migrations, owner policies and expiry
         run: |
-          DB=$(docker run -d -e POSTGRES_PASSWORD=local-test-only supabase/postgres:17.12.0.002 \
-            postgres -c shared_preload_libraries=pg_cron -c cron.database_name=postgres)
-          trap 'docker rm -fv "$DB" >/dev/null' EXIT
-          for attempt in {1..60}; do
-            docker exec "$DB" pg_isready -h 127.0.0.1 -U postgres -d postgres -q && break
-            sleep 1
-          done
+          set -euo pipefail
+          network=$(docker network create "vibechecker-sql-${GITHUB_RUN_ID:-local}-${RANDOM}")
+          db=""
+          storage=""
+          cleanup() {
+            if [[ -n "$storage" ]]; then docker rm -fv "$storage" >/dev/null; fi
+            if [[ -n "$db" ]]; then docker rm -fv "$db" >/dev/null; fi
+            docker network rm "$network" >/dev/null
+          }
+          trap cleanup EXIT
+
+          wait_for() {
+            for attempt in {1..60}; do
+              if "$@"; then return 0; fi
+              sleep 1
+            done
+            return 1
+          }
+
+          db=$(docker run -d --network "$network" --network-alias db \
+            -e POSTGRES_PASSWORD=local-test-only supabase/postgres:17.12.0.002 \
+            postgres -c 'listen_addresses=*' \
+            -c shared_preload_libraries=pg_cron,pgsodium,supabase_vault -c cron.database_name=postgres)
+          wait_for docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d postgres -q
+          docker exec "$db" psql -Xq -v ON_ERROR_STOP=1 -U supabase_admin -d postgres \
+            -c "alter role supabase_storage_admin password 'local-test-only';"
+
+          # Storage applies its database schema, including RLS helpers and its own triggers.
+          storage=$(docker run -d --network "$network" \
+            -e DATABASE_URL=postgres://supabase_storage_admin:local-test-only@db:5432/postgres \
+            -e AUTH_JWT_SECRET=local-test-storage-signing-key-only-for-this-job \
+            -e FILE_SIZE_LIMIT=52428800 -e STORAGE_BACKEND=file \
+            -e FILE_STORAGE_BACKEND_PATH=/var/lib/storage -e GLOBAL_S3_BUCKET=test \
+            -e TENANT_ID=test -e REGION=test \
+            public.ecr.aws/supabase/storage-api:v1.98.5)
+          if ! wait_for docker exec "$storage" wget -q --spider http://127.0.0.1:5000/status; then
+            docker logs "$storage"
+            exit 1
+          fi
+
           for file in supabase/migrations/*.sql supabase/tests/phase_{zero,one}.sql; do
-            docker exec -i "$DB" psql -Xq -v ON_ERROR_STOP=1 -U supabase_admin -d postgres < "$file"
+            docker exec -i "$db" psql -Xq -v ON_ERROR_STOP=1 -U supabase_admin -d postgres < "$file"
           done
-          docker exec -i "$DB" psql -XqAt -v ON_ERROR_STOP=1 -U supabase_admin -d postgres < supabase/tests/phase_two.sql > /tmp/phase-two.tap
-          prove --exec cat /tmp/phase-two.tap
+
+          output=$(mktemp -d)
+          for file in supabase/tests/phase_{two,three,three_workers,four}.sql; do
+            docker exec -i "$db" psql -XqAt -v ON_ERROR_STOP=1 -U supabase_admin -d postgres \
+              < "$file" > "$output/$(basename "$file" .sql).tap"
+          done
+          prove --exec cat "$output"/*.tap
   verify:
     runs-on: ubuntu-latest
     steps:
