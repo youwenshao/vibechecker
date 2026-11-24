@@ -23,7 +23,12 @@ from vibechecker_media.kokoro_narration import (
     KOKORO_VOICE,
     KokoroNarration,
 )
-from vibechecker_media.narration import NarrationError, character_captions, character_timeline
+from vibechecker_media.narration import (
+    NarrationError,
+    character_captions,
+    character_timeline,
+    turbo_alignment,
+)
 
 from .tts_anchors import ANCHOR_HASH, COLUMNS, anchor_spans, read_anchors
 from .tts_dev import (
@@ -50,7 +55,6 @@ from .tts_dev import (
 from .tts_metrics import (
     _normalized_audio,
     _read_observation,
-    _turbo_alignment,
     write_listening_deck,
 )
 
@@ -177,7 +181,7 @@ def _read_shortlist(root: Path) -> Shortlist:
 def _character_estimates(text: str, spans: tuple[tuple[int, int], ...], timing) -> dict:
     mode = "characters"
     try:
-        alignment = _turbo_alignment(timing) if isinstance(timing, list) else timing
+        alignment = turbo_alignment(timing) if isinstance(timing, list) else timing
         starts, ends = character_timeline(text, alignment)
         captions = character_captions(text, alignment)
     except (KeyError, TypeError, ValueError, NarrationError):

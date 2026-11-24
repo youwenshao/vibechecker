@@ -5,7 +5,7 @@ Reviewed on 24 November 2026. Developer credentials are listed here only by avai
 | Candidate | Configuration or unresolved evidence |
 | --- | --- |
 | Eleven v4 | George, eleven_v4 REST dialogue with timestamps, MP3 44.1 kHz and 128 kbps. Measured on the development bank. |
-| Eleven v4 Turbo | George, eleven_v4_turbo WebSocket dialogue, MP3 44.1 kHz and 128 kbps with synchronized alignment. Measured on the development bank. [WebSocket model and alignment](https://elevenlabs.io/docs/eleven-api/guides/how-to/websockets/realtime-tdd) |
+| Eleven v4 Turbo | George, eleven_v4_turbo WebSocket dialogue, MP3 44.1 kHz and 128 kbps with synchronized alignment. The evaluation and English serving paths share the request and caption parser. All 12 archived development responses passed the serving replay with websockets 17.4. [WebSocket model and alignment](https://elevenlabs.io/docs/eleven-api/guides/how-to/websockets/realtime-tdd) · [Render evidence](../../../docs/plans/phase-4-evidence.md) |
 | Eleven Flash | George, eleven_flash_v2_5 REST speech with timestamps, MP3 44.1 kHz and 128 kbps. Measured on the development bank. |
 | Azure Neural HD 2.5 | Microsoft documents HD 2.5 under DragonHDLatestNeural. An Azure credential is present. The resource region and included HD allocation are unverified. [Azure Speech release notes](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/releasenotes) |
 | Cartesia Sonic 3.6 | The current evaluation environment has no Cartesia credential. Confirm the exact model, stock voice and available allowance before synthesis. |

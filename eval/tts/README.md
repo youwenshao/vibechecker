@@ -14,7 +14,7 @@ Run from the repository root. The synthesis driver checks the frozen script hash
 
     uv run python -m vibechecker_eval.tts_dev eleven_v4
     uv run python -m vibechecker_eval.tts_dev eleven_flash_v2_5
-    uv run --with websockets==17.4 python -m vibechecker_eval.tts_dev eleven_v4_turbo
+    uv run python -m vibechecker_eval.tts_dev eleven_v4_turbo
 
 The ElevenLabs driver checks the available included balance and that usage extension is disabled. For Kokoro, acquire the INT8 v1.0 ONNX model and the matching v1.0 voice bundle from the pinned model release. The driver verifies both digests before synthesis. For Magpie, use the checksum-verified CPU build of NeMo-Speech.cpp 0.3.0. Run its pull command for the pinned model, tokenizer and codec, then run synthesis with network access disabled. [Kokoro model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) · [NeMo-Speech.cpp v0.3.0](https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.3.0)
 

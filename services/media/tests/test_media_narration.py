@@ -1,5 +1,7 @@
 import base64
 import json
+import logging
+from contextlib import contextmanager
 from itertools import pairwise
 from types import SimpleNamespace
 
@@ -7,6 +9,7 @@ import httpx
 import pytest
 from vibechecker_media.kokoro_narration import phoneme_captions
 from vibechecker_media.narration import ELEVENLABS_GEORGE, ElevenLabsNarration, NarrationError
+from websockets.sync import client as websocket
 
 
 @pytest.mark.parametrize(
@@ -67,6 +70,95 @@ def test_missing_alignment_fails_without_leaking_content_and_preserves_credits()
     ):
         ElevenLabsNarration(client, "fixture", "eleven_v4").synthesize("Private text", locale="en")
     assert refusal.value.character_credits == 5
+
+
+@pytest.fixture
+def turbo_stream(monkeypatch):
+    def fixture(messages):
+        frames = iter(messages)
+        sent = []
+
+        class Connection:
+            response = SimpleNamespace(headers={"x-model-version": "fixture-revision"})
+
+            def send(self, frame):
+                sent.append(json.loads(frame))
+
+            def recv(self, *, timeout):
+                assert 0 < timeout <= 40
+                try:
+                    return json.dumps(next(frames))
+                except StopIteration:
+                    raise TimeoutError("provider diagnostics with private narration") from None
+
+        @contextmanager
+        def connect(url, *, additional_headers, logger, proxy, **_limits):
+            assert url == (
+                "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input"
+                "?model_id=eleven_v4_turbo&output_format=mp3_44100_128&sync_alignment=true"
+            )
+            assert additional_headers == {"xi-api-key": "fixture"}
+            assert proxy is None
+            assert not logger.isEnabledFor(logging.DEBUG)
+            yield Connection()
+
+        monkeypatch.setattr(websocket, "connect", connect)
+        return sent
+
+    return fixture
+
+
+def test_turbo_synthesizes_the_frozen_stock_voice_and_offsets_native_timing(turbo_stream):
+    parts = ["Motion ", "is relative."]
+    text = "".join(parts)
+    messages = [
+        {
+            "audio": base64.b64encode(piece).decode(),
+            "alignment": {
+                "chars": list(part),
+                "char_start_times_ms": [50 * i for i in range(len(part))],
+                "char_durations_ms": [50] * len(part),
+            },
+        }
+        for piece, part in zip([b"audio-", b"fixture"], parts, strict=True)
+    ]
+    sent = turbo_stream([*messages, {"is_final": True}])
+    with httpx.Client() as client:
+        adapter = ElevenLabsNarration(client, "fixture", "eleven_v4_turbo")
+        speech = adapter.synthesize(text, locale="en")
+        with pytest.raises(NarrationError, match="^language_unavailable$"):
+            adapter.synthesize(text, locale="zh-HK")
+    assert sent == [
+        {"voices": [ELEVENLABS_GEORGE]},
+        {"inputs": [{"text": text, "voice_id": ELEVENLABS_GEORGE}]},
+        {"close_socket": True},
+    ]
+    assert speech.mp3 == b"audio-fixture"
+    assert speech.character_credits is None
+    assert [(cue.start_ms, cue.end_ms, cue.text) for cue in speech.captions] == [
+        (0, 50 * len(text), text)
+    ]
+
+
+@pytest.mark.parametrize(
+    "messages,reason",
+    [
+        ([{"audio": "YWJj", "is_final": True}], "caption_timing_unavailable"),
+        (
+            [{"audio": "YWJj", "alignment": {"chars": ["a"]}, "is_final": True}],
+            "caption_timing_unavailable",
+        ),
+        ([{"audio": "YWJj"}], "narration_provider_unavailable"),
+        ([{"error": "private provider diagnostics"}], "narration_provider_unavailable"),
+    ],
+)
+def test_turbo_rejects_incomplete_streams_and_unusable_alignments(turbo_stream, messages, reason):
+    sent = turbo_stream(messages)
+    with httpx.Client() as client, pytest.raises(NarrationError, match=f"^{reason}$"):
+        ElevenLabsNarration(client, "fixture", "eleven_v4_turbo").synthesize(
+            "Private text", locale="en"
+        )
+    assert len(sent) == 3
 
 
 def timings(phones):

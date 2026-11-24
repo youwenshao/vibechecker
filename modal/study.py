@@ -42,7 +42,7 @@ render_image = (
         "dvisvgm",
         "fonts-noto-cjk",
     )
-    .pip_install("manim==0.22.1", "c2pa-python==0.39.0")
+    .pip_install("manim==0.22.1", "c2pa-python==0.39.0", "websockets==17.4")
     .add_local_python_source("vibechecker_media", copy=True)
     .run_commands(
         """python -c 'from pathlib import Path; from vibechecker_media.study_backgrounds import prepare_backgrounds; prepare_backgrounds(Path("/opt/study/backgrounds"))'"""

@@ -18,7 +18,7 @@ from pathlib import Path
 
 from vibechecker_media.asr import AsrError, ParakeetTdtV2, recognize_recording
 from vibechecker_media.audio import AudioError
-from vibechecker_media.narration import NarrationError, character_captions
+from vibechecker_media.narration import NarrationError, character_captions, turbo_alignment
 from vibechecker_media.text import normalized_words
 
 from .tts_dev import (
@@ -59,31 +59,6 @@ def term_counts(script: dict, recognized: str, *, numeric: bool = False) -> tupl
     return recalled, expected
 
 
-def _turbo_alignment(frames: list) -> dict:
-    characters, begins, ends = [], [], []
-    offset = 0
-    for frame in frames:
-        chars = frame["chars"]
-        if not isinstance(chars, list):
-            raise TypeError
-        frame_length = 0
-        for char, start, duration in zip(
-            chars, frame["char_start_times_ms"], frame["char_durations_ms"], strict=True
-        ):
-            if type(start) is not int or type(duration) is not int or min(start, duration) < 0:
-                raise ValueError
-            characters.append(char)
-            begins.append((offset + start) / 1000)
-            ends.append((offset + start + duration) / 1000)
-            frame_length = max(frame_length, start + duration)
-        offset += frame_length
-    return {
-        "characters": characters,
-        "character_start_times_seconds": begins,
-        "character_end_times_seconds": ends,
-    }
-
-
 def timing_counts(candidate: str, text: str, observed: object, duration: float) -> dict:
     if candidate == "magpie-nemo-f16" or candidate in GGUF:
         return {
@@ -122,7 +97,7 @@ def timing_counts(candidate: str, text: str, observed: object, duration: float) 
         "caption_usable": False,
     }
     try:
-        alignment = _turbo_alignment(observed) if isinstance(observed, list) else observed
+        alignment = turbo_alignment(observed) if isinstance(observed, list) else observed
         characters = alignment["characters"]
         if "".join(characters) != text:
             return result

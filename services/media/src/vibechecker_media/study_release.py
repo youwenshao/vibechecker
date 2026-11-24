@@ -7,11 +7,12 @@ from pathlib import Path
 from typing import Literal
 
 from .kokoro_narration import KOKORO_MODEL, KOKORO_VOICE
-from .narration import ELEVENLABS_GEORGE, ElevenModel
+from .narration import ELEVEN_V4_TURBO, ELEVENLABS_GEORGE, ElevenModel
 from .release import read_release_evidence
 
 STUDY_STOCK_VOICES = {
     ("elevenlabs", "eleven_v4", ELEVENLABS_GEORGE, "premade"),
+    ("elevenlabs", ELEVEN_V4_TURBO, ELEVENLABS_GEORGE, "premade"),
     ("elevenlabs", "eleven_flash_v2_5", ELEVENLABS_GEORGE, "premade"),
     ("kokoro", KOKORO_MODEL, KOKORO_VOICE, "stock"),
 }
@@ -55,7 +56,7 @@ def read_study_release(path: str, asr_path: str) -> StudyRelease:
             or not 1 <= len(locales) <= 2
             or len(set(locales)) != len(locales)
             or not set(locales) <= {"en", "zh-HK"}
-            or (model in {"eleven_flash_v2_5", KOKORO_MODEL} and locales != ["en"])
+            or (model != "eleven_v4" and locales != ["en"])
             or any(type(value) is not int or not 0 < value < 2**31 for value in (drafts, renders))
         ):
             raise ValueError

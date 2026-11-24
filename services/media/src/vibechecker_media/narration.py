@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import base64
 import binascii
+import json
+import logging
 import unicodedata
 from dataclasses import dataclass
+from time import perf_counter
 from typing import Literal
 
 import httpx
@@ -13,7 +16,14 @@ import httpx
 from .study_video import Caption
 
 ELEVENLABS_GEORGE = "JBFqnCBsd6RMkjVDRZzb"
-ElevenModel = Literal["eleven_v4", "eleven_flash_v2_5"]
+ELEVEN_V4_TURBO = "eleven_v4_turbo"
+ElevenModel = Literal["eleven_v4", "eleven_v4_turbo", "eleven_flash_v2_5"]
+_TURBO_URL = (
+    "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input"
+    "?model_id=eleven_v4_turbo&output_format=mp3_44100_128&sync_alignment=true"
+)
+# Keep transport logging outside application log configuration so it cannot expose frames.
+_TURBO_LOGGER = logging.Logger("vibechecker.narration.websocket", logging.CRITICAL + 1)  # noqa: LOG001
 
 
 class NarrationError(Exception):
@@ -45,6 +55,33 @@ class NativeSpeech:
     alignment: dict | None
     character_credits: int | None
     revision: str | None
+    first_audio_seconds: float | None = None
+
+
+def turbo_alignment(frames: list) -> dict:
+    """Translate chunk-relative millisecond timing into one character timeline."""
+    characters, begins, ends = [], [], []
+    offset = 0
+    for frame in frames:
+        chars = frame["chars"]
+        if not isinstance(chars, list):
+            raise TypeError
+        frame_length = 0
+        for char, start, duration in zip(
+            chars, frame["char_start_times_ms"], frame["char_durations_ms"], strict=True
+        ):
+            if type(start) is not int or type(duration) is not int or min(start, duration) < 0:
+                raise ValueError
+            characters.append(char)
+            begins.append((offset + start) / 1000)
+            ends.append((offset + start + duration) / 1000)
+            frame_length = max(frame_length, start + duration)
+        offset += frame_length
+    return {
+        "characters": characters,
+        "character_start_times_seconds": begins,
+        "character_end_times_seconds": ends,
+    }
 
 
 def _display_columns(character: str) -> int:
@@ -69,8 +106,10 @@ def _caption_break(text: str, start: int) -> int:
     return len(text)
 
 
-def character_timeline(text: str, alignment: dict) -> tuple[list[float], list[float]]:
+def character_timeline(text: str, alignment: dict | None) -> tuple[list[float], list[float]]:
     try:
+        if alignment is None:
+            raise ValueError
         characters = alignment["characters"]
         starts = alignment["character_start_times_seconds"]
         ends = alignment["character_end_times_seconds"]
@@ -97,7 +136,7 @@ def character_timeline(text: str, alignment: dict) -> tuple[list[float], list[fl
     return starts, ends
 
 
-def character_captions(text: str, alignment: dict) -> tuple[Caption, ...]:
+def character_captions(text: str, alignment: dict | None) -> tuple[Caption, ...]:
     starts, ends = character_timeline(text, alignment)
     captions: list[Caption] = []
     first = 0
@@ -127,7 +166,7 @@ def character_captions(text: str, alignment: dict) -> tuple[Caption, ...]:
 
 class ElevenLabsNarration:
     def __init__(self, client: httpx.Client, key: str, model: ElevenModel):
-        if model not in {"eleven_v4", "eleven_flash_v2_5"}:
+        if model not in {"eleven_v4", ELEVEN_V4_TURBO, "eleven_flash_v2_5"}:
             raise NarrationError("model_unavailable")
         self.client, self.key, self.model = client, key, model
 
@@ -147,6 +186,8 @@ class ElevenLabsNarration:
             raise NarrationError("invalid_narration")
         if locale != "en" and (locale != "zh-HK" or self.model != "eleven_v4"):
             raise NarrationError("language_unavailable")
+        if self.model == ELEVEN_V4_TURBO:
+            return self._request_turbo(text)
         language = "en" if locale == "en" else "yue"
         if self.model == "eleven_v4":
             url = "https://api.elevenlabs.io/v1/text-to-dialogue/with-timestamps"
@@ -184,3 +225,58 @@ class ElevenLabsNarration:
             credits,
             response.headers.get("x-model-version"),
         )
+
+    def _request_turbo(self, text: str) -> NativeSpeech:
+        from websockets.exceptions import WebSocketException
+        from websockets.sync.client import connect
+
+        started = perf_counter()
+        first_audio = None
+        mp3 = bytearray()
+        frames = []
+        response_size = 0
+        try:
+            with connect(
+                _TURBO_URL,
+                additional_headers={"xi-api-key": self.key},
+                open_timeout=8,
+                close_timeout=2,
+                max_size=4_000_000,
+                proxy=None,
+                logger=_TURBO_LOGGER,
+            ) as socket:
+                socket.send(json.dumps({"voices": [ELEVENLABS_GEORGE]}))
+                socket.send(json.dumps({"inputs": [{"text": text, "voice_id": ELEVENLABS_GEORGE}]}))
+                socket.send('{"close_socket":true}')
+                revision = socket.response.headers.get("x-model-version")
+                for _ in range(256):
+                    remaining = 40 - (perf_counter() - started)
+                    if remaining <= 0:
+                        break
+                    payload = socket.recv(timeout=remaining)
+                    response_size += len(payload)
+                    if response_size > 4_000_000:
+                        break
+                    message = json.loads(payload)
+                    if not isinstance(message, dict) or message.get("error"):
+                        break
+                    if encoded := message.get("audio"):
+                        if first_audio is None:
+                            first_audio = perf_counter() - started
+                        mp3.extend(base64.b64decode(encoded, validate=True))
+                        if len(mp3) > 2_000_000:
+                            break
+                    if frame := message.get("alignment"):
+                        frames.append(frame)
+                    if message.get("is_final") is not True:
+                        continue
+                    if not mp3:
+                        break
+                    try:
+                        alignment = turbo_alignment(frames) if frames else None
+                    except (KeyError, TypeError, ValueError, OverflowError):
+                        alignment = None
+                    return NativeSpeech(bytes(mp3), alignment, None, revision, first_audio)
+        except (WebSocketException, OSError, TypeError, ValueError):
+            pass
+        raise NarrationError("narration_provider_unavailable") from None

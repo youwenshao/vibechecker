@@ -92,6 +92,7 @@ def test_worker_encrypts_input_and_never_accepts_a_stale_upload(monkeypatch, acc
     "provider,model,voice_id,provenance",
     [
         ("elevenlabs", "eleven_v4", "JBFqnCBsd6RMkjVDRZzb", "premade"),
+        ("elevenlabs", "eleven_v4_turbo", "JBFqnCBsd6RMkjVDRZzb", "premade"),
         ("kokoro", "kokoro-onnx-int8", "af_heart", "stock"),
     ],
 )
@@ -154,7 +155,7 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(
     )
     with pytest.raises(ValueError, match="unavailable or ineligible"):
         read_study_release(str(tts), str(asr))
-    if provider == "kokoro":
+    if model != "eleven_v4":
         config["selected_voice"]["locales"] = ["zh-HK"]
         config["candidates"][model]["locales"] = ["zh-HK"]
         tts.write_text(json.dumps(config), encoding="utf-8")

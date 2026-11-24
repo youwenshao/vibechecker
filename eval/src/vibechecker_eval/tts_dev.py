@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import json
 import os
@@ -127,53 +126,6 @@ class Sample:
     first_audio_seconds: float | None = None
 
 
-def turbo_speech(key: str, text: str) -> Sample:
-    from websockets.exceptions import WebSocketException
-    from websockets.sync.client import connect
-
-    url = (
-        "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input"
-        "?model_id=eleven_v4_turbo&output_format=mp3_44100_128&sync_alignment=true"
-    )
-    start = perf_counter()
-    chunks, timing = [], []
-    elapsed = None
-    try:
-        with connect(
-            url,
-            additional_headers={"xi-api-key": key},
-            open_timeout=8,
-            close_timeout=2,
-            max_size=4_000_000,
-            proxy=None,
-        ) as socket:
-            socket.send(json.dumps({"voices": [ELEVENLABS_GEORGE]}))
-            socket.send(json.dumps({"inputs": [{"text": text, "voice_id": ELEVENLABS_GEORGE}]}))
-            socket.send('{"close_socket":true}')
-            revision = socket.response.headers.get("x-model-version")
-            for _ in range(256):
-                message = json.loads(socket.recv(timeout=max(0.01, 40 - (perf_counter() - start))))
-                if audio := message.get("audio"):
-                    if elapsed is None:
-                        elapsed = perf_counter() - start
-                    chunks.append(base64.b64decode(audio, validate=True))
-                if frame := message.get("alignment"):
-                    timing.append(frame)
-                if message.get("is_final") is True and chunks:
-                    return Sample(
-                        b"".join(chunks),
-                        "mp3",
-                        timing,
-                        revision=revision,
-                        first_audio_seconds=elapsed,
-                    )
-                if message.get("error") or perf_counter() - start >= 40:
-                    break
-    except (WebSocketException, ValueError, OSError, TypeError):
-        raise EvaluationError("stream failed") from None
-    raise EvaluationError("stream ended without final audio")
-
-
 def _wav_bytes(values, sample_rate: int) -> bytes:
     from io import BytesIO
 
@@ -203,14 +155,17 @@ def _kokoro(directory: Path):
 
 
 def _hosted(client: httpx.Client, key: str, model: str):
-    if model == "eleven_v4_turbo":
-        return lambda text: turbo_speech(key, text)
     adapter = ElevenLabsNarration(client, key, model)
 
     def generate(text):
         speech = adapter.request_speech(text, locale="en")
         return Sample(
-            speech.mp3, "mp3", speech.alignment, speech.character_credits, speech.revision
+            speech.mp3,
+            "mp3",
+            speech.alignment,
+            speech.character_credits,
+            speech.revision,
+            speech.first_audio_seconds,
         )
 
     return generate
