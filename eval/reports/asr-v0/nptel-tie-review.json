@@ -1,0 +1,51 @@
+{
+  "source": "raianand/TIE_shorts",
+  "revision": "28c53e285feae86f4ba25d8aaeca4fd0c709784c",
+  "metadata_bytes": 6373015,
+  "metadata_sha256": "432639d2731ed9136bde2a147f01dc20bfaf9bdd77f71fd047ebd3c8ea0f2e87",
+  "pure_set_archive_sha256": "cad8b68cce78adb4af2b432a2112d43c4c4425b0762564db20a03c3263bc051e",
+  "hub_license_tag": "apache-2.0",
+  "dataset_card_sha256": "bbb5fc780d0102147ee55b867d839e21a4f5546013dd68f0cebc0f05ff3eb446",
+  "dataset_card_license_text": "CC BY-SA 2.0",
+  "publisher_clips": 9856,
+  "publisher_speakers": 331,
+  "publisher_reference_words": 518073,
+  "publisher_clip_rows_over_30_seconds": 849,
+  "publisher_splits": {
+    "train": {
+      "clips": 7884,
+      "speaker_ids": 331
+    },
+    "validate": {
+      "clips": 986,
+      "speaker_ids": 280
+    },
+    "test": {
+      "clips": 986,
+      "speaker_ids": 280
+    }
+  },
+  "publisher_test_speakers_in_train": 280,
+  "publisher_validation_speakers_in_train": 280,
+  "publisher_clip_rows_missing_lfs_sha256": 3,
+  "lfs_digests_linking_multiple_speakers": 0,
+  "eligible_metadata_speakers_with_340_words": 301,
+  "same_video_as_pure_set": 514,
+  "same_video_as_historical_attribution_label": 108,
+  "review_candidate_clips": 108,
+  "review_candidate_speakers": 55,
+  "review_candidate_speakers_with_340_words": 1,
+  "review_candidate_reference_words": 5794,
+  "review_candidate_metadata_seconds": 2574.161,
+  "staged_clips": 108,
+  "staged_speaker_ids": 55,
+  "staged_reference_words": 5794,
+  "staged_seconds": 2575.907,
+  "staged_source_audio_bytes": 16710320,
+  "max_staged_duration_delta_ms": 28.0625,
+  "excluded_duration_mismatch": 0,
+  "review_manifest_sha256": "5f3c08c814ae65eae86951a290689047b8ea508c6a225b20915c7b72528d3f71",
+  "reviewed_clips": 0,
+  "frozen_split_assignments": 0,
+  "recognition_runs": 0
+}

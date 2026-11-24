@@ -59,6 +59,17 @@ uv run python ops/media/dass_review.py eval/data/asr-dass-southern-review/source
 
 The default screens transcripts without fetching audio. With `--stage-speakers`, the command selects a seeded subset of eligible speakers, fetches only the requested WAV header and PCM ranges, and emits 16 kHz mono clips. It records the exact transcript, source PCM and clip checksums. Reviewers should verify the reference, speaker isolation, and both cut points by listening. All reels for one informant share an interview identifier. Recalculate coverage and check links across corpora before admitting reviewed rows to a new protocol revision. The review manifest has no hosted permissions.
 
+## NPTEL technical lecture reference review
+
+Download `nptel-pure-set.tar.gz` from NPTEL2020 release v0.1 and save it under ignored `eval/data`. The intake verifies the archive hash, joins its video IDs to a pinned TIE Shorts release, and checks speaker overlap across the publisher's splits. The default command reads no audio. With `--output`, it fetches only the short clips linked to a historical recording-specific attribution label and verifies their LFS digests and decoded durations. [NPTEL2020 project](https://github.com/AI4Bharat/NPTEL2020-Indian-English-Speech-Dataset#downloads) · [Source audit](LICENSES.md#tie-shorts-technical-lecture-audit)
+
+```powershell
+uv run python ops/media/nptel_tie_review.py eval/data/asr-corpora/nptel2020/nptel-pure-set.tar.gz
+uv run python ops/media/nptel_tie_review.py eval/data/asr-corpora/nptel2020/nptel-pure-set.tar.gz --output eval/data/asr-nptel-tie-review
+```
+
+The output pairs 16 kHz mono WAVs with the publisher's text and clip boundaries in `review.json`. Verify the lecturer, both cut points and the verbatim transcript. Resolve the recording and caption terms before scoring. Keep each lecturer and all excerpts of the same video in one split across both NPTEL sources. The review rows carry no hosted-processing permissions.
+
 ## Record model evidence
 
 `infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
