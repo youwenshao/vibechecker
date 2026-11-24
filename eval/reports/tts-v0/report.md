@@ -24,6 +24,19 @@ All three ElevenLabs configurations passed the caption parser and aligned all 1,
 
 A local development replay verified the new preparation workflow with 12 Kokoro worker outputs and 12 archived Eleven v4 samples. Each model yielded 40 valid native intervals for the development phrases. The runner checked the normalized audio hashes and built one blind form with 12 comparisons. The study still needs consented ratings and independent timing labels. This replay used the local CPU and incurred no provider charges. [Held-out workflow and commands](../../tts/README.md#held-out-synthesis-and-review)
 
+## Offline forced alignment
+
+Each arm used the same 12 development clips per candidate and 40 named phrases. The wav2vec 2.0 aligner tested forced timing alone, recovery from exact words in its own decoded output, and additional recovery from Parakeet TDT v2 word timings. Recovery required exact matches and ordered intervals within neighboring word bounds.
+
+| Narration | Complete scripts out of 12, forced / greedy / Parakeet | Timed anchors out of 40, forced / greedy / Parakeet | Parakeet-assisted median alignment time |
+| --- | ---: | ---: | ---: |
+| Magpie | 5 / 6 / 8 | 30 / 31 / 35 | 1.56 s |
+| Qwen3 | 5 / 5 / 7 | 34 / 34 / 37 | 1.64 s |
+| VoxCPM2 | 7 / 7 / 8 | 33 / 33 / 37 | 1.49 s |
+| Eleven v4 reference clips | 6 / 7 / 9 | 32 / 33 / 38 | 1.64 s |
+
+All three methods rejected digital silence, 48 wrong-script controls, and 48 absent-phrase controls. On the 38 paired Eleven v4 intervals from the Parakeet-assisted run, median absolute start and end discrepancies from native timing were 42 ms and 58 ms. The nearest-rank p95 discrepancies were 198 ms and 158 ms. Independent human timing is pending. The network-isolated Linux runs used two CPUs and one clip at a time. Latency includes decoding and alignment. The Parakeet-assisted run took 8.19 seconds to load both models and incurred no hosted charges. Its incomplete caption coverage keeps the aligner in development. [Matched measurements](forced-alignment-development.json) · [Reproduction](../../tts/README.md#offline-forced-alignment-test)
+
 ## Blind listening
 
 Twenty-one offline forms cover all 252 development script and candidate-pair combinations once, with balanced A/B presentation and opaque filenames. The scorer reports paired aggregate preferences and clarity with uncertainty by participant and script. Chromium decoded both new candidates' playback files, and local CSV export and ingestion passed with test entries. Student responses are pending. [Evaluation procedure](../../tts/README.md)

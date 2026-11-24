@@ -1,0 +1,354 @@
+{
+  "protocol": "RFC-008",
+  "split": "development",
+  "date": "2026-11-24",
+  "script_bank": "b7c3a309b9d6a1da68e7a26eaf107189a5f87409228462a2a6ece383c198414c",
+  "hardware": {
+    "host": "Intel Core Ultra 7 258V",
+    "cpu_cap": 2,
+    "concurrency": 1,
+    "ffmpeg": "7.0.2"
+  },
+  "controls_per_variant": {
+    "wrong_scripts_rejected": 48,
+    "absent_phrases_rejected": 48,
+    "digital_silence_rejected": true
+  },
+  "human_timing_labels": 0,
+  "hosted_charges_usd": 0,
+  "measurements": {
+    "forced": {
+      "wav2vec2": {
+        "model": "facebook/wav2vec2-base-960h",
+        "revision": "6d2b9ffaac8aabc45934584ee608c5fb5ee34a4e",
+        "weights": "publisher ONNX FP32",
+        "files": {
+          "model.onnx": "b73fe60ddcd3fd07f91d65d50b4f10ba99039104c4fb5db5bdafbb27610bb6eb",
+          "vocab.json": "4178db26b3c7570f6a47f14ac6a1c7b32950b8c2800fb097287e53776934f1c5"
+        },
+        "runtime": {
+          "onnxruntime": "1.32.0",
+          "numpy": "2.5.5",
+          "rapidfuzz": "3.14.6"
+        },
+        "cpu_threads": 2,
+        "sample_rate": 16000,
+        "frame_stride_ms": 20,
+        "max_character_error": 0.2,
+        "min_word_confidence": 0.2,
+        "min_letter_confidence": 0.015,
+        "weak_word_recovery": null
+      },
+      "parakeet": null,
+      "cold_start_seconds": 3.1314174980507232,
+      "candidates": {
+        "magpie-nemo-f16": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 5,
+          "anchor_estimates": 30,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 108.762,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.8082403249864001,
+            "p95_nearest_rank": 1.023224092030432
+          },
+          "wall_seconds_per_narrated_minute": 5.524973054630958,
+          "input_inventory_sha256": "a6d7a5e4b74fa6c4b432fad9a8286a11ecd56c522f917be1c8d6bf3ce0ce4dd1"
+        },
+        "qwen3-tts-ryan-q8": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 5,
+          "anchor_estimates": 34,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 115.04,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.8989135654992424,
+            "p95_nearest_rank": 1.3506922890082933
+          },
+          "wall_seconds_per_narrated_minute": 6.027312105319088,
+          "input_inventory_sha256": "a8d20d224c76249d40fb652ec4a59fc8d152589d81cdd7284a271f70d667c419"
+        },
+        "voxcpm2-q8": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 7,
+          "anchor_estimates": 33,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 93.6,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.7655854999902658,
+            "p95_nearest_rank": 0.9388458200264722
+          },
+          "wall_seconds_per_narrated_minute": 5.902681355767598,
+          "input_inventory_sha256": "da072a348a47abbc78e3df37850a86735194c5aefb396e7a8d116a289bfbdb81"
+        },
+        "eleven_v4": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 6,
+          "anchor_estimates": 32,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 107.36,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.8864828145015053,
+            "p95_nearest_rank": 1.1068479570094496
+          },
+          "wall_seconds_per_narrated_minute": 5.930333286280492,
+          "input_inventory_sha256": "551c63b642d3136fcc25cbe38cc622b7f172fcd838d8f30f1d3d03b2daca8cde",
+          "native_anchor_estimates": 40,
+          "start_discrepancy_vs_native_ms": {
+            "samples": 32,
+            "median": 40.0,
+            "p95_nearest_rank": 122
+          },
+          "end_discrepancy_vs_native_ms": {
+            "samples": 32,
+            "median": 58.0,
+            "p95_nearest_rank": 118
+          }
+        }
+      }
+    },
+    "greedy_recovery": {
+      "wav2vec2": {
+        "model": "facebook/wav2vec2-base-960h",
+        "revision": "6d2b9ffaac8aabc45934584ee608c5fb5ee34a4e",
+        "weights": "publisher ONNX FP32",
+        "files": {
+          "model.onnx": "b73fe60ddcd3fd07f91d65d50b4f10ba99039104c4fb5db5bdafbb27610bb6eb",
+          "vocab.json": "4178db26b3c7570f6a47f14ac6a1c7b32950b8c2800fb097287e53776934f1c5"
+        },
+        "runtime": {
+          "onnxruntime": "1.32.0",
+          "numpy": "2.5.5",
+          "rapidfuzz": "3.14.6"
+        },
+        "cpu_threads": 2,
+        "sample_rate": 16000,
+        "frame_stride_ms": 20,
+        "max_character_error": 0.2,
+        "min_word_confidence": 0.2,
+        "min_letter_confidence": 0.015,
+        "weak_word_recovery": "exact greedy word matches within adjacent verified bounds"
+      },
+      "parakeet": null,
+      "cold_start_seconds": 3.42428086604923,
+      "candidates": {
+        "magpie-nemo-f16": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 6,
+          "anchor_estimates": 31,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 108.762,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.8129983705002815,
+            "p95_nearest_rank": 0.9812183469766751
+          },
+          "wall_seconds_per_narrated_minute": 5.463066722732028,
+          "input_inventory_sha256": "a6d7a5e4b74fa6c4b432fad9a8286a11ecd56c522f917be1c8d6bf3ce0ce4dd1"
+        },
+        "qwen3-tts-ryan-q8": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 5,
+          "anchor_estimates": 34,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 115.04,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.8587360435340088,
+            "p95_nearest_rank": 1.302163410000503
+          },
+          "wall_seconds_per_narrated_minute": 5.741340605531054,
+          "input_inventory_sha256": "a8d20d224c76249d40fb652ec4a59fc8d152589d81cdd7284a271f70d667c419"
+        },
+        "voxcpm2-q8": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 7,
+          "anchor_estimates": 33,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 93.6,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.7862295969971456,
+            "p95_nearest_rank": 0.9397582100355066
+          },
+          "wall_seconds_per_narrated_minute": 5.9442705237485765,
+          "input_inventory_sha256": "da072a348a47abbc78e3df37850a86735194c5aefb396e7a8d116a289bfbdb81"
+        },
+        "eleven_v4": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 7,
+          "anchor_estimates": 33,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 107.36,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 0.8853525450103916,
+            "p95_nearest_rank": 1.0855228690197691
+          },
+          "wall_seconds_per_narrated_minute": 5.948963346701995,
+          "input_inventory_sha256": "551c63b642d3136fcc25cbe38cc622b7f172fcd838d8f30f1d3d03b2daca8cde",
+          "native_anchor_estimates": 40,
+          "start_discrepancy_vs_native_ms": {
+            "samples": 33,
+            "median": 38,
+            "p95_nearest_rank": 122
+          },
+          "end_discrepancy_vs_native_ms": {
+            "samples": 33,
+            "median": 58,
+            "p95_nearest_rank": 138
+          }
+        }
+      }
+    },
+    "parakeet_recovery": {
+      "wav2vec2": {
+        "model": "facebook/wav2vec2-base-960h",
+        "revision": "6d2b9ffaac8aabc45934584ee608c5fb5ee34a4e",
+        "weights": "publisher ONNX FP32",
+        "files": {
+          "model.onnx": "b73fe60ddcd3fd07f91d65d50b4f10ba99039104c4fb5db5bdafbb27610bb6eb",
+          "vocab.json": "4178db26b3c7570f6a47f14ac6a1c7b32950b8c2800fb097287e53776934f1c5"
+        },
+        "runtime": {
+          "onnxruntime": "1.32.0",
+          "numpy": "2.5.5",
+          "rapidfuzz": "3.14.6"
+        },
+        "cpu_threads": 2,
+        "sample_rate": 16000,
+        "frame_stride_ms": 20,
+        "max_character_error": 0.2,
+        "min_word_confidence": 0.2,
+        "min_letter_confidence": 0.015,
+        "weak_word_recovery": "exact greedy word matches within adjacent verified bounds"
+      },
+      "parakeet": {
+        "model": "Parakeet TDT v2 INT8",
+        "assets": {
+          "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+          "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+          "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+          "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+          "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+        },
+        "cpu_threads": 2,
+        "onnx-asr": "0.12.0"
+      },
+      "cold_start_seconds": 8.187492244003806,
+      "candidates": {
+        "magpie-nemo-f16": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 8,
+          "anchor_estimates": 35,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 108.762,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 1.560968909994699,
+            "p95_nearest_rank": 1.8277242520125583
+          },
+          "wall_seconds_per_narrated_minute": 10.372024671135334,
+          "input_inventory_sha256": "a6d7a5e4b74fa6c4b432fad9a8286a11ecd56c522f917be1c8d6bf3ce0ce4dd1",
+          "words_recovered_by_parakeet": 6
+        },
+        "qwen3-tts-ryan-q8": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 7,
+          "anchor_estimates": 37,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 115.04,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 1.6411585394816939,
+            "p95_nearest_rank": 2.263833838980645
+          },
+          "wall_seconds_per_narrated_minute": 10.747235696917429,
+          "input_inventory_sha256": "a8d20d224c76249d40fb652ec4a59fc8d152589d81cdd7284a271f70d667c419",
+          "words_recovered_by_parakeet": 5
+        },
+        "voxcpm2-q8": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 8,
+          "anchor_estimates": 37,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 93.6,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 1.4934071875177324,
+            "p95_nearest_rank": 1.6783729000017047
+          },
+          "wall_seconds_per_narrated_minute": 11.375536661533916,
+          "input_inventory_sha256": "da072a348a47abbc78e3df37850a86735194c5aefb396e7a8d116a289bfbdb81",
+          "words_recovered_by_parakeet": 4
+        },
+        "eleven_v4": {
+          "scripts": 12,
+          "scripts_with_complete_captions": 9,
+          "anchor_estimates": 38,
+          "anchor_targets": 40,
+          "other_script_rejected": 12,
+          "substituted_phrase_rejected": 12,
+          "alignment_failures": {},
+          "audio_seconds": 107.36,
+          "alignment_wall_seconds": {
+            "samples": 12,
+            "median": 1.6419322690053377,
+            "p95_nearest_rank": 1.967988071963191
+          },
+          "wall_seconds_per_narrated_minute": 10.866036547695154,
+          "input_inventory_sha256": "551c63b642d3136fcc25cbe38cc622b7f172fcd838d8f30f1d3d03b2daca8cde",
+          "words_recovered_by_parakeet": 8,
+          "native_anchor_estimates": 40,
+          "start_discrepancy_vs_native_ms": {
+            "samples": 38,
+            "median": 42.0,
+            "p95_nearest_rank": 198
+          },
+          "end_discrepancy_vs_native_ms": {
+            "samples": 38,
+            "median": 58.0,
+            "p95_nearest_rank": 158
+          }
+        }
+      }
+    }
+  }
+}

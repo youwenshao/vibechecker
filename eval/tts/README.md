@@ -29,6 +29,20 @@ For Qwen3 and VoxCPM2, acquire the pinned GGUF files and x86-64 Linux CPU runtim
 
 The local commands require FFmpeg, FFprobe and the CPU packages pinned in [tts-eval.Dockerfile](../../ops/media/tts-eval.Dockerfile). To use that image, build from the repository root and mount services/media/src at `/media` and eval/src at `/eval-src`. Mount the script bank and model files read-only and the ignored measurements directory with write access. Run the same modules with `python -m` inside the container and give the mounted paths as arguments. The scoring command uses provisional local Parakeet. It normalizes playback copies to mono PCM at 24 kHz with a common loudness target. Scores count exact normalized phrase matches, treating equivalent spellings at the same location as one match.
 
+## Offline forced alignment test
+
+Download `model.onnx` and `vocab.json` from the pinned wav2vec 2.0 export. The runner verifies the two files and the ONNX Runtime, NumPy and RapidFuzz versions. It compares the same 12 development clips from Magpie, Qwen3, VoxCPM2 and Eleven v4. The Eleven v4 arm compares forced intervals to the saved native timing on the same samples. The test also pairs every clip with an unrelated script, tests one substituted phrase per clip, and checks digital silence. It records aggregate results. [Pinned Meta ONNX files](https://huggingface.co/facebook/wav2vec2-base-960h/tree/6d2b9ffaac8aabc45934584ee608c5fb5ee34a4e/onnx) · [CTC alignment method](https://docs.pytorch.org/audio/stable/tutorials/forced_alignment_tutorial.html)
+
+```powershell
+$alignmentAssets = 'artifacts/tts/wav2vec2-base-960h-onnx'
+$alignmentOutput = 'eval/data/tts-v0/alignment-development'
+uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --no-greedy-recovery --output "$alignmentOutput/forced.json"
+uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --output "$alignmentOutput/exact-greedy.json"
+uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --parakeet-assets artifacts/asr/parakeet-tdt-0.6b-v2-int8 --output "$alignmentOutput/parakeet-recovery.json"
+```
+
+Exact-word recovery uses a recognizable word interval only when its spelling matches the expected spoken text and the interval fits between verified neighboring words. The diagnostic keeps uncertain phrase estimates missing. Native provider boundaries help compare methods on matched audio. Human timing remains the reference for held-out scoring.
+
 ## Local Kokoro serving check
 
 The study worker uses `vibechecker_media.kokoro_narration.KokoroNarration` with the pinned development weights and fixed English stock voice. Its constructor verifies both asset hashes and the runtime versions. `synthesize(text, locale="en")` returns the PCM WAV and verified caption cues used by the compositor. The two-thread serving audio has its own measured timing. Use this exact path when generating any held-out Kokoro clips and keep the existing anchor scorecard. [Serving evidence](../reports/tts-v0/kokoro-caption-development.json)
