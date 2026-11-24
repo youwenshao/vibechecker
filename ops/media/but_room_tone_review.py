@@ -1,7 +1,8 @@
-"""Stage publisher-labelled room background for local listening review."""
+"""Stage room background for listening, or export reviewed clips for the ASR inventory."""
 
 import argparse
 import io
+import json
 import tarfile
 import wave
 from collections import Counter
@@ -11,6 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import webrtcvad
+from vibechecker_eval.asr_data import Recording
 from vibechecker_eval.registry import sha256
 from vibechecker_eval.tts_dev import write_json
 
@@ -20,6 +22,8 @@ ARCHIVE = "https://merlin.fit.vutbr.cz/ReverbDB/BUT_ReverbDB_rel_19_06_RIR-Only.
 ETAG = '"22ad5de1d-58a92c6c861a7"'
 PREFIX_BYTES = 128 * 1024**2
 PREFIX_SHA256 = "818052f0cf235a73e90bbd705c854889e27b8281e6ef2b7ee077d1199b2c2628"
+REVIEW_CONTENT_SHA256 = "edda6cf36585439c15c78291772257b4759f3ef37b67ebb0457f7f54f66a5328"
+REVIEW_FIELDS = ("contains_speech_or_music", "room_tone_confirmed", "reviewer")
 ROOM = "VUT_FIT_L207"
 SESSIONS = {"SpkID01_20171223_S": 2, "SpkID01_20171225_T": 24}
 RATE = 16_000
@@ -144,15 +148,73 @@ def stage(prefix: Path, output: Path) -> dict:
     return summary
 
 
+def reviewed_recordings(sheet: Path, audio_root: Path) -> list[Recording]:
+    review = json.loads(sheet.read_bytes())
+    if not isinstance(review, dict) or not isinstance(review.get("recordings"), list):
+        raise TypeError("invalid listening sheet")
+    rows = review["recordings"]
+    if any(not isinstance(row, dict) for row in rows):
+        raise TypeError("invalid listening sheet")
+    baseline = {
+        **review,
+        "recordings": [{**row, **dict.fromkeys(REVIEW_FIELDS)} for row in rows],
+    }
+    canonical = json.dumps(
+        baseline, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
+    if hash_bytes(canonical).hexdigest() != REVIEW_CONTENT_SHA256:
+        raise ValueError("the listening sheet differs from the pinned review outside the decisions")
+
+    recordings = []
+    room = f"but-reverbdb-{ROOM.lower()}"
+    for row in rows:
+        if (
+            row.get("room_tone_confirmed") is not True
+            or row.get("contains_speech_or_music") is not False
+        ):
+            continue
+        reviewer = row.get("reviewer")
+        if not isinstance(reviewer, str) or not reviewer.strip():
+            raise ValueError("a confirmed clip is missing its reviewer")
+        filename = Path(row["audio"])
+        path = (sheet.parent / filename).resolve()
+        recording = Recording(
+            id=f"{room}-{filename.stem.lower()}",
+            source="but-reverbdb",
+            kind="silence",
+            audio=path.relative_to(audio_root).as_posix(),
+            audio_sha256=row["audio_sha256"],
+            seconds=row["samples"] / RATE,
+            reference="",
+            speakers=(room,),
+            session=f"{room}-{row['source_session'].lower()}",
+        )
+        recording.checked_audio(audio_root)
+        recordings.append(recording)
+    if not recordings:
+        raise ValueError("no clips have affirmative listening decisions")
+    return recordings
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("prefix", type=Path)
+    parser.add_argument("source", type=Path, help="archive prefix or reviewed listening sheet")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--admit-reviewed", action="store_true")
+    parser.add_argument("--audio-root", type=Path, default=Path("eval/data"))
     args = parser.parse_args()
     try:
-        summary = stage(private(args.prefix), private(args.output))
-    except (OSError, EOFError, ValueError, tarfile.TarError, wave.Error) as error:
-        parser.exit(1, f"Room tone review could not be staged. {error}\n")
+        source, output = private(args.source), private(args.output)
+        if args.admit_reviewed:
+            rows = reviewed_recordings(source, private(args.audio_root))
+            with output.open("x", encoding="utf-8", newline="\n") as stream:
+                json.dump([row.model_dump(mode="json") for row in rows], stream, indent=2)
+                stream.write("\n")
+            print(f"Exported {len(rows)} reviewed clips for the ASR inventory.")
+            return
+        summary = stage(source, output)
+    except (OSError, EOFError, TypeError, ValueError, tarfile.TarError, wave.Error) as error:
+        parser.exit(1, f"Room tone evidence could not be prepared. {error}\n")
     print(f"Staged {summary['candidate_seconds']:.3f} seconds for room tone review.")
 
 

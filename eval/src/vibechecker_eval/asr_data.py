@@ -27,6 +27,7 @@ SOURCES = (
     "speechocean762",
     "synthetic-glossary",
     "synthetic-nonspeech",
+    "but-reverbdb",
     "nptel",
     "coraal-atl",
     "coraal-vld",
@@ -125,6 +126,8 @@ class Recording(Record):
             self.kind != "silence" or not self.development_only or self.allowed_hosted
         ):
             raise ValueError("synthetic non-speech is restricted to local silence diagnostics")
+        if self.source == "but-reverbdb" and self.kind != "silence":
+            raise ValueError("the BUT ReverbDB intake contains room tone only")
         if self.kind == "long" and (
             self.seconds < 1800
             or not self.first_reference.strip()

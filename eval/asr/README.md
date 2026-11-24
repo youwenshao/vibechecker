@@ -351,7 +351,12 @@ if ($roomResponse.StatusCode -ne 206) { throw 'Expected a partial archive respon
 uv run python -m ops.media.but_room_tone_review $roomPrefix (Join-Path $roomReview 'room-tone')
 ```
 
-The private `review.json` identifies each WAV and provides fields for the listener's room-tone and speech-or-music decisions. The WebRTC VAD flags passages to check first and all selected clips need listening review. Keep the session links, apply the RFC 007 split, and attach explicit processor permission to any reviewed audio used for hosted evaluation. [Source audit](LICENSES.md#but-reverbdb-room-tone)
+The private `review.json` identifies each WAV. After listening to a clip, fill in `room_tone_confirmed`, `contains_speech_or_music` and `reviewer`. The WebRTC VAD flags passages to check first. Export the reviewed clips for the comparison inventory with the command below. The export checks the pinned sheet and audio hashes, carries the room and session links, and leaves hosted permissions empty. Use `eval/data` as the common audio root when combining it with other sources. The seeded split needs another independent silence group to assign held-out room tone. [Source audit](LICENSES.md#but-reverbdb-room-tone) · [Partitioning protocol](../../docs/rfcs/007-speech-recognition.md#revision-2--recorded-room-tone-intake)
+
+```powershell
+uv run python -m ops.media.but_room_tone_review --admit-reviewed `
+  eval/data/asr-but-reverb-review/room-tone/review.json eval/data/asr-but-reverb-review/inventory.json
+```
 
 ## Whisper large-v3 on Apple Metal
 

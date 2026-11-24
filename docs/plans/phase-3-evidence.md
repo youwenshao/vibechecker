@@ -56,6 +56,8 @@ The Gemini 3.5 Transcribe development adapter completed both offline request mod
 
 The BUT ReverbDB intake staged 26.00 minutes of publisher-labelled background audio from two recording sessions in one office. It checked native PCM and excluded parallel microphone channels. A repeat reproduced the complete private review manifest byte for byte, and the tool rejected a different archive. Human listening decisions, frozen membership and processor permissions are pending. [Source audit](../../eval/asr/LICENSES.md#but-reverbdb-room-tone) · [Aggregate intake](../../eval/reports/asr-v0/but-room-tone-review.json)
 
+The room-tone export binds listening decisions to the pinned review and WAV hashes. It passed tests for approval, rejection, altered input and shared-room grouping. A run against the real pending review produced no inventory. The export leaves the split to RFC 007 and carries no hosted permission. [Review export](../../eval/asr/README.md#but-reverbdb-room-tone-review)
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.
