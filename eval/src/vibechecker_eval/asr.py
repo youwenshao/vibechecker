@@ -22,6 +22,14 @@ from vibechecker_media.audio import AudioError
 from vibechecker_media.azure_speech import AZURE_CANDIDATE
 from vibechecker_media.gemini_transcribe import GEMINI_CANDIDATE
 
+from .asr_consent import (
+    ConsentError,
+    check_cohort,
+    checked_grant,
+    grant_for,
+    read_grants,
+    verify_cohort,
+)
 from .asr_data import (
     CANDIDATES,
     HOSTED,
@@ -82,6 +90,12 @@ def _write_new(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf8", newline="\n") as stream:
         stream.write(content)
+
+
+def _consent_path(path: Path | None) -> Path:
+    if path is None:
+        raise ConsentError("prospective lectures require the current private consent register")
+    return _private(path)
 
 
 def _shortlist(path: Path | None, manifest: Path) -> dict[str, str]:
@@ -182,6 +196,10 @@ def _infer(args):
     selected = [row for row in rows if row.split == args.split]
     if not selected:
         raise ValueError("the chosen split has no recordings")
+    consent_path = None
+    if args.split == "prospective":
+        consent_path = _consent_path(args.lecture_consent)
+        verify_cohort(selected, consent_path)
     if args.candidate in HOSTED and any(
         args.candidate not in row.allowed_hosted for row in selected
     ):
@@ -202,7 +220,11 @@ def _infer(args):
     with httpx.Client(timeout=120, trust_env=False) as client:
         provider = _recognizer(args, client, settings)
         output.mkdir(parents=True, exist_ok=False)
-        failed = _run_predictions(provider, checked, completed, predictions_path)
+        failed = _run_predictions(
+            provider, checked, completed, predictions_path, consent_path=consent_path
+        )
+    if consent_path is not None:
+        verify_cohort(selected, consent_path)
     config = Candidate(
         id=args.candidate,
         artifact=artifact,
@@ -216,10 +238,16 @@ def _infer(args):
     return int(bool(failed))
 
 
-def _run_predictions(provider, checked, completed, predictions_path):
+def _run_predictions(provider, checked, completed, predictions_path, *, consent_path=None):
     failed = 0
     with predictions_path.open("x", encoding="utf8", newline="\n") as predictions:
         for row, path in checked:
+            checkpoint = None
+            if consent_path is not None:
+
+                def checkpoint(row=row):
+                    checked_grant(row, read_grants(consent_path))
+
             arms = [("plain", ())]
             if row.terms and provider.supports_glossary:
                 arms.append(("glossary", row.terms))
@@ -228,7 +256,9 @@ def _run_predictions(provider, checked, completed, predictions_path):
                     continue
                 start = perf_counter()
                 try:
-                    result = recognize_recording(provider, path, terms, vad=row.kind != "silence")
+                    result = recognize_recording(
+                        provider, path, terms, vad=row.kind != "silence", checkpoint=checkpoint
+                    )
                 except (AsrError, AudioError) as error:
                     print(f"{row.id} {arm} {error}", file=sys.stderr)
                     failed += 1
@@ -278,6 +308,8 @@ def _markdown(report):
             ),
             "",
         ]
+    if "prospective_acquired_on" in report:
+        lines += [f"Prospective cohort acquired on {report['prospective_acquired_on']}.", ""]
     lines += [
         "| Candidate | Dev WER | Worst held-out slice WER | Prospective WER | Gates |",
         "|---|---:|---:|---:|---|",
@@ -354,11 +386,16 @@ def _report(args):
     rows, frozen_hash = [], None
     configurations = {}
     operations = operations_digest = None
+    prospective, consent_path = [], None
     if args.inventory is not None:
         manifest = _private(args.inventory)
         rows = inventory(manifest)
         frozen_hash = sha256(manifest)
         groups = validate_splits(rows)
+        prospective = [row for row in rows if row.split == "prospective"]
+        if prospective:
+            consent_path = _consent_path(args.lecture_consent)
+            verify_cohort(prospective, consent_path)
         ids = {row.id: row for row in rows}
         shortlist = _shortlist(args.shortlist, manifest)
         configurations = _serving_configurations(args.runtime_config, shortlist)
@@ -419,7 +456,7 @@ def _report(args):
             elif operations:
                 candidate.cost_reviewed = False
             models[name] = score(candidate, rows, predictions, groups)
-    elif args.predictions or args.operations or args.runtime_config:
+    elif args.predictions or args.operations or args.runtime_config or args.lecture_consent:
         raise ValueError("release evidence requires a frozen inventory")
     eligible = sorted(
         (
@@ -452,6 +489,8 @@ def _report(args):
         "fallback": fallback if limits else None,
         "release_ready": limits is not None,
     }
+    if consent_path is not None:
+        report["prospective_acquired_on"] = verify_cohort(prospective, consent_path).isoformat()
     if primary and fallback:
         report["ranked_pair"] = {"primary": primary, "fallback": fallback}
     if operations:
@@ -469,8 +508,21 @@ def _report(args):
 def _freeze(args):
     exposures = tuple(row for path in args.dev_exposure for row in inventory(_private(path)))
     rows = assign_splits(inventory(_private(args.input)), development_exposures=exposures)
+    prospective = [row for row in rows if row.split == "prospective"]
+    if prospective:
+        check_cohort(prospective)
+        grants = read_grants(_consent_path(args.lecture_consent))
+        rows = [
+            row.model_copy(update={"consent_sha256": grant_for(row, grants).verified_digest(row)})
+            if row.split == "prospective"
+            else row
+            for row in rows
+        ]
     output = _private(args.output)
-    document = TypeAdapter(list[Recording]).dump_json(rows, indent=2).decode()
+    exclude = {
+        index: {"consent_sha256"} for index, row in enumerate(rows) if not row.consent_sha256
+    }
+    document = TypeAdapter(list[Recording]).dump_json(rows, indent=2, exclude=exclude).decode()
     _write_new(output, document + "\n")
     print(f"Frozen inventory SHA-256 {sha256(output)}")
     return 0
@@ -509,11 +561,17 @@ def main(argv=None):
     report.add_argument("--runtime-config", type=Path, nargs="+", default=[])
     report.add_argument("--reports", type=Path, default=Path("eval/reports/asr-v0"))
     report.add_argument("--enforce", action="store_true")
+    for command in (freeze, run, report):
+        command.add_argument(
+            "--lecture-consent", type=Path, help="current private consent register"
+        )
     args = parser.parse_args(argv)
     try:
         return {"freeze": _freeze, "infer": _infer, "report": _report}[args.action](args)
     except (AsrError, AudioError) as error:
         parser.exit(2, f"ASR evaluation failed ({error}).\n")
+    except ConsentError as error:
+        parser.exit(2, f"ASR evaluation could not verify consent ({error}).\n")
     except (OSError, ValueError):
         # Parse, filesystem and validation errors can embed private fields or paths.
         parser.exit(2, "ASR evaluation could not validate its files or configuration.\n")

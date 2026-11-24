@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256 as hash_bytes
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -6,6 +7,7 @@ import httpx
 import pytest
 from vibechecker_eval import asr, asr_sherpa
 from vibechecker_eval.asr import main
+from vibechecker_eval.asr_consent import LectureGrant
 from vibechecker_eval.asr_data import (
     ACCENTS,
     Candidate,
@@ -18,7 +20,7 @@ from vibechecker_eval.asr_metrics import long_form, score, wer
 from vibechecker_eval.registry import sha256
 from vibechecker_media import asr as media_asr
 from vibechecker_media import asr_runtime as media_runtime
-from vibechecker_media.asr import AsrError
+from vibechecker_media.asr import AsrError, Recognition
 from vibechecker_media.asr_runtime import Settings, capture
 from vibechecker_media.audio import AudioChunk
 from vibechecker_media.azure_speech import AZURE_CANDIDATE
@@ -44,6 +46,122 @@ def recording(index, *, session=None, speaker=None, **options):
             **options,
         }
     )
+
+
+def lecture_grants(rows):
+    return {
+        row.id: {
+            "evidence_sha256": "1" * 64,
+            "audio_sha256": row.audio_sha256,
+            "reference_sha256": hash_bytes(row.reference.encode("utf8")).hexdigest(),
+            "acquired_on": "2026-01-02",
+            "valid_through": None,
+            "processors": ["local", *sorted(row.allowed_hosted)],
+        }
+        for row in rows
+        if row.source == "prospective"
+    }
+
+
+def test_prospective_consent_binds_freeze_and_stops_withdrawn_processing(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(asr, "PRIVATE", tmp_path)
+    rows = []
+    for index in range(20):
+        path = tmp_path / f"{index}.wav"
+        path.write_bytes(f"synthetic audio fixture {index}".encode())
+        rows.append(
+            recording(index, kind="lecture", source="prospective", audio_sha256=sha256(path))
+        )
+    grants = lecture_grants(rows)
+    intake, frozen, register = (tmp_path / x for x in ("intake.json", "frozen.json", "grants.json"))
+    intake.write_text(json.dumps([row.model_dump(mode="json") for row in rows]))
+    freeze = ["freeze", str(intake), str(frozen)]
+    consent = ["--lecture-consent", str(register)]
+
+    def refused(args, message):
+        with pytest.raises(SystemExit) as error:
+            main(args)
+        assert error.value.code == 2
+        assert message in capsys.readouterr().err
+
+    refused(freeze, "current private consent register")
+    grant = grants[rows[0].id]
+    for patch, message in [
+        ({"valid_through": "2000-01-01"}, "outside its approved dates"),
+        ({"reference_sha256": "2" * 64}, "recording, reference or processors"),
+        ({"processors": ["local", "scribe-v3"]}, "recording, reference or processors"),
+    ]:
+        register.write_text(json.dumps({**grants, rows[0].id: {**grant, **patch}}))
+        refused(freeze + consent, message)
+        assert not frozen.exists()
+
+    register.write_text(json.dumps(grants))
+    assert main(freeze + consent) == 0
+    items = json.loads(frozen.read_bytes())
+    assert all(len(item["consent_sha256"]) == 64 for item in items)
+    artifact = "a" * 64
+    shortlist = tmp_path / "shortlist.json"
+    shortlist.write_text(
+        json.dumps(
+            {"inventory_sha256": sha256(frozen), "artifacts": {"parakeet-tdt-0.6b-v2": artifact}}
+        )
+    )
+    infer = [
+        "infer",
+        "--inventory",
+        str(frozen),
+        "--audio-root",
+        str(tmp_path),
+        "--split",
+        "prospective",
+        "--shortlist",
+        str(shortlist),
+        "--candidate",
+        "parakeet-tdt-0.6b-v2",
+        "--artifact",
+        artifact,
+        "--domain",
+        "local",
+    ]
+    output = tmp_path / "attempt"
+    report = ["report", "--inventory", str(frozen), "--reports", str(tmp_path / "report")]
+    calls = []
+
+    def recognize(chunk, terms):
+        calls.append(chunk)
+        register.write_text(
+            json.dumps({key: value for key, value in grants.items() if key != rows[0].id})
+        )
+        return Recognition("fixture text", ())
+
+    def recognizer(*args):
+        return SimpleNamespace(supports_glossary=False, recognize=recognize)
+
+    def audio_chunks(*args, **kwargs):
+        yield AudioChunk(0, bytes(6400))
+        yield AudioChunk(200, bytes(6400))
+
+    monkeypatch.setattr(asr, "_recognizer", recognizer)
+    monkeypatch.setattr(media_asr, "audio_chunks", audio_chunks)
+    assert main(report + consent) == 0
+    published = tmp_path / "report" / "report.json"
+    aggregate = published.read_bytes()
+    assert json.loads(aggregate)["prospective_acquired_on"] == "2026-01-02"
+    assert all(field not in aggregate for field in (b"evidence_sha256", b"consent_sha256"))
+    refused(infer + consent + ["--output", str(output)], "missing from the current register")
+    assert len(calls) == 1 and not (output / "candidate.json").exists()
+    refused(
+        infer + consent + ["--output", str(tmp_path / "retry"), "--retry-from", str(output)],
+        "missing from the current register",
+    )
+    refused(report + consent, "missing from the current register")
+    register.write_text(
+        json.dumps({**grants, rows[0].id: {**grant, "valid_through": "2099-01-01"}})
+    )
+    refused(report + consent, "differs from the frozen grant")
+    assert published.read_bytes() == aggregate
 
 
 def parity_capture(backend, rows):
@@ -626,6 +744,19 @@ def test_release_requires_bound_operating_budget_and_measured_failover(
                 **shared,
             )
         )
+    grants = lecture_grants(rows)
+    register = tmp_path / "lecture-consent.json"
+    register.write_text(json.dumps(grants))
+    rows = [
+        row.model_copy(
+            update={
+                "consent_sha256": LectureGrant.model_validate(grants[row.id]).verified_digest(row)
+            }
+        )
+        if row.id in grants
+        else row
+        for row in rows
+    ]
     inventory_path = tmp_path / "inventory.json"
     inventory_path.write_text(json.dumps([row.model_dump(mode="json") for row in rows]))
     freeze = sha256(inventory_path)
@@ -679,6 +810,8 @@ def test_release_requires_bound_operating_budget_and_measured_failover(
         "report",
         "--inventory",
         str(inventory_path),
+        "--lecture-consent",
+        str(register),
         "--shortlist",
         str(shortlist),
         "--reports",

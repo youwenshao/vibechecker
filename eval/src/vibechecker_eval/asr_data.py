@@ -95,6 +95,7 @@ class Recording(Record):
     anchors: tuple[TimedWord, ...] = Field(default=(), repr=False)
     split: Split | None = None
     development_only: bool = False
+    consent_sha256: Digest | None = None
 
     @field_serializer("allowed_hosted", when_used="json")
     def serialize_allowed_hosted(self, value):
@@ -108,6 +109,8 @@ class Recording(Record):
             raise ValueError("unknown hosted processor permission")
         if (self.source == "prospective") != (self.kind == "lecture"):
             raise ValueError("prospective records must be lectures")
+        if self.consent_sha256 is not None and self.source != "prospective":
+            raise ValueError("lecture consent applies only to prospective records")
         if self.development_only and (
             self.source == "prospective" or self.split not in {None, "dev"}
         ):

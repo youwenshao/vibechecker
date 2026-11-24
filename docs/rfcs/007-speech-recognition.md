@@ -36,6 +36,10 @@ Recorded before any held-out inference. Include every prior development inventor
 
 Recorded before held-out inference. Admit the pinned BUT ReverbDB room tone clips only after a listener confirms room tone and the absence of speech or music in each clip. Keep one channel per capture and use the room as the linked group across sessions to prevent similar background acoustics entering both development and test. Apply the existing seeded split to the reviewed public groups. The existing 20-minute threshold applies to the resulting held-out silence arm, which requires independent reviewed groups beyond the current one-room intake. Hosted execution still requires explicit permission for each processor. [Source and reproduction](../../eval/asr/README.md#but-reverbdb-room-tone-review)
 
+### Revision 3 · Prospective lecture consent
+
+Record a curator-reviewed grant for each prospective recording before freezing the comparison. Bind the exact audio, human-verified reference, approved processors and validity dates to the frozen inventory. Recheck the current private consent register before using any prospective audio or predictions. Removing a grant, changing its scope or passing its last approved date prevents the cohort from being scored again. The report publishes only the date the cohort finished acquisition as consent metadata. [Intake and withdrawal procedure](../../eval/asr/README.md#prospective-lecture-intake)
+
 ## Metrics and release gates
 
 The local glossary diagnostic uses six authored technical passages and six topical foils. It renders every script with the same two eSpeak NG voice presets. Each passage contains all five supplied terms once and its foil contains none. Supply the same glossary to both scripts in the biased arm. Freeze the generated audio and inventory before decoding. Report exact term recall, extra term matches and raw WER for both arms. These synthetic recordings stay in development and use no hosted processors.

@@ -12,6 +12,32 @@ uv run python -m vibechecker_eval.asr freeze eval/data/asr/intake.json eval/data
 
 The freezing command assigns connected speaker, session and duplicate-audio groups to one split and prints the inventory SHA-256. When reusing sources, repeat `--dev-exposure path/to/prior-frozen.json` for every historical development inventory from those sources. Each exposure inventory must contain only development rows. Use stable publisher IDs when preparing a new excerpt. The freeze marks linked groups development-only before partitioning. Save the exposure inventory hashes, source revision, rights decisions and configuration digest with the run. Keep all content and per-recording output inside the ignored data directory.
 
+## Prospective lecture intake
+
+Collect 20–30 previously unevaluated real lectures with at least 20 independent speaker and session groups. Ask the curator to verify the complete verbatim reference and check the audio, speaker metadata, accent attribution and membership against earlier exposure inventories. Keep the written permissions for speakers, institutional conditions and the allowed processing environments with that review. Review the consent terms before taking recordings to any managed compute environment such as Modal. Public corpus excerpts are development or public held-out material under the applicable source terms.
+
+Keep a single current private JSON register under `eval/data/` keyed by the same opaque recording IDs used in the `source: "prospective"`, `kind: "lecture"` intake rows. For each grant record these fields.
+
+| Field | Value |
+|---|---|
+| `evidence_sha256` | SHA-256 of the reviewed private evidence bundle covering permission and human reference verification |
+| `audio_sha256` | SHA-256 of the exact evaluation audio |
+| `reference_sha256` | SHA-256 of the UTF-8 bytes of the inventory's decoded `reference` string, with no changes to spaces or line endings |
+| `acquired_on` | ISO date when acquisition and permission review were complete |
+| `valid_through` | Last approved UTC date, inclusive, or JSON `null` when the written permission has no expiration |
+| `processors` | `local` and exactly the hosted candidate IDs permitted in the row's `allowed_hosted` |
+
+```powershell
+uv run python -m vibechecker_eval.asr freeze eval/data/asr/intake.json eval/data/asr/frozen.json `
+  --lecture-consent eval/data/asr/lecture-consent.json
+```
+
+Freeze binds each lecture to the reviewed grant. Use the same current register with `infer --split prospective` and `report --inventory` for this inventory. The aggregate report lists the date the cohort finished acquisition. It keeps the per-recording grants and evidence private.
+
+On withdrawal remove the affected key from the current register and apply the agreed retention and deletion terms to the private copies and derived results. Inference checks the current grant between chunks and again before finalizing predictions. A request already in flight follows the provider's deletion procedure. Scoring needs every grant to remain active and bound to the frozen inventory. Use a fresh report output directory when making a new release decision. A refused run leaves earlier report files available for audit. Document the impact on any previously distributed aggregate report under the approved terms.
+
+## AppTek development sample
+
 Run `uv run python ops/media/apptek_dev.py` to fetch one excerpt per accent from a pinned AppTek revision. Freeze `eval/data/asr-apptek-five/inventory.json` to examine speech recognition and timing before assembling the larger evaluation. This set is for development.
 
 Include `eval/data/asr-apptek-five/frozen.json` and `eval/data/asr-apptek-dev/frozen.json` as development exposures when freezing a larger AppTek intake. The five-clip run and the earlier two Scottish excerpts both preserved publisher speaker IDs.

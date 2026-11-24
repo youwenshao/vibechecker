@@ -8,6 +8,8 @@
 - The M6 worker reads provider keys from a separate `~/vibechecker/media-service.json` with mode `0600`. It reads the inference HMAC key from the existing `service.json` to check Deep admission headroom locally.
 - Phase 3 release requires the frozen evaluation and a primary and fallback that pass RFC 007. Processor disclosures and quotas depend on that result.
 
+The [prospective intake](../../eval/asr/README.md#prospective-lecture-intake) now binds each lecture to a private consent grant before freezing. A local fixture confirmed that expired permissions, mismatched references and processor changes prevent freezing. Withdrawing permission during recognition stopped the next chunk and prevented a retry and a new report. The fixture used simulated recognition and no hosted calls. `pnpm verify`, 241 Python tests, 22 Playwright tests and 35 Metal engine tests passed. One Python test was skipped. ASR and TTS release enforcement both continued to refuse release with the current evidence.
+
 ## Measurements on 24 November 2026
 
 | Check | Result |
