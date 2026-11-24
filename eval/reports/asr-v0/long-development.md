@@ -59,6 +59,12 @@ The 600 ms Silero replay kept the same 300 ms pre-roll and all other settings. I
 
 An offline review packet includes the two exact 15-minute windows, the publisher's caption draft and 40 word prompts. The time fields begin blank. The packet contains no recognizer output, so a listener can correct the references and mark the actual timing independently. The review export binds labels to the same upload and converts clip-relative times to the full timeline. No human judgments have been submitted. [Listening and label export](../../asr/README.md#nist-handbook-133-technical-lecture-review)
 
+### Two-hour lecture worker replay
+
+The lecture worker processed the exact NIST Opus upload in **394.512 seconds** on Windows 11 with an Intel Core Ultra 7 258V. Parakeet INT8 started cold with two ONNX CPU threads and one active job. The worker entered transcription at 9.945 seconds, cleanup at 394.320 seconds and saving at 394.492 seconds. It returned a validated encrypted result with 651 segments and 14,273 normalized timed words, matching the timed word count from the earlier direct run. [Aggregate replay evidence](nist-handbook-133-worker-replay.json)
+
+The local run used HTTP doubles for Storage, the queue and DeepSeek. It built nine cleanup, summary and translation requests totaling 55,354 locally counted input tokens, and issued deletion after the simulated save. It made zero live provider requests. The measurements cover local worker execution. The 30-minute release gate requires a separate trial on the locked serving configuration. [Reproduction](../../asr/README.md#nist-handbook-133-technical-lecture-review) · [Serving evidence rule](../../../docs/rfcs/007-speech-recognition.md#revision-8--evidence-for-the-two-hour-serving-run)
+
 ## Upload preprocessing across Linux and M6
 
 A two-CPU Linux x86-64 container with FFmpeg 5.1.9 and an Apple M6 with FFmpeg 9.0.2 read identical Ogg Opus files through the lecture worker's upload verifier and VAD. Both loaded `httpx` 0.28.1 and `webrtcvad-wheels` 2.0.14.post1 with identical worker audio and ASR adapter source hashes. The short files came from the app's WebCodecs and ffmpeg.wasm encoders in Chromium 159.0.8154.6, using the same AppTek development excerpt. [Prepared audio comparison](preprocessing-comparison.json)

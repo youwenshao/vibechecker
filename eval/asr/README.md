@@ -263,12 +263,16 @@ Add `--operations eval/data/asr/operations.json` to the report command when work
 
 | Evidence | Fields |
 | --- | --- |
-| `candidates`, keyed by ASR model | Locked `artifact` SHA-256, `two_hour_wall_seconds` for the full serving run, and a `workload` measurement |
+| `candidates`, keyed by ASR model | Locked `artifact` SHA-256, `two_hour_trial` for the full serving run, and a `workload` measurement |
+| `two_hour_trial` | `measurement` set to `serving`, frozen input `audio_sha256`, ISO date `measured_on`, `hardware`, `concurrency`, and Boolean `cold_start` |
+| Elapsed seconds in `two_hour_trial` | `transcribing_at_seconds`, `cleaning_at_seconds`, `saving_at_seconds`, and `wall_seconds` through the confirmed saved result |
 | `failover` | The `primary` and `fallback` model IDs in tested order, plus a `workload` that includes the primary's failed attempt and fallback recovery |
 | Each `workload` | `completed_audio_seconds`, `failed_audio_seconds`, `billed_recognition_seconds`, `concurrency`, measured `monthly_audio_capacity_seconds`, and `llm_tokens` with `uncached_input`, `cached_input` and `output` |
 | Each `costs_usd_micros` inside a workload | Total `recognition`, `retries_and_failures`, `glossary`, `worker`, `startup`, `post_processing`, `storage` and `egress` charges |
 
 Use explicit zeroes where the measured workload incurred no charge for a category. Include metered retries and failed attempts in the billable totals. Put shared plan and recurring fixed charges in the monthly fixed amount. Keep billing receipts, recording data and provider agreements alongside the private evaluation files. The release report records the aggregates and digests.
+
+Measure the four elapsed times from the same job submission using one clock. The frozen recording must be in the test split, be at least 7,200 seconds long, and allow the measured hosted processor when applicable. Use the locked configuration and capture the job's transcription, cleanup and saving transitions before checking that the completed transcript can be read. Older files with a standalone `two_hour_wall_seconds` retain their historical measurement. Runtime eligibility requires the structured serving trial.
 
 The scorecard can publish a ranked pair once its candidates have passed the individual gates. Release requires measured failover for that pair, an approved budget and a positive per-member limit. A passing report supplies `monthly_audio_seconds` to signed admission. The optional `MEDIA_MONTHLY_AUDIO_SECONDS` deployment setting can lower it. [Quota calculation](../reports/asr-v0/cost.md#report-derived-upload-allowance)
 
@@ -432,6 +436,16 @@ uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/medi
   eval/data/asr-nist-handbook-133-upload-review/lecture-first-two-hours.ogg `
   artifacts/asr/parakeet-tdt-0.6b-v2-int8 eval/data/asr-nist-handbook-133-parakeet-dev `
   --reserved-seconds 7200 --threads 2
+```
+
+Run that same pinned fixture through the lecture worker to measure local decoding, recognition, request construction and encrypted result handling together. HTTP doubles handle the queue, Storage and post-processing. The replay checks the lease identity, ordered stages, saved transcript and deletion request, then writes aggregate development timings. [Pinned DeepSeek tokenizer files](../reports/asr-v0/cost.md#deepseek-request-replay)
+
+```powershell
+uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 -m ops.media.asr_worker_replay `
+  --audio eval/data/asr-nist-handbook-133-upload-review/lecture-first-two-hours.ogg `
+  --model-dir artifacts/asr/parakeet-tdt-0.6b-v2-int8 `
+  --deepseek-model-dir eval/data/asr-long-development/deepseek-request-replay/model `
+  --output eval/data/asr-nist-handbook-133-worker-replay.json
 ```
 
 ### Compare the Silero speech detector locally

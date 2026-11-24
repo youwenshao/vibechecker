@@ -1,0 +1,58 @@
+{
+  "protocol": "RFC-007",
+  "measurement": "development_worker_replay",
+  "date": "2026-11-24",
+  "hardware": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "configured_candidate": "parakeet-tdt-0.6b-v2",
+  "concurrency": 1,
+  "cold_model_start": true,
+  "audio_sha256": "00b986de0291d617dabc8317c8e30c55292d1889ef112d2104b01cc9b83baf7f",
+  "verified_audio_seconds": 7200,
+  "runtime_packages": {
+    "onnx-asr": "0.12.0",
+    "onnxruntime": "1.32.0",
+    "webrtcvad-wheels": "2.0.14.post1"
+  },
+  "artifact_sha256": {
+    "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+    "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+    "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+    "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+    "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+  },
+  "threads": 2,
+  "wall_seconds": 394.512,
+  "model_initialization_seconds": 1.667,
+  "event_offsets_seconds": {
+    "claim": 1.667,
+    "download": 1.687,
+    "transcribing": 9.945,
+    "cleaning": 394.32,
+    "summarizing": 394.389,
+    "translating": 394.438,
+    "saving": 394.492,
+    "finish": 394.512,
+    "delete": 394.512
+  },
+  "post_processing": {
+    "cleaning": {
+      "simulated_requests": 4,
+      "local_prompt_tokens": 18491
+    },
+    "summarizing": {
+      "simulated_requests": 1,
+      "local_prompt_tokens": 18312
+    },
+    "translating": {
+      "simulated_requests": 4,
+      "local_prompt_tokens": 18551
+    }
+  },
+  "segments": 651,
+  "normalized_timed_words": 14273,
+  "encrypted_transcript_verified": true,
+  "storage_and_queue": "offline HTTP double",
+  "post_processing_backend": "offline HTTP double",
+  "live_provider_requests": 0
+}

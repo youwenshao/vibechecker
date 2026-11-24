@@ -6,6 +6,7 @@ import argparse
 import sys
 from collections import Counter, defaultdict
 from hashlib import sha256 as hash_bytes
+from html import escape
 from pathlib import Path
 from time import perf_counter
 
@@ -364,6 +365,27 @@ def _markdown(report):
         lines.append(
             f"| {name} | " + " | ".join(evidence + [", ".join(missing) or "Passed"]) + " |"
         )
+    operations = report.get("operational_evidence", {})
+    trials = {
+        name: evidence["two_hour_trial"]
+        for name, evidence in sorted(operations.get("candidates", {}).items())
+        if evidence["two_hour_trial"] is not None
+    }
+    if trials:
+        lines += [
+            "",
+            "## Two-hour serving trials",
+            "",
+            "| Candidate | Date | Hardware | Concurrent jobs | Start | Wall time |",
+            "|---|---|---|---:|---|---:|",
+        ]
+        for name, trial in trials.items():
+            hardware = escape(" ".join(trial["hardware"].split())).replace("|", "\\|")
+            start = "Cold" if trial["cold_start"] else "Warm"
+            lines.append(
+                f"| {name} | {trial['measured_on']} | {hardware} | {trial['concurrency']} | "
+                f"{start} | {trial['wall_seconds']:.3f} s |"
+            )
     developed = {
         name: result
         for name, result in report["candidates"].items()
@@ -437,7 +459,7 @@ def _report(args):
         if args.operations is not None:
             payload = _private(args.operations).read_bytes()
             operations = Operations.model_validate_json(payload)
-            operations.check_binding(frozen_hash, shortlist)
+            operations.check_binding(frozen_hash, shortlist, rows)
             operations_digest = hash_bytes(payload).hexdigest()
         inputs = defaultdict(list)
         for path in args.predictions:
@@ -482,12 +504,13 @@ def _report(args):
                     "".join(sorted(digests)).encode()
                 ).hexdigest()
             measured = operations.candidates.get(name) if operations else None
+            trial = measured.two_hour_trial if measured is not None else None
+            candidate.serving_runtime_seconds = trial.wall_seconds if trial is not None else None
             if measured is not None:
                 if measured.artifact != candidate.artifact:
                     raise ValueError("workload evidence differs from the scored runtime")
                 candidate.cost_per_hour = measured.workload.cost_per_hour()
                 candidate.cost_reviewed = operations.retention_reviewed
-                candidate.serving_runtime_seconds = measured.two_hour_wall_seconds
             elif operations:
                 candidate.cost_reviewed = False
             models[name] = score(candidate, rows, predictions, groups)

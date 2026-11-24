@@ -17,6 +17,7 @@ from vibechecker_eval.asr_data import (
     validate_splits,
 )
 from vibechecker_eval.asr_metrics import long_form, reference_coverage, score, wer
+from vibechecker_eval.asr_operations import Operations
 from vibechecker_eval.registry import sha256
 from vibechecker_media import asr as media_asr
 from vibechecker_media import asr_runtime as media_runtime
@@ -919,6 +920,7 @@ def test_release_requires_bound_operating_budget_and_measured_failover(
             glossary=True,
             predictions_file=sha256(data),
             inventory_sha256=freeze,
+            serving_runtime_seconds=900,
             runtime_verified=True,
         )
         (directory / "candidate.json").write_text(config.model_dump_json())
@@ -984,6 +986,65 @@ def test_release_requires_bound_operating_budget_and_measured_failover(
     operations_path.write_text(json.dumps(operations))
     args += ["--operations", str(operations_path)]
     assert main(args + runtime_args) == 1
+    unbound = json.loads(report_path.read_bytes())
+    assert "ranked_pair" not in unbound
+    assert unbound["candidates"][primary]["gates"]["runtime"] is False
+
+    trial = {
+        "measurement": "serving",
+        "audio_sha256": f"{201:064x}",
+        "measured_on": "2026-11-24",
+        "hardware": "fixture CPU",
+        "concurrency": 1,
+        "cold_start": True,
+        "transcribing_at_seconds": 30,
+        "cleaning_at_seconds": 700,
+        "saving_at_seconds": 899,
+        "wall_seconds": 900,
+    }
+    for measured in operations["candidates"].values():
+        measured.pop("two_hour_wall_seconds")
+        measured["two_hour_trial"] = trial
+
+    primary_evidence = operations["candidates"][primary]
+    for invalid_trial in (
+        {"audio_sha256": f"{202:064x}"},  # Known recording below two hours.
+        {"audio_sha256": "f" * 64},  # Recording outside the frozen inventory.
+        {"saving_at_seconds": 600},  # Saving precedes post-processing.
+        {"measurement": "development_worker_replay"},
+    ):
+        primary_evidence["two_hour_trial"] = {**trial, **invalid_trial}
+        operations_path.write_text(json.dumps(operations))
+        with pytest.raises(SystemExit) as invalid:
+            main(args + runtime_args)
+        assert invalid.value.code == 2
+
+    primary_evidence["two_hour_trial"] = trial
+    operations_path.write_text(json.dumps(operations))
+    excluded = [
+        row.model_copy(update={"allowed_hosted": frozenset({fallback})})
+        if row.id == "record-201"
+        else row
+        for row in rows
+    ]
+    evidence = Operations.model_validate(operations)
+    with pytest.raises(ValueError, match="permitted frozen test recording"):
+        evidence.check_binding(freeze, models, excluded)
+    developed = [
+        row.model_copy(update={"split": "dev"}) if row.id == "record-201" else row for row in rows
+    ]
+    with pytest.raises(ValueError, match="permitted frozen test recording"):
+        evidence.check_binding(freeze, models, developed)
+
+    primary_evidence["two_hour_trial"] = {**trial, "wall_seconds": 1800.001}
+    operations_path.write_text(json.dumps(operations))
+    assert main(args + runtime_args) == 1
+    slow = json.loads(report_path.read_bytes())
+    assert slow["candidates"][primary]["gates"]["runtime"] is False
+
+    primary_evidence["two_hour_trial"] = trial
+    operations_path.write_text(json.dumps(operations))
+    assert main(args + runtime_args) == 1
     assert json.loads(report_path.read_bytes())["ranked_pair"] == {
         "primary": primary,
         "fallback": fallback,
@@ -1008,6 +1069,9 @@ def test_release_requires_bound_operating_budget_and_measured_failover(
     assert report["serving_configurations"] == fixture["serving_configurations"]
     assert report["operational_evidence_sha256"] == sha256(operations_path)
     assert report["conservative_cost_usd_per_audio_hour"] == 0.36
+    assert "| 2026-11-24 | fixture CPU | 1 | Cold | 900.000 s |" in (
+        results / "report.md"
+    ).read_text(encoding="utf8")
     operations["monthly_budget_usd_micros"] = 12_100_000
     operations_path.write_text(json.dumps(operations))
     assert main(args) == 0
