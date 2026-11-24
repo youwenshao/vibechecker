@@ -139,6 +139,159 @@
           "foil_extra_matches": 0
         }
       }
+    },
+    "qwen3-asr-1.7b": {
+      "configuration_sha256": "e72e3d65717e997a7dbe7045593e16b9625d2a46bc21ad2ab4947c85236fcffb",
+      "predictions_sha256": "122dd0a75af73aef6ea90cebd2b03f343beb20b4a9524514eaa9dbded86aad75",
+      "matched_arms": 48,
+      "results": {
+        "plain": {
+          "wer": {
+            "recordings": 24,
+            "groups": 2,
+            "words": 510,
+            "errors": 44,
+            "rate": 0.08627450980392157,
+            "interval95": [
+              0.08235294117647059,
+              0.09019607843137255
+            ]
+          },
+          "reference_terms": 60,
+          "recall": 0.6666666666666666,
+          "extra_matches": 0
+        },
+        "glossary": {
+          "wer": {
+            "recordings": 24,
+            "groups": 2,
+            "words": 510,
+            "errors": 6,
+            "rate": 0.011764705882352941,
+            "interval95": [
+              0.011764705882352941,
+              0.011764705882352941
+            ]
+          },
+          "reference_terms": 60,
+          "recall": 1.0,
+          "extra_matches": 0
+        }
+      },
+      "runtime": {
+        "settings": {
+          "alias": "qwen3-asr-1.7b-q8",
+          "glossary_encoding": "JSON list",
+          "glossary_suffix": null,
+          "glossary_system_prefix": "Use these spellings only for terms that are spoken. Vocabulary: ",
+          "plain_system_message": "",
+          "prompt": null,
+          "request_path": "/v1/chat/completions",
+          "runtime": {
+            "archive": "llama-b12651-bin-ubuntu-x64.tar.gz",
+            "commit": "f5e6915c28f10330885fcb9243a93ae98d3115ab",
+            "release": "b12651",
+            "sha256": "17b242259181d5b1b1f7719aba27929700a8b0dab39bfaef1b971a992b397b38"
+          },
+          "settings": [
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "9797",
+            "--no-webui",
+            "--log-disable",
+            "--n-gpu-layers",
+            "0",
+            "--no-mmproj-offload",
+            "--threads",
+            "4",
+            "--threads-batch",
+            "4",
+            "--parallel",
+            "1",
+            "--ctx-size",
+            "4096",
+            "--predict",
+            "512",
+            "--temp",
+            "0",
+            "--seed",
+            "20261124"
+          ],
+          "weights": {
+            "projector": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+            "projector_sha256": "24eaf9a96fa94fe36ed0c1de68d44cccdb3f2229ee614e5b1b5bab951bc37883",
+            "repository": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+            "revision": "3b2c29585c2180452ccb14d3b6b58127f352400d",
+            "weights": "Qwen3-ASR-1.7B-Q8_0.gguf",
+            "weights_sha256": "cd5f5ce9d7c9c03ff47d54d7f2726e63a39e61e3001640c5d08b6e4d3aed1e6d"
+          }
+        },
+        "image_sha256": "77fae5b80350d4675befa6bce45c0b776fb568d57ed37a86592c196090dbdfa5",
+        "decoder": "FFmpeg 5.1.9-0+deb12u1",
+        "host_cpu": "Intel Core Ultra 7 258V",
+        "container_cpu_cap": 4,
+        "container_memory_gib": 8,
+        "concurrency": 1,
+        "startup_seconds": 10.08,
+        "wall_seconds_by_arm": {
+          "plain": 114.14474723301828,
+          "glossary": 124.34031518001575
+        },
+        "native_timing_observations": 0,
+        "hosted_requests": 0
+      },
+      "forced_alignment": {
+        "host": "Windows 11 on Intel Core Ultra 7 258V",
+        "scope": "synthetic development",
+        "alignment_manifest_sha256": "eefb42ee6ae55e912a3158323c07b4a8abd98fc3ea52933ca509f9fc23cc1252",
+        "alignment_checkpoint": "Qwen/Qwen3-ForcedAligner-0.6B",
+        "alignment_revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+        "inventory_sha256": "822b925c435d1b5c4cc9116f05bce46afa66725899bea0d30b2ebc715cc29e6c",
+        "recognizer_configuration_sha256": "e72e3d65717e997a7dbe7045593e16b9625d2a46bc21ad2ab4947c85236fcffb",
+        "predictions_sha256": "122dd0a75af73aef6ea90cebd2b03f343beb20b4a9524514eaa9dbded86aad75",
+        "packages": {
+          "qwen-asr": "0.0.6",
+          "torch": "2.9.1+cpu",
+          "transformers": "4.57.6",
+          "accelerate": "1.12.0"
+        },
+        "device": "cpu",
+        "concurrency": 1,
+        "torch_threads": 2,
+        "dtype": "float32",
+        "initialization_seconds": 1.9638565999921411,
+        "arms": {
+          "plain": {
+            "observations": 24,
+            "audio_seconds": 224.55925000000002,
+            "normalized_words": 512,
+            "normalized_words_with_positive_intervals": 489,
+            "exact_text_outputs": 17,
+            "invalid_timeline_outputs": 0,
+            "zero_width_intervals": 9,
+            "estimated_timing_coverage": 0.955078125,
+            "alignment_wall_seconds": 67.5812809006311,
+            "alignment_median_seconds": 2.804427450057119,
+            "alignment_p95_seconds": 3.1163716000737622
+          },
+          "glossary": {
+            "observations": 24,
+            "audio_seconds": 224.55925000000002,
+            "normalized_words": 510,
+            "normalized_words_with_positive_intervals": 504,
+            "exact_text_outputs": 24,
+            "invalid_timeline_outputs": 0,
+            "zero_width_intervals": 6,
+            "estimated_timing_coverage": 0.9882352941176471,
+            "alignment_wall_seconds": 71.32015480007976,
+            "alignment_median_seconds": 2.957307549950201,
+            "alignment_p95_seconds": 3.3036555000580847
+          }
+        },
+        "human_timing_labels": 0,
+        "hosted_requests": 0
+      }
     }
   }
 }

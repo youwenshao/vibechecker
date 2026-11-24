@@ -62,6 +62,8 @@ def wait_for_server(server):
 
 
 def run(args):
+    if args.qwen_system_context and args.candidate != "qwen3-asr-1.7b":
+        raise ValueError("system context applies to Qwen3")
     manifest = json.loads(Path("eval/asr/llama-cpp.json").read_bytes())
     runtime, weights = manifest["runtime"], manifest["models"][args.candidate]
     model = verified(args.model_dir / weights["weights"], weights["weights_sha256"])
@@ -76,6 +78,13 @@ def run(args):
         "prompt": prompt,
         "glossary_suffix": " Keywords: " if prompt is not None else None,
     }
+    if args.qwen_system_context:
+        config.update(
+            request_path="/v1/chat/completions",
+            glossary_system_prefix=LlamaCppSpeech.QWEN_GLOSSARY_PREFIX,
+            glossary_encoding="JSON list",
+            plain_system_message="",
+        )
     config_bytes = json.dumps(config, sort_keys=True, indent=2).encode()
     artifact = hashlib.sha256(config_bytes).hexdigest()
     with TemporaryDirectory(prefix="llama-asr-") as temp:
@@ -106,6 +115,7 @@ def run(args):
                         "--output",
                         str(args.output),
                     ]
+                    + (["--qwen-system-context"] if args.qwen_system_context else [])
                 )
                 with (args.output / "configuration.json").open("xb") as configuration:
                     configuration.write(config_bytes)
@@ -120,6 +130,7 @@ if __name__ == "__main__":
     parser.add_argument("candidate", choices=LlamaCppSpeech.models)
     for name in ("model-dir", "runtime-archive", "inventory", "audio-root", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--qwen-system-context", action="store_true")
     try:
         raise SystemExit(run(parser.parse_args()))
     except (OSError, ValueError, tarfile.TarError) as error:

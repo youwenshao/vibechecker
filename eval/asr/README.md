@@ -328,6 +328,26 @@ uv run python -m vibechecker_eval.asr freeze eval/data/asr-synthetic-glossary/in
 
 Run glossary-capable candidates on the frozen inventory using their usual `infer` commands or local model launchers. `infer` automatically runs both arms on recordings with glossary terms. The `dev_glossary` report field records term recall, extra matches and WER. The held-out glossary fields use their own comparison.
 
+The Qwen3 system-message variant uses the pinned Qwen3 weights and the same audio chunker in both arms. The plain arm sends an empty system message. The glossary arm sends the supplied spellings in that message, with audio in the user message. Its development responses contain text. The earlier text-only AppTek run used the multipart transcription endpoint. [Qwen3 context role](https://github.com/QwenLM/Qwen3-ASR/blob/main/qwen_asr/inference/qwen3_asr.py) · [Pinned llama.cpp route](https://github.com/ggml-org/llama.cpp/blob/b12651/tools/server/server-chat.cpp#L720)
+
+```bash
+uv run --offline --no-sync python ops/media/llama_asr_eval.py qwen3-asr-1.7b \
+  --qwen-system-context --model-dir /models/qwen3-asr-1.7b-q8 \
+  --runtime-archive /runtime/llama-b12651-bin-ubuntu-x64.tar.gz \
+  --inventory eval/data/asr-synthetic-glossary/frozen.json \
+  --audio-root eval/data/asr-synthetic-glossary \
+  --output eval/data/asr-synthetic-glossary/qwen3-system-context
+```
+
+The matching Qwen3 forced-alignment checkpoint has a separate asset manifest. Verify all eight downloaded files before running a timing experiment. Keep the aligner and its runtime separate in the measured configuration so the report can attribute alignment time. [Alignment file pins](qwen3-forced-aligner.json) · [Publisher checkpoint](https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B/tree/c7cbfc2048c462b0d63a45797104fc9db3ad62b7)
+
+Use the publisher's CPU runtime in a separate Python environment. The timing runner checks the saved recognition and input hashes, verifies the aligner files and uses only local assets. It writes aggregate estimates for both arms while keeping recognized text and per-word intervals private.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path 'services/media/src').Path
+uv run --offline --no-project --python 3.12 --index https://download.pytorch.org/whl/cpu --with qwen-asr==0.0.6 --with torch==2.9.1 python ops/media/qwen_alignment_dev.py --workspace eval/data/asr-synthetic-glossary --model-dir artifacts/asr/qwen3-forced-aligner-0.6b --output eval/data/asr-synthetic-glossary/qwen3-alignment.json
+```
+
 ## Local long-recording diagnostics
 
 The [public source register](LICENSES.md) records the pinned Earnings21 sample and the public court audio. For the two-hour trial, take the first 7,200 seconds of the continuous court recording and create a mono Opus upload fixture.

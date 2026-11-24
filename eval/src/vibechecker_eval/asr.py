@@ -155,7 +155,7 @@ def _recognizer(args, client, settings):
     if args.candidate in LlamaCppSpeech.models:
         if args.device != "cpu" or args.precision != "int8" or args.model_dir is not None:
             raise AsrError("unsupported_model_configuration")
-        return LlamaCppSpeech(client, args.candidate)
+        return LlamaCppSpeech(client, args.candidate, qwen_system_context=args.qwen_system_context)
     if args.model_dir is None:
         raise AsrError("missing_local_model")
     if args.candidate == "cohere-transcribe-03-2026":
@@ -170,6 +170,8 @@ def _recognizer(args, client, settings):
 
 
 def _infer(args):
+    if args.qwen_system_context and (args.candidate != "qwen3-asr-1.7b" or args.split != "dev"):
+        raise AsrError("qwen_system_context_development_only")
     output = _private(args.output)
     manifest = _private(args.inventory)
     rows = inventory(manifest)
@@ -612,6 +614,7 @@ def main(argv=None):
     run.add_argument("--shortlist", type=Path)
     run.add_argument("--retry-from", type=Path, nargs="*", default=[])
     run.add_argument("--runtime-config", type=Path)
+    run.add_argument("--qwen-system-context", action="store_true")
     add_settings_arguments(run)
     report = actions.add_parser("report")
     report.add_argument("--inventory", type=Path)

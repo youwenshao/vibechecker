@@ -1,3 +1,5 @@
+import base64
+import json
 import subprocess
 import wave
 from pathlib import Path
@@ -233,6 +235,44 @@ def test_llama_cpp_sends_model_specific_requests_to_loopback():
     assert b"Keywords:" not in plain
     assert provider.instruction.encode() + b" Keywords: linear algebra, Cartesian plane" in glossary
     assert b"qwen3-asr-1.7b-q8" in qwen_request and b'name="prompt"' not in qwen_request
+
+
+def test_qwen_offline_context_uses_a_system_message_and_rejects_truncation():
+    chunk = AudioChunk(0, b"\0" * 640)
+    contexts = []
+
+    def request(req):
+        assert str(req.url) == "http://127.0.0.1:9797/v1/chat/completions"
+        body = json.loads(req.content)
+        assert body["model"] == "qwen3-asr-1.7b-q8" and body["temperature"] == 0
+        system, user = body["messages"]
+        assert (system["role"], user["role"]) == ("system", "user")
+        [content] = user["content"]
+        assert content["type"] == "input_audio" and content["input_audio"]["format"] == "wav"
+        assert base64.b64decode(content["input_audio"]["data"], validate=True) == chunk.wav()
+        contexts.append(system["content"])
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop" if len(contexts) <= 2 else "length",
+                        "message": {"content": "Linear algebra."},
+                    }
+                ]
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(request)) as client:
+        provider = LlamaCppSpeech(client, "qwen3-asr-1.7b", qwen_system_context=True)
+        assert provider.supports_glossary
+        assert provider.recognize(chunk, ()) == Recognition("Linear algebra.")
+        terms = ("Cauchy’s theorem", "C major")
+        assert provider.recognize(chunk, terms) == Recognition("Linear algebra.")
+        with pytest.raises(AsrError, match="^provider_response$"):
+            provider.recognize(chunk, terms)
+    assert contexts[0] == ""
+    assert json.loads(contexts[1].removeprefix(LlamaCppSpeech.QWEN_GLOSSARY_PREFIX)) == list(terms)
 
 
 def test_provider_failure_hides_response_content():

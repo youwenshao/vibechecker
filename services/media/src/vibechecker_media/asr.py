@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import json
 import math
 import re
 from collections.abc import Callable
@@ -253,6 +255,7 @@ class DeepSeekAsr:
 class LlamaCppSpeech:
     """ASR via a local llama.cpp transcription server."""
 
+    QWEN_GLOSSARY_PREFIX = "Use these spellings only for terms that are spoken. Vocabulary: "
     models: ClassVar[dict[str, tuple[str, str | None]]] = {
         "granite-speech-5.0-2b": (
             "granite-speech-5.0-2b-q8",
@@ -261,12 +264,17 @@ class LlamaCppSpeech:
         "qwen3-asr-1.7b": ("qwen3-asr-1.7b-q8", None),
     }
 
-    def __init__(self, client: httpx.Client, model: str):
+    def __init__(self, client: httpx.Client, model: str, *, qwen_system_context: bool = False):
+        if qwen_system_context and model != "qwen3-asr-1.7b":
+            raise AsrError("unsupported_model_configuration")
         self.client = client
         self.model_id, self.instruction = self.models[model]
-        self.supports_glossary = self.instruction is not None
+        self.qwen_system_context = qwen_system_context
+        self.supports_glossary = qwen_system_context or self.instruction is not None
 
     def recognize(self, chunk: AudioChunk, terms: tuple[str, ...]) -> Recognition:
+        if self.qwen_system_context:
+            return self._recognize_with_system_context(chunk, terms)
         data = {"model": self.model_id, "temperature": "0"}
         if self.instruction is not None:
             data["prompt"] = self.instruction
@@ -282,6 +290,39 @@ class LlamaCppSpeech:
             files={"file": _wav(chunk)},
         )
         return Recognition(_text(response))
+
+    def _recognize_with_system_context(
+        self, chunk: AudioChunk, terms: tuple[str, ...]
+    ) -> Recognition:
+        context = self.QWEN_GLOSSARY_PREFIX + json.dumps(terms, ensure_ascii=False) if terms else ""
+        audio = base64.b64encode(chunk.wav()).decode("ascii")
+        response = json_response(
+            self.client,
+            "POST",
+            "http://127.0.0.1:9797/v1/chat/completions",
+            json={
+                "model": self.model_id,
+                "temperature": 0,
+                "messages": [
+                    {"role": "system", "content": context},
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "input_audio", "input_audio": {"data": audio, "format": "wav"}}
+                        ],
+                    },
+                ],
+            },
+        )
+        try:
+            (choice,) = response["choices"]
+            if choice["finish_reason"] == "stop" and isinstance(
+                text := choice["message"]["content"], str
+            ):
+                return Recognition(text)
+        except (KeyError, TypeError, ValueError):
+            pass
+        raise AsrError("provider_response")
 
 
 class WhisperLargeV3:

@@ -30,6 +30,7 @@ from vibechecker_media.gemini_transcribe import GEMINI_CANDIDATE
 from vibechecker_media.release import read_release
 
 from ops.media import asr_whisper_parity as parity
+from ops.media.qwen_alignment_dev import checked_timings
 
 
 def recording(index, *, session=None, speaker=None, **options):
@@ -62,6 +63,48 @@ def lecture_grants(rows):
         for row in rows
         if row.source == "prospective"
     }
+
+
+def test_qwen_system_context_is_restricted_to_development(capsys):
+    with pytest.raises(SystemExit) as denied:
+        main(
+            [
+                "infer",
+                "--inventory",
+                "unused.json",
+                "--audio-root",
+                ".",
+                "--output",
+                "unused",
+                "--candidate",
+                "qwen3-asr-1.7b",
+                "--artifact",
+                "0" * 64,
+                "--domain",
+                "fixture",
+                "--split",
+                "test",
+                "--qwen-system-context",
+            ]
+        )
+    assert denied.value.code == 2
+    assert "qwen_system_context_development_only" in capsys.readouterr().err
+
+
+def test_qwen_estimated_coverage_excludes_zero_width_and_overlapping_intervals():
+    observed = [
+        SimpleNamespace(text="Block diagonal", start_time=0.01, end_time=0.12),
+        SimpleNamespace(text="matrix", start_time=0.12, end_time=0.12),
+    ]
+    result = checked_timings("Block diagonal matrix.", observed, 1)
+    assert result["exact_text_outputs"] and result["normalized_words"] == 3
+    assert result["normalized_words_with_positive_intervals"] == 2
+    assert result["zero_width_intervals"] == 1
+
+    observed[1].start_time = 0.1
+    result = checked_timings("Block diagonal matrix.", observed, 1)
+    assert result["invalid_timeline_outputs"]
+    assert result["normalized_words_with_positive_intervals"] == 0
 
 
 def test_prospective_consent_binds_freeze_and_stops_withdrawn_processing(

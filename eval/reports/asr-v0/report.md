@@ -94,7 +94,7 @@ Cohere Transcribe INT8 processed the same five AppTek development clips. The loc
 
 Canary-Qwen 2.5B Q8_0 returned text for all five AppTek clips. It made 125 word errors across 473 reference words, for 26.43% WER and a pooled 95% speaker-group interval of 18.31–39.49%. The four-thread run used transcribe.cpp 0.4.2 in a network-isolated Linux container. Other runs shared the host, so the measurements describe accuracy on these clips. [Pinned model and reproduction](../../asr/README.md#local-canary-qwen-q8-comparison)
 
-The paired glossary diagnostic measured recall and extra term matches for Granite, Whisper and SOV on 24 authored synthetic clips. The held-out glossary column remains pending. [Glossary diagnostic results](glossary-development.md)
+The paired glossary diagnostic measured recall and extra term matches for Granite, Whisper, SOV and Qwen3 on 24 authored synthetic clips. Qwen3 system context raised exact recall from 40 of 60 to 60 of 60 and reduced WER from 8.63% to 1.18% with zero extra term matches. The pinned Qwen3 aligner separately estimated positive word intervals for 95.51% of plain words and 98.82% of glossary words on those outputs. Held-out glossary evidence and independent timing labels remain pending. [Glossary and alignment results](glossary-development.md)
 
 ## SOV-Transcribe-1 on M6 Metal · 24 November 2026
 
