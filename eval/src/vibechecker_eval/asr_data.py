@@ -26,6 +26,7 @@ SOURCES = (
     "svarah",
     "speechocean762",
     "synthetic-glossary",
+    "synthetic-nonspeech",
     "nptel",
     "coraal-atl",
     "coraal-vld",
@@ -120,6 +121,10 @@ class Recording(Record):
             raise ValueError("expected an empty reference for silence and speech words otherwise")
         if self.kind == "silence" and self.terms:
             raise ValueError("silence cannot have glossary terms")
+        if self.source == "synthetic-nonspeech" and (
+            self.kind != "silence" or not self.development_only or self.allowed_hosted
+        ):
+            raise ValueError("synthetic non-speech is restricted to local silence diagnostics")
         if self.kind == "long" and (
             self.seconds < 1800
             or not self.first_reference.strip()
