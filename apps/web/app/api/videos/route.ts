@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { Storyboard } from "@vibechecker/contracts/storyboard";
-import { StudyDraftRequest, StudyRenderRequest } from "@vibechecker/contracts/study-video";
+import { StudyCapability, StudyDraftRequest, StudyNarrationProvider, StudyRenderRequest } from "@vibechecker/contracts/study-video";
 import { Transcript } from "@vibechecker/contracts/transcription";
 import { z } from "zod";
 import { privateJson, sameOrigin, viewer } from "../../../lib/server/auth";
@@ -20,10 +20,15 @@ const source = z.discriminatedUnion("kind", [
 ]);
 const input = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("draft"), draftId: id, locale: Storyboard.shape.locale, source, ...proof }),
-  StudyRenderRequest.omit({ ownerId: true }).extend({ action: z.literal("render"), ...proof }),
+  StudyRenderRequest.omit({ ownerId: true }).extend({
+    action: z.literal("render"), narrationProvider: StudyNarrationProvider, ...proof,
+  }),
 ]);
 const cursor = z.tuple([studyRow.shape.created_at, id]);
 const refusals = z.enum(["quota_exceeded", "language_unavailable", "draft_exists", "draft_failed", "job_conflict", "invalid_request"]);
+const changedNarrator = z.strictObject({
+  code: z.literal("narration_provider_changed"), capability: StudyCapability,
+});
 
 export async function GET(req: Request) {
   const before = new URL(req.url).searchParams.get("before");
@@ -75,7 +80,9 @@ export async function POST(req: Request) {
       payload = StudyDraftRequest.parse({
         ownerId, draftId: data.draftId, locale: data.locale, source: { kind: ref.kind, text },
       });
-    } else payload = StudyRenderRequest.parse({ ownerId, jobId: data.jobId, storyboard: data.storyboard });
+    } else payload = StudyRenderRequest.parse({
+      ownerId, jobId: data.jobId, storyboard: data.storyboard, narrationProvider: data.narrationProvider,
+    });
     const draft = data.action === "draft";
     const response = await studyInference(
       draft ? studyPath + "/draft" : studyPath,
@@ -89,7 +96,12 @@ export async function POST(req: Request) {
       await response.body?.cancel();
       return privateJson({ jobId: data.jobId }, 202);
     }
-    const parsed = refusals.safeParse((await response.json()).code);
+    const failure = await response.json();
+    if (!draft && response.status === 409) {
+      const changed = changedNarrator.safeParse(failure);
+      if (changed.success) return privateJson(changed.data, 409);
+    }
+    const parsed = refusals.safeParse(failure.code);
     if (parsed.success && [400, 409, 422, 429].includes(response.status)) {
       return privateJson({ code: parsed.data }, response.status);
     }

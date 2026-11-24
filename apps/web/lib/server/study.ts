@@ -1,4 +1,4 @@
-import { StudyFailure } from "@vibechecker/contracts/study-video";
+import { StudyCapability, StudyFailure } from "@vibechecker/contracts/study-video";
 import { z } from "zod";
 import { env, signedHeaders } from "./security";
 import { jobIdSchema } from "./transcriptions";
@@ -21,13 +21,6 @@ const studyObject = studyRow.extend({
   object_key: z.string().regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/[1-3]\.mp4$/).nullable(),
 });
 export type StudyRow = z.infer<typeof studyRow>;
-const capabilities = z.strictObject({
-  locales: z.array(z.enum(["en", "zh-HK"])).min(1).max(2),
-  monthlyDrafts: z.number().int().positive(),
-  monthlyRenders: z.number().int().positive(),
-  provider: z.literal("elevenlabs"),
-});
-export type StudyCapability = z.infer<typeof capabilities>;
 
 export function studyInference(path: string, signal: AbortSignal, body = "") {
   const method = body ? "POST" : "GET";
@@ -42,7 +35,7 @@ export async function studyCapabilities(signal: AbortSignal) {
     const response = await studyInference(
       studyPath + "/capabilities", AbortSignal.any([signal, AbortSignal.timeout(8000)]),
     );
-    if (response.ok) return capabilities.parse(await response.json());
+    if (response.ok) return StudyCapability.parse(await response.json());
     await response.body?.cancel();
   } catch {}
   return null;

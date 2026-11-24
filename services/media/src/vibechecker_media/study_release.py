@@ -26,6 +26,10 @@ class StudyRelease:
     monthly_drafts: int
     monthly_renders: int
 
+    @property
+    def provider(self) -> Literal["elevenlabs", "kokoro"]:
+        return "kokoro" if self.model == KOKORO_MODEL else "elevenlabs"
+
 
 def read_study_release(path: str, asr_path: str) -> StudyRelease:
     try:

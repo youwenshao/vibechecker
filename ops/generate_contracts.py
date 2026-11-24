@@ -14,6 +14,7 @@ for name, package, module in [
     ("AnalyzeRequest", "inference", "request"),
     ("InferenceEvent", "inference", "event"),
     ("Storyboard", "media", "storyboard"),
+    ("StudyCapability", "inference", "study_capability"),
     ("StudyDraftRequest", "inference", "study_draft"),
     ("StudyRenderRequest", "media", "study_render"),
     ("StudyVideoEvent", "inference", "study_event"),

@@ -155,6 +155,11 @@ class Storyboard(BaseModel):
     scenes: list[Scene] = Field(..., max_length=6, min_length=1)
 
 
+class NarrationProvider(StrEnum):
+    elevenlabs = 'elevenlabs'
+    kokoro = 'kokoro'
+
+
 class StudyRenderRequest(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -172,3 +177,4 @@ class StudyRenderRequest(BaseModel):
         pattern='^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
     )
     storyboard: Storyboard
+    narrationProvider: NarrationProvider | None = None

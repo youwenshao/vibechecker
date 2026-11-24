@@ -22,6 +22,7 @@ from vibechecker_media.storyboard import StoryboardError, generate_storyboard
 from vibechecker_media.study_release import StudyRelease, read_study_release
 
 from .auth import Authenticator
+from .generated_study_capability import StudyCapability
 from .generated_study_draft import StudyDraftRequest
 from .generated_study_event import StudyVideoEvent
 from .media import ID, OWNER
@@ -35,6 +36,15 @@ MAX_BODY = 240_000
 
 class StudyUnavailable(Exception):
     """Opaque upstream failure."""
+
+
+def _capabilities(release: StudyRelease) -> dict:
+    return StudyCapability(
+        locales=list(release.locales),
+        monthlyDrafts=release.monthly_drafts,
+        monthlyRenders=release.monthly_renders,
+        provider=release.provider,
+    ).model_dump(mode="json")
 
 
 class StudyStore(Protocol):
@@ -217,15 +227,7 @@ def create_study_app(*, store: StudyStore | None = None, secret: bytes | None = 
         study = app.state.study
         if study is None:
             return _unavailable()
-        release = study.release
-        return _json_response(
-            {
-                "locales": list(release.locales),
-                "monthlyDrafts": release.monthly_drafts,
-                "monthlyRenders": release.monthly_renders,
-                "provider": "elevenlabs",
-            }
-        )
+        return _json_response(_capabilities(study.release))
 
     @app.post(DRAFT)
     async def draft(request: Request):
@@ -262,7 +264,14 @@ def create_study_app(*, store: StudyStore | None = None, secret: bytes | None = 
             data = StudyRenderRequest.model_validate_json(request.state.body, strict=True)
         except ValidationError:
             return _json_response({"code": "invalid_request"}, 400)
-        if data.storyboard.locale not in study.release.locales:
+        release = study.release
+        if data.narrationProvider is None:
+            return _json_response({"code": "invalid_request"}, 400)
+        if data.narrationProvider != release.provider:
+            return _json_response(
+                {"code": "narration_provider_changed", "capability": _capabilities(release)}, 409
+            )
+        if data.storyboard.locale not in release.locales:
             return _json_response({"code": "language_unavailable"}, 400)
         try:
             result = await study.enqueue(data)

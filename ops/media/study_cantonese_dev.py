@@ -155,11 +155,16 @@ def replay(args, storyboard: Storyboard, scripts: list[dict]) -> int:
         cert_chain_pem=args.test_cert.read_text(encoding="utf8"),
         trust_anchors_pem=trust_anchors,
     )
+    release = StudyRelease("tts-cantonese-dev", MODEL, (LOCALE,), 1, 1)
     data = json.dumps(
-        {"ownerId": OWNER, "jobId": JOB, "storyboard": storyboard.model_dump(mode="json")},
+        {
+            "ownerId": OWNER,
+            "jobId": JOB,
+            "storyboard": storyboard.model_dump(mode="json"),
+            "narrationProvider": release.provider,
+        },
         ensure_ascii=False,
     ).encode()
-    release = StudyRelease("tts-cantonese-dev", MODEL, (LOCALE,), 1, 1)
     claim = Claim(
         message_id=1,
         attempt=1,

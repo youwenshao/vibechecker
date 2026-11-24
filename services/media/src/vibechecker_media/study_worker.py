@@ -200,6 +200,7 @@ class StudyWorker:
             request.ownerId != claim.owner_id
             or request.jobId != claim.job_id
             or request.storyboard.locale not in self.release.locales
+            or request.narrationProvider not in (None, self.release.provider)
         ):
             raise ValueError("inconsistent render request")
         return Storyboard.model_validate_json(request.storyboard.model_dump_json(), strict=True)

@@ -3,6 +3,14 @@ import { Storyboard } from "@vibechecker/contracts/storyboard";
 import { TranscriptionJobRequest } from "@vibechecker/contracts/transcription";
 
 const id = TranscriptionJobRequest.shape.jobId;
+export const StudyNarrationProvider = z.enum(["elevenlabs", "kokoro"]);
+export const StudyCapability = z.strictObject({
+  locales: z.array(Storyboard.shape.locale).min(1).max(2),
+  monthlyDrafts: z.number().int().positive(),
+  monthlyRenders: z.number().int().positive(),
+  provider: StudyNarrationProvider,
+});
+export type StudyCapability = z.infer<typeof StudyCapability>;
 
 export const StudyDraftRequest = z.strictObject({
   ownerId: id,
@@ -20,6 +28,8 @@ export const StudyRenderRequest = z.strictObject({
   ownerId: id,
   jobId: id,
   storyboard: Storyboard,
+  // Optional when reading jobs queued before the disclosure was bound to the request.
+  narrationProvider: StudyNarrationProvider.optional(),
 });
 export type StudyRenderRequest = z.infer<typeof StudyRenderRequest>;
 

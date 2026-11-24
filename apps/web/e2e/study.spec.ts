@@ -38,11 +38,16 @@ test("reviews and edits a lecture storyboard, streams progress and downloads as 
   await expect(narration).toHaveValue("Fourier transforms describe frequencies.");
   await narration.fill("Fourier transforms resolve a signal into its frequencies.");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole("button", { name: "Render video" }).click();
+  const render = page.getByRole("button", { name: "Render video" });
+  await expect(render).toBeDisabled();
+  await expect(page.getByText(/ElevenLabs receives the reviewed narration/)).toBeVisible();
+  await page.getByLabel(/I approve this narration processing/).check();
+  await render.click();
   await expect(page.getByRole("status").filter({ hasText: "Synthesizing narration" })).toBeVisible();
   const id = page.url().split("/").at(-1);
   const accepted = await (await request.get(mock + "/study-test/accepted?id=" + id)).json();
   expect(accepted.narration).toBe("Fourier transforms resolve a signal into its frequencies.");
+  expect(accepted.narrator).toBe("elevenlabs");
   await request.post(mock + "/study-test/finish", { data: { id } });
   await expect(page.getByRole("heading", { name: "Your video is ready" })).toBeVisible();
   const completed = await page.request.get("/api/videos/" + id + "/events");
@@ -88,4 +93,39 @@ test("supports the Hong Kong editor and refuses unauthenticated or over-quota dr
   await expect(page.getByRole("heading", { name: "頻率與波形" })).toBeVisible();
   await expect(page.getByLabel("場景 1 旁白")).toHaveValue("正弦波會按固定週期重複。");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("keeps the edited storyboard and requires new consent after a narrator change", async ({ page, request }) => {
+  await signIn(page);
+  await page.goto("/zh-HK/videos");
+  await page.getByLabel("旁白語言").selectOption("en");
+  await page.getByLabel("你想解釋甚麼？").fill("A study topic");
+  await page.getByLabel("我已獲准分享這些材料作上述處理。").check();
+  await page.getByRole("button", { name: "草擬分鏡" }).click();
+  const narration = page.getByLabel("場景 1 旁白");
+  await narration.fill("Processor switch fixture");
+  await expect(narration).toHaveAttribute("lang", "en");
+  await expect(page.getByText(/ElevenLabs 會接收你審閱後的旁白/)).toBeVisible();
+  const consent = page.getByLabel("我同意上述旁白處理方式，並已獲准使用審閱後的文字。");
+  const render = page.getByRole("button", { name: "製作短片", exact: true });
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  const refused = page.waitForResponse((response) => response.url().endsWith("/api/videos") && response.status() === 409);
+  await render.click();
+  const first = (await refused).request().postDataJSON();
+  expect(first.narrationProvider).toBe("elevenlabs");
+  await expect(page.getByRole("alert").filter({ hasText: "旁白處理方式已更改" })).toBeVisible();
+  await expect(page.getByText(/Kokoro 會在我們設於 Modal 的製作系統內/)).toBeVisible();
+  await expect(narration).toHaveValue("Processor switch fixture");
+  await expect(consent).not.toBeChecked();
+  await expect(render).toBeDisabled();
+  expect(await (await request.get(mock + "/study-test/accepted?id=" + first.jobId)).json()).toEqual({});
+  await consent.check();
+  await render.click();
+  await expect(page.getByRole("status").filter({ hasText: "正在合成旁白" })).toBeVisible();
+  expect(page.url()).toBe(origin + "/zh-HK/videos/" + first.jobId);
+  expect(await (await request.get(mock + "/study-test/accepted?id=" + first.jobId)).json()).toEqual({
+    narration: "Processor switch fixture", narrator: "kokoro",
+  });
+  await request.post(mock + "/study-test/finish", { data: { id: first.jobId } });
 });

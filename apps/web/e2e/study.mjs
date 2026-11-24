@@ -5,6 +5,8 @@ const prefix = "/v1/study-videos";
 const jobs = new Map();
 const holds = new Map();
 const downloads = new Map();
+const hostedCapability = { locales: ["en", "zh-HK"], monthlyDrafts: 3, monthlyRenders: 2, provider: "elevenlabs" };
+const kokoroCapability = { locales: ["en"], monthlyDrafts: 3, monthlyRenders: 1, provider: "kokoro" };
 
 export async function handleStudy(req, res, url, bytes, json, input, user) {
   const { pathname, searchParams } = url;
@@ -20,7 +22,7 @@ export async function handleStudy(req, res, url, bytes, json, input, user) {
     ].join("\n")).digest("hex");
     if (req.headers["x-vibe-signature"] !== signature) return reject("invalid_request", 403);
     if (pathname === prefix + "/capabilities") {
-      json({ locales: ["en", "zh-HK"], monthlyDrafts: 3, monthlyRenders: 2, provider: "elevenlabs" });
+      json(hostedCapability);
     } else if (pathname === prefix + "/draft") {
       if (input.source.kind === "topic" && input.source.text === "Out of quota") return reject("quota_exceeded", 429);
       const chinese = input.locale === "zh-HK";
@@ -32,13 +34,20 @@ export async function handleStudy(req, res, url, bytes, json, input, user) {
             family: "sine", scale: 1, shift: 0, offset: 0 } }],
       } });
     } else if (pathname === prefix) {
-      const { jobId, ownerId, storyboard } = input;
+      const { jobId, ownerId, storyboard, narrationProvider } = input;
+      const capability = storyboard.scenes[0].narration === "Processor switch fixture" ? kokoroCapability : hostedCapability;
+      if (narrationProvider !== capability.provider) {
+        res.statusCode = 409;
+        json({ code: "narration_provider_changed", capability });
+        return true;
+      }
+      if (!capability.locales.includes(storyboard.locale)) return reject("language_unavailable", 400);
       const previous = jobs.get(jobId);
       if (previous && previous.owner !== ownerId) return reject("job_conflict", 409);
       if (!previous) jobs.set(jobId, {
         owner: ownerId, id: jobId, status: "queued", duration_ms: null, error_code: null,
         created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
-        object_key: null, narration: storyboard.scenes[0].narration,
+        object_key: null, narration: storyboard.scenes[0].narration, narrator: narrationProvider,
       });
       res.statusCode = 202;
       json({ jobId });
@@ -99,7 +108,8 @@ export async function handleStudy(req, res, url, bytes, json, input, user) {
     holds.get(input.id)?.();
     json(true);
   } else if (pathname === "/study-test/accepted") {
-    json({ narration: jobs.get(searchParams.get("id"))?.narration });
+    const job = jobs.get(searchParams.get("id"));
+    json({ narration: job?.narration, narrator: job?.narrator });
   } else return false;
   return true;
 }

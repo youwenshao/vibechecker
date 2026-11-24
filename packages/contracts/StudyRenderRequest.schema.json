@@ -400,6 +400,13 @@
         "scenes"
       ],
       "additionalProperties": false
+    },
+    "narrationProvider": {
+      "type": "string",
+      "enum": [
+        "elevenlabs",
+        "kokoro"
+      ]
     }
   },
   "required": [

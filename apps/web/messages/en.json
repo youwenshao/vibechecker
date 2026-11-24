@@ -93,7 +93,7 @@
   },
   "policy": {
     "studyTitle": "Study videos",
-    "study": "If you create a study video, DeepSeek receives the topic or source text to draft a storyboard. ElevenLabs receives the narration you review. We encrypt the storyboard while it waits to be rendered. The private MP4 is available for 30 days and you can delete it earlier. Downloads use short-lived signed links.",
+    "study": "If you create a study video, DeepSeek receives the topic or source text to draft a storyboard. If the editor names ElevenLabs, ElevenLabs receives the reviewed narration. If it names Kokoro, our worker on Modal synthesizes the narration. We encrypt the storyboard while it waits to be rendered. The private MP4 is available for 30 days and you can delete it earlier. Downloads use short-lived signed links.",
     "lecturesTitle": "Lecture recordings and transcripts",
     "lectures": "Lecture transcription requires an account and permission to share the recording. Your browser converts the recording to audio. Private Supabase Storage holds the audio until processing finishes, with a 24-hour cleanup window. We keep the transcript, notes and translation encrypted for 180 days. You can renew or delete them in your library. We save job status, duration, provider and cost for service operation and quotas.",
     "lectureProcessors": "The speech-to-text processors configured for uploads are {primary} and {fallback}.",
@@ -230,7 +230,12 @@
     "english": "English",
     "cantonese": "Cantonese",
     "draftNotice": "DeepSeek processes your source text in mainland China and may retain it or use it for training. Saved lectures use the summary and an excerpt of the transcript.",
-    "renderNotice": "ElevenLabs receives the narration below. You can download the captioned MP4 with its AI-narrated label from your account.",
+    "renderNotice": {
+      "elevenlabs": "ElevenLabs receives the reviewed narration. You can download the captioned MP4 with its AI-narrated label from your account.",
+      "kokoro": "Kokoro synthesizes the reviewed narration in our render worker on Modal. You can download the captioned MP4 with its AI-narrated label from your account."
+    },
+    "renderPermission": "I approve this narration processing and have permission to use the reviewed text.",
+    "providerChanged": "Narration processing changed. Review the updated details and confirm again.",
     "draftLimit": "Monthly limit of {count, plural, one {# storyboard draft} other {# storyboard drafts}}.",
     "renderLimit": "Monthly limit of {count, plural, one {# video render} other {# video renders}}.",
     "permission": "I have permission to share this material for processing.",

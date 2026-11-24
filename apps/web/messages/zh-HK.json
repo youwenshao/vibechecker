@@ -93,7 +93,7 @@
   },
   "policy": {
     "studyTitle": "溫習短片",
-    "study": "當你製作溫習短片，DeepSeek 會接收主題或原文以草擬分鏡。ElevenLabs 會接收你審閱後的旁白。等候製作期間，分鏡會加密保存。私人 MP4 可保留 30 日，你亦可提早刪除。下載連結經簽署，並設有短暫的有效期。",
+    "study": "當你製作溫習短片，DeepSeek 會接收主題或原文以草擬分鏡。如果編輯器顯示 ElevenLabs，該服務會接收你審閱後的旁白。如果顯示 Kokoro，我們會在 Modal 的製作系統內合成旁白。等候製作期間，分鏡會加密保存。私人 MP4 可保留 30 日，你亦可提早刪除。下載連結經簽署，並設有短暫的有效期。",
     "lecturesTitle": "講座錄音與逐字稿",
     "lectures": "轉錄講座須登入帳戶，並取得分享錄音的許可。瀏覽器會先將錄影或錄音轉成音訊。音訊存放在 Supabase 的私人儲存空間，處理完成後刪除，清理期限為 24 小時。逐字稿、筆記和翻譯會加密保存 180 日。你可以在講座庫續期或刪除。系統會記錄工作狀態、錄音長度、供應商和成本，以維持服務及管理用量。",
     "lectureProcessors": "目前用於講座轉錄的語音辨識服務為 {primary} 和 {fallback}。",
@@ -230,7 +230,12 @@
     "english": "英文",
     "cantonese": "廣東話",
     "draftNotice": "DeepSeek 在中國內地處理原文，並可能保留文字或用於訓練。選用講座時會使用摘要及部分逐字稿。",
-    "renderNotice": "ElevenLabs 會接收以下旁白。你可以在帳戶下載附有字幕及 AI 旁白標示的 MP4。",
+    "renderNotice": {
+      "elevenlabs": "ElevenLabs 會接收你審閱後的旁白。你可以在帳戶下載附有字幕及 AI 旁白標示的 MP4。",
+      "kokoro": "Kokoro 會在我們設於 Modal 的製作系統內合成你審閱後的旁白。你可以在帳戶下載附有字幕及 AI 旁白標示的 MP4。"
+    },
+    "renderPermission": "我同意上述旁白處理方式，並已獲准使用審閱後的文字。",
+    "providerChanged": "旁白處理方式已更改，請審閱最新資料並再次確認。",
     "draftLimit": "每月最多草擬 {count} 份分鏡。",
     "renderLimit": "每月最多製作 {count} 段短片。",
     "permission": "我已獲准分享這些材料作上述處理。",

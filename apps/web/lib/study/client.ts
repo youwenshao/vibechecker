@@ -1,17 +1,22 @@
-import { StudyVideoEvent } from "@vibechecker/contracts/study-video";
+import { StudyCapability, StudyVideoEvent } from "@vibechecker/contracts/study-video";
 import { readNdjson } from "../ndjson";
 
 const root = "/api/videos";
 
 export class StudyRequestError extends Error {
-  constructor(readonly code: string, readonly status: number) { super("Video request failed"); }
+  constructor(readonly code: string, readonly status: number, readonly capability?: StudyCapability) {
+    super("Video request failed");
+  }
 }
 
 export async function studyRequest<T>(path = "", init?: RequestInit): Promise<T> {
   const response = await fetch(root + path, { ...init, cache: "no-store" });
   if (response.ok) return response.json();
   const failure = await response.json().catch(() => ({}));
-  throw new StudyRequestError(typeof failure.code === "string" ? failure.code : "", response.status);
+  const code = typeof failure.code === "string" ? failure.code : "";
+  const capability = code === "narration_provider_changed" && response.status === 409
+    ? StudyCapability.safeParse(failure.capability).data : undefined;
+  throw new StudyRequestError(code, response.status, capability);
 }
 
 export function studyMutation<T>(method: "POST" | "DELETE", path: string, payload?: unknown, signal?: AbortSignal) {

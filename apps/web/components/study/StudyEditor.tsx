@@ -3,8 +3,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Storyboard, type StudyVisual } from "@vibechecker/contracts/storyboard";
+import type { StudyCapability } from "@vibechecker/contracts/study-video";
 import { LectureRequestError, lectureRequest } from "../../lib/lectures/client";
-import type { StudyCapability } from "../../lib/server/study";
 import type { MediaRow } from "../../lib/server/transcriptions";
 import { StudyRequestError, studyMutation } from "../../lib/study/client";
 import { Icon } from "../Icons";
@@ -32,11 +32,13 @@ function visualDetail(visual: StudyVisual) {
   }
 }
 
-export function StudyEditor({ capability, preferred, onCreated }: {
+export function StudyEditor({ capability: initialCapability, preferred, onCreated }: {
   capability: StudyCapability; preferred: Storyboard["locale"]; onCreated: (id: string) => void;
 }) {
   const t = useTranslations("videos");
   const format = useFormatter();
+  const [updatedCapability, setUpdatedCapability] = useState<StudyCapability>();
+  const capability = updatedCapability ?? initialCapability;
   const [source, setSource] = useState<Source>("topic");
   const [language, setLanguage] = useState(capability.locales.includes(preferred) ? preferred : capability.locales[0]);
   const [topic, setTopic] = useState("");
@@ -92,6 +94,7 @@ export function StudyEditor({ capability, preferred, onCreated }: {
           permission, turnstileToken: token,
         }, controller.signal);
         setBoard(Storyboard.parse(result.storyboard));
+        setPermission(false);
         renderId.current = crypto.randomUUID();
       } else {
         if (!Storyboard.safeParse(board).success) {
@@ -100,15 +103,24 @@ export function StudyEditor({ capability, preferred, onCreated }: {
         }
         setWorking("rendering");
         const result = await studyMutation<{ jobId: string }>("POST", "", {
-          action: "render", jobId: renderId.current, storyboard: board, permission, turnstileToken: token,
+          action: "render", jobId: renderId.current, storyboard: board, narrationProvider: capability.provider,
+          permission, turnstileToken: token,
         }, controller.signal);
         submitted = true;
         onCreated(result.jobId);
       }
     } catch (error) {
-      if (!controller.signal.aborted) setMessage(
-        error instanceof StudyRequestError ? errors[error.code] ?? "requestFailed" : "requestFailed",
-      );
+      if (!controller.signal.aborted) {
+        if (board && error instanceof StudyRequestError && error.capability) {
+          const current = error.capability;
+          setUpdatedCapability(current);
+          setPermission(false);
+          if (!current.locales.includes(language)) setLanguage(current.locales[0]);
+          setMessage(current.locales.includes(board.locale) ? "providerChanged" : "languageUnavailable");
+        } else {
+          setMessage(error instanceof StudyRequestError ? errors[error.code] ?? "requestFailed" : "requestFailed");
+        }
+      }
     } finally {
       if (!controller.signal.aborted && !submitted) {
         setToken("");
@@ -125,11 +137,11 @@ export function StudyEditor({ capability, preferred, onCreated }: {
   }
 
   const available = lectures?.rows.filter(({ status }) => status === "complete") ?? [];
-  const valid = board ? board.scenes.every((scene) => scene.narration.trim())
+  const valid = board ? capability.locales.includes(board.locale) && board.scenes.every((scene) => scene.narration.trim())
     : source === "transcript" ? lecture : source === "topic" ? topic.trim() : sourceText.trim();
   return <form className="lecture-upload" onSubmit={submit}>
     {board ? <section className="lecture-recording">
-      <h2 tabIndex={-1} ref={heading}>{board.title}</h2>
+      <h2 tabIndex={-1} ref={heading} lang={board.locale}>{board.title}</h2>
       <p>{t("review", { seconds: board.scenes.reduce((sum, scene) => sum + scene.seconds, 0) })}</p>
       <ol className="study-scenes">
         {board.scenes.map((scene, index) => <li key={index}>
@@ -137,9 +149,9 @@ export function StudyEditor({ capability, preferred, onCreated }: {
             <h3>{t("scene", { number: index + 1 })}</h3>
             <span className="lecture-badge">{t("visual." + scene.visual.type)} · {t("seconds", { count: scene.seconds })}</span>
           </div>
-          <p>{visualDetail(scene.visual)}</p>
+          <p lang={board.locale}>{visualDetail(scene.visual)}</p>
           <label htmlFor={"narration-" + index}>{t("narration", { number: index + 1 })}</label>
-          <textarea id={"narration-" + index} maxLength={280} rows={3} disabled={Boolean(working)} required
+          <textarea id={"narration-" + index} lang={board.locale} maxLength={280} rows={3} disabled={Boolean(working)} required
             value={scene.narration} onChange={(event) => edit(index, event.target.value)} />
         </li>)}
       </ol>
@@ -185,13 +197,13 @@ export function StudyEditor({ capability, preferred, onCreated }: {
     </section>}
 
     <div className="lecture-submit">
-      <p>{t(board ? "renderNotice" : "draftNotice")}</p>
+      <p>{t(board ? `renderNotice.${capability.provider}` : "draftNotice")}</p>
       <p className="lecture-caption">{t(board ? "renderLimit" : "draftLimit", {
         count: board ? capability.monthlyRenders : capability.monthlyDrafts,
       })}</p>
       <label className="lecture-check">
         <input type="checkbox" required checked={permission} disabled={Boolean(working)}
-          onChange={(event) => setPermission(event.target.checked)} />{t("permission")}
+          onChange={(event) => setPermission(event.target.checked)} />{t(board ? "renderPermission" : "permission")}
       </label>
       {permission && <Verification key={challenge} mode="study_videos" onToken={setToken} />}
       <button type="submit" className="btn btn-primary" disabled={!valid || !permission || !token || Boolean(working)}>

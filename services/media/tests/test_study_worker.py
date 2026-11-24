@@ -107,6 +107,42 @@ def test_worker_encrypts_input_and_never_accepts_a_stale_upload(monkeypatch, acc
     assert cleanups == ([] if accepted else [claim.object_key])
 
 
+def test_worker_refuses_an_envelope_bound_to_another_narrator():
+    data = {"ownerId": OWNER, "jobId": JOB, "storyboard": BOARD, "narrationProvider": "kokoro"}
+    claim = study_worker.Claim(
+        message_id=2,
+        attempt=1,
+        job_id=JOB,
+        owner_id=OWNER,
+        release_version="tts-test",
+        envelope=seal_media(json.dumps(data).encode(), KEY, OWNER, JOB, "study-render"),
+    )
+    attempts, outcomes = [], []
+
+    class Queue:
+        def claim(self):
+            return claim
+
+        def finish(self, _claim, *, error):
+            outcomes.append(error)
+            return True
+
+    class Narration:
+        def synthesize(self, text, *, locale):
+            attempts.append(locale)
+
+    worker = study_worker.StudyWorker(
+        Queue(),
+        StudyRelease("tts-test", "eleven_v4", ("en",), 1, 1),
+        KEY,
+        Narration(),
+        (),
+        None,
+    )
+    assert worker.run_one() == "failed"
+    assert attempts == [] and outcomes == ["render_failed"]
+
+
 @pytest.mark.parametrize(
     "provider,model,voice_id,provenance",
     [

@@ -38,6 +38,7 @@ def test_study_service_scopes_drafts_quota_render_and_progress():
     class Store:
         release = StudyRelease("tts-test", "eleven_v4", ("en",), 2, 3)
         reservations = 0
+        renders = 0
 
         async def reserve(self, request):
             assert request.ownerId == OWNER
@@ -51,6 +52,8 @@ def test_study_service_scopes_drafts_quota_render_and_progress():
         async def enqueue(self, request):
             assert request.ownerId == OWNER and request.jobId == JOB
             assert request.storyboard.scenes[0].narration == "Reviewed text"
+            assert request.narrationProvider == "kokoro"
+            self.renders += 1
             return "queued"
 
         async def status(self, job, owner):
@@ -58,7 +61,8 @@ def test_study_service_scopes_drafts_quota_render_and_progress():
                 return {"status": "complete", "private_result": "Protected fixture"}
             return None
 
-    with TestClient(create_study_app(store=Store(), secret=SECRET)) as client:
+    store = Store()
+    with TestClient(create_study_app(store=store, secret=SECRET)) as client:
 
         def post(path, content):
             body = json.dumps(content).encode()
@@ -69,7 +73,12 @@ def test_study_service_scopes_drafts_quota_render_and_progress():
         def get(path):
             return client.get(path, headers=signed_headers(SECRET, "GET", path, b""))
 
-        assert get(CAPABILITIES).json()["monthlyRenders"] == 3
+        assert get(CAPABILITIES).json() == {
+            "locales": ["en"],
+            "monthlyDrafts": 2,
+            "monthlyRenders": 3,
+            "provider": "elevenlabs",
+        }
         inputs = {
             "ownerId": OWNER,
             "draftId": JOB,
@@ -78,10 +87,22 @@ def test_study_service_scopes_drafts_quota_render_and_progress():
         assert post(DRAFT, {**inputs, "locale": "zh-HK"}).status_code == 400
         assert post(DRAFT, {**inputs, "locale": "en"}).json() == {"storyboard": BOARD}
         assert post(DRAFT, {**inputs, "locale": "en"}).status_code == 429
-        assert (
-            post(COLLECTION, {"ownerId": OWNER, "jobId": JOB, "storyboard": BOARD}).status_code
-            == 202
-        )
+        render = {"ownerId": OWNER, "jobId": JOB, "storyboard": BOARD}
+        assert post(COLLECTION, render).status_code == 400
+        store.release = StudyRelease("tts-kokoro", "kokoro-onnx-int8", ("en",), 3, 4)
+        changed = post(COLLECTION, {**render, "narrationProvider": "elevenlabs"})
+        assert changed.status_code == 409
+        capability = {
+            "locales": ["en"],
+            "monthlyDrafts": 3,
+            "monthlyRenders": 4,
+            "provider": "kokoro",
+        }
+        assert changed.json() == {"code": "narration_provider_changed", "capability": capability}
+        assert get(CAPABILITIES).json() == capability
+        assert store.renders == 0
+        assert post(COLLECTION, {**render, "narrationProvider": "kokoro"}).status_code == 202
+        assert store.renders == 1
         path = f"{COLLECTION}/{JOB}/events?owner="
         assert get(path + OTHER).status_code == 404
         assert (
