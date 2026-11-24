@@ -23,6 +23,8 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 
 Nova-3 now has a version-checked adapter in the evaluation runner and lecture worker. The public catalog confirmed the pinned English batch revision. Fixtures exercised both glossary arms and native word timings. The account credential could read its project and received HTTP 403 when checking credits, so the adapter has no live recognition measurements. [Configuration and reproduction](../../asr/README.md#deepgram-nova-3)
 
+The Soniox project catalog returned `stt-async-v6` on 24 November 2026. The project key received HTTP 403 when reading the organization balance. The evaluator used local fixtures to verify glossary requests, token timing, and deletion of both resources. No audio was uploaded to Soniox. [Configuration and reproduction](../../asr/README.md#soniox-async-v6)
+
 ## Development WER by accent
 
 | Candidate | Chinese | Indian | Scottish | Southern US | General American |

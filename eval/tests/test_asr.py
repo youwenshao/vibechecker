@@ -239,6 +239,23 @@ def test_nova3_cli_checks_consent_and_stops_a_drifted_run(tmp_path, monkeypatch)
     assert arms == [[]] and asr._inputs(drifted)[1] == {}
 
 
+@pytest.mark.parametrize("code", ["provider_cleanup_pending", "provider_creation_uncertain"])
+def test_evaluator_stops_creating_resources_when_provider_state_is_uncertain(
+    tmp_path, monkeypatch, code
+):
+    requests = []
+
+    def recognition(_provider, path, _terms, **_options):
+        requests.append(path)
+        raise AsrError(code)
+
+    monkeypatch.setattr(asr, "recognize_recording", recognition)
+    selected = [(recording(i, terms=["basis"]), tmp_path / f"{i}.wav") for i in (1, 2)]
+    provider = SimpleNamespace(supports_glossary=True)
+    assert asr._run_predictions(provider, selected, set(), tmp_path / "predictions.jsonl") == 1
+    assert requests == [selected[0][1]]
+
+
 def test_long_recording_cannot_match_two_anchors_with_one_word():
     row = recording(
         1,

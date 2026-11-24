@@ -72,7 +72,7 @@ The output pairs 16 kHz mono WAVs with the publisher's text and clip boundaries 
 
 ## Record model evidence
 
-`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
+`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `soniox-async-v6`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
@@ -107,6 +107,21 @@ $artifact = (Get-FileHash $config).Hash.ToLowerInvariant()
 uv run python -m vibechecker_eval.asr infer --candidate nova-3 --zero-retention --domain deepgram `
   --runtime-config $config --artifact $artifact --inventory eval/data/asr/frozen.json `
   --audio-root eval/data/asr --output eval/data/asr/nova-3-dev
+```
+
+### Soniox async v6
+
+The evaluator freezes `stt-async-v6` and the global API endpoint, sends the shared WAV chunks with English language hints in strict mode, and verifies the model and file IDs on job replies. The biased arm uses `context.terms`. Word intervals span the original subword timings when the tokens align to the returned transcript. Timing coverage excludes phrases that have one shared token interval across multiple words. [Async API](https://docs.soniox.com/stt/async/async-transcription) · [Token timestamps](https://docs.soniox.com/stt/concepts/timestamps) · [Glossary context](https://docs.soniox.com/stt/concepts/context)
+
+Soniox keeps the upload and transcription as separate resources. The adapter deletes both identified resources before accepting a result and ends the run if creation is uncertain or cleanup cannot be confirmed. For an interrupted request, reconcile files and transcriptions in the evaluation project before retrying. The API can retain async resources for up to 30 days. The serving profile remains pending verified cleanup recovery and retention terms. [Async retention](https://docs.soniox.com/security-and-privacy) · [Transcription deletion](https://docs.soniox.com/api-reference/stt/transcriptions/delete_transcription)
+
+```powershell
+$config = 'eval/data/asr/soniox-async-v6-runtime.json'
+uv run python -m vibechecker_eval.asr_runtime --candidate soniox-async-v6 --output $config
+$artifact = (Get-FileHash $config).Hash.ToLowerInvariant()
+uv run python -m vibechecker_eval.asr infer --candidate soniox-async-v6 --domain soniox `
+  --runtime-config $config --artifact $artifact --inventory eval/data/asr/frozen.json `
+  --audio-root eval/data/asr --output eval/data/asr/soniox-async-v6-dev
 ```
 
 ### Compare upload preparation across hosts

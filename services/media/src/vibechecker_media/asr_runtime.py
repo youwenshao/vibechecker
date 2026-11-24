@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from . import asr, audio
 from .deepgram import NOVA_3_REVISION, Nova3
+from .soniox import SONIOX_REVISION, SonioxAsyncV6
 
 
 def sha256(path: Path) -> str:
@@ -27,6 +28,7 @@ MODELS = {
     "scribe-v3": asr.Scribe,
     "assemblyai-stt-3.7": asr.AssemblyAsr,
     "nova-3": Nova3,
+    "soniox-async-v6": SonioxAsyncV6,
     "whisper-large-v3": asr.WhisperLargeV3,
     "parakeet-tdt-0.6b-v2": asr.ParakeetTdtV2,
 }
@@ -52,14 +54,21 @@ _PACKAGES = {
     "scribe-v3": ("httpx",),
     "assemblyai-stt-3.7": ("httpx",),
     "nova-3": ("httpx",),
+    "soniox-async-v6": ("httpx",),
 }
+_PROVIDER_REVISIONS = {"nova-3": NOVA_3_REVISION, "soniox-async-v6": SONIOX_REVISION}
 
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True, strict=True)
 
     candidate: Literal[
-        "scribe-v3", "assemblyai-stt-3.7", "nova-3", "whisper-large-v3", "parakeet-tdt-0.6b-v2"
+        "scribe-v3",
+        "assemblyai-stt-3.7",
+        "nova-3",
+        "soniox-async-v6",
+        "whisper-large-v3",
+        "parakeet-tdt-0.6b-v2",
     ]
     device: Literal["cpu", "cuda"] = "cpu"
     precision: Literal["int8", "float16", "int8_float16"] = "int8"
@@ -101,8 +110,9 @@ def capture(settings: Settings, model_dir: Path | None) -> dict:
     except (OSError, ImportError, IndexError, subprocess.SubprocessError):
         raise ValueError("ASR decoder or runtime is unavailable") from None
     adapter_hash = sha256(Path(inspect.getfile(MODELS[name])))
-    if name == "nova-3":
-        # The separate adapter uses ASR parsing helpers in addition to its own source.
+    revision = _PROVIDER_REVISIONS.get(name)
+    if revision is not None:
+        # These adapters share request parsing and recognition types with the main ASR module.
         shared_hash = sha256(Path(inspect.getfile(asr)))
         adapter_hash = hash_bytes(bytes.fromhex(adapter_hash + shared_hash)).hexdigest()
     return {
@@ -115,7 +125,7 @@ def capture(settings: Settings, model_dir: Path | None) -> dict:
         "weights": {file: sha256(model_dir / file) for file in files} if model_dir else {},
         "runtime": runtimes,
         "decoder": decoder,
-        **({"provider_revision": NOVA_3_REVISION.copy()} if name == "nova-3" else {}),
+        **({"provider_revision": revision.copy()} if revision is not None else {}),
     }
 
 
@@ -152,10 +162,14 @@ def parse_snapshot(payload: bytes) -> tuple[Settings, dict]:
         raise ValueError("incomplete ASR runtime settings")
     name = settings.candidate
     fields = {"protocol", "settings", "implementation", "weights", "runtime", "decoder"}
-    if name == "nova-3":
+    if revision := _PROVIDER_REVISIONS.get(name):
         fields.add("provider_revision")
-        if document.get("provider_revision") != NOVA_3_REVISION or not settings.zero_retention:
-            raise ValueError("Nova-3 revision or retention differs from the frozen configuration")
+        if document.get("provider_revision") != revision or settings.zero_retention != (
+            name == "nova-3"
+        ):
+            raise ValueError(
+                "ASR provider revision or retention differs from the frozen configuration"
+            )
     if document.keys() != fields:
         raise ValueError("invalid ASR runtime configuration")
     for field, keys, pattern in (

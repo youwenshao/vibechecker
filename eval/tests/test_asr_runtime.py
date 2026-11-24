@@ -5,6 +5,7 @@ import pytest
 from vibechecker_eval.registry import sha256
 from vibechecker_media import asr_runtime
 from vibechecker_media.deepgram import NOVA_3_REVISION
+from vibechecker_media.soniox import SONIOX_REVISION
 
 
 def test_verified_runtime_checks_the_config_and_each_installed_weight(tmp_path, monkeypatch):
@@ -42,5 +43,21 @@ def test_nova3_snapshot_requires_revision_and_opt_out(monkeypatch):
     with pytest.raises(ValueError, match="settings"):
         asr_runtime.capture(asr_runtime.Settings(candidate="nova-3"), None)
     snapshot["provider_revision"]["uuid"] = "different"
+    with pytest.raises(ValueError, match="revision or retention"):
+        asr_runtime.parse_snapshot(json.dumps(snapshot).encode())
+
+
+def test_soniox_snapshot_preserves_async_storage_and_evaluator_profile(monkeypatch):
+    monkeypatch.setattr(asr_runtime, "version", lambda _package: "test")
+    monkeypatch.setattr(
+        asr_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    settings = asr_runtime.Settings(candidate="soniox-async-v6")
+    snapshot = asr_runtime.capture(settings, None)
+    assert snapshot["provider_revision"] == SONIOX_REVISION
+    assert asr_runtime.parse_snapshot(json.dumps(snapshot).encode())[0] == settings
+    assert asr_runtime.serving_profile(settings) is None
+
+    snapshot["settings"]["zero_retention"] = True
     with pytest.raises(ValueError, match="revision or retention"):
         asr_runtime.parse_snapshot(json.dumps(snapshot).encode())
