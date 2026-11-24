@@ -37,6 +37,18 @@ uv run python ops/media/vctk_review.py eval/data/asr-corpora/vctk eval/data/asr-
 
 The command produces `review.json` and the local WAV files. Use the published prompt as a starting point for listening to each clip. Record a reviewer identifier and the verbatim reference for usable clips. The review file becomes an evaluation intake only after curator approval, verification of cross-source speaker links, and a protocol revision admitting the source. Recalculate the word coverage from the reviewed references before freezing.
 
+## EdAcc conversational reference review
+
+The EdAcc intake reads the original publisher's test annotations from the first 8 MiB of the release archive. It reads speaker labels and reference text from the pinned Hugging Face Parquet files without fetching their audio columns. It joins the publisher's timed turns to the mirror and links physical recordings that share either participant. The publisher's validation split contributes to the metadata audit. Audio staging uses only the publisher's test turns. [Source terms and coverage](LICENSES.md#edacc-conversational-reference-audit)
+
+```powershell
+uv run --with pyarrow==26.0.1 python ops/media/edacc_review.py eval/data/asr-corpora/edacc-v1.0-pinned capture
+uv run python ops/media/edacc_review.py eval/data/asr-corpora/edacc-v1.0-pinned screen
+uv run python ops/media/edacc_review.py eval/data/asr-corpora/edacc-v1.0-pinned stage eval/data/asr-edacc-review
+```
+
+Staging fetches the selected viewer WAVs after matching speaker, exact mirror text and accent to the pinned metadata. It checks duration against the publisher timing and records source and converted WAV hashes. Listen to each cut, verify its speaker and verbatim text, and record the reviewer and corrected reference in `review.json`. Verify identities across sources and resolve the Mainstream US English label before admitting material to a revised protocol. The review files carry no hosted permissions and are kept under ignored `eval/data`.
+
 ## Southern US reference review
 
 The DASS2019 intake checks the original University of Georgia reel transcripts for single-informant turns with 4 or more normalized words and durations of 1.5–30 seconds. It excludes overlap, doubtful text and other marked turns. For each speaker, it takes the first 340 or more eligible words from the first suitable reel. The published transcripts are manual and time-aligned at turn level. [Publisher files and use terms](https://www.lap.uga.edu/Projects/DASS2019/readme_DASS2019.txt)

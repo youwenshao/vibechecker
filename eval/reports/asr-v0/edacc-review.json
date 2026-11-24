@@ -1,0 +1,77 @@
+{
+  "protocol": "RFC-007",
+  "source": "edinburghcstr/edacc",
+  "revision": "d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66",
+  "publisher_prefix_sha256": "6f493e252aa05b362f23acecd53fd07315e0b49e99c3969842103ecca6226963",
+  "metadata_receipt_sha256": "7704f47dfdfa69723e0b1f892a47706c22284974bdedd59f14dd918648a87168",
+  "metadata_bytes_transferred": 2117748,
+  "publisher_test_recordings": 40,
+  "publisher_test_connected_groups": 30,
+  "publisher_cross_split_speaker_ids": 0,
+  "publisher_test_speakers_in_multiple_recordings": 18,
+  "publisher_test_rows": 9289,
+  "exact_normalized_mirror_matches": 8886,
+  "raw_control_labels_exact_general_american": 0,
+  "screen_exclusions": {
+    "overlapping_other_speaker": 473,
+    "duration_or_words": 753,
+    "publisher_excluded": 17,
+    "transcriber_tags": 111
+  },
+  "accents": {
+    "Chinese": {
+      "mirror_pair_tags": 3,
+      "publisher_test_connected_groups": 2,
+      "groups_with_340_screened_words": 2,
+      "screened_words": 1106,
+      "screened_turns": 48,
+      "staged_clips": 31,
+      "staged_reference_words": 697,
+      "staged_seconds": 279.59
+    },
+    "Indian English": {
+      "mirror_pair_tags": 4,
+      "publisher_test_connected_groups": 3,
+      "groups_with_340_screened_words": 2,
+      "screened_words": 3770,
+      "screened_turns": 220,
+      "staged_clips": 43,
+      "staged_reference_words": 703,
+      "staged_seconds": 231.58
+    },
+    "Mainstream US English": {
+      "mirror_pair_tags": 16,
+      "publisher_test_connected_groups": 8,
+      "groups_with_340_screened_words": 4,
+      "screened_words": 3346,
+      "screened_turns": 159,
+      "staged_clips": 65,
+      "staged_reference_words": 1465,
+      "staged_seconds": 507.15
+    },
+    "Scottish English": {
+      "mirror_pair_tags": 2,
+      "publisher_test_connected_groups": 1,
+      "groups_with_340_screened_words": 1,
+      "screened_words": 1305,
+      "screened_turns": 69,
+      "staged_clips": 17,
+      "staged_reference_words": 347,
+      "staged_seconds": 102.35
+    }
+  },
+  "planned_review_clips": 156,
+  "planned_review_seconds": 1120.67,
+  "staged_clips": 156,
+  "staged_independent_groups": 9,
+  "staged_seconds": 1120.67,
+  "staged_reference_words": 3212,
+  "publisher_archive_prefix_bytes": 8388608,
+  "viewer_clip_bytes_transferred": 71729748,
+  "review_manifest_sha256": "5c13918d0ce67613d1f212a4c07e24d4bdd671a315d5fa4af72ac1a5b630d22f",
+  "ffmpeg_version": "9.0.2",
+  "max_duration_delta_pcm_frames": 1,
+  "reviewed_clips": 0,
+  "frozen_split_assignments": 0,
+  "recognition_runs": 0
+}

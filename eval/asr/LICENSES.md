@@ -6,7 +6,7 @@ Initial source review on 24 November 2026. Pin the acquired revision and SHA-256
 |---|---|---|
 | [L2-ARCTIC](https://psi.engr.tamu.edu/l2-arctic-corpus/) | Mandarin L1 English, short read speech | CC BY-NC 4.0. Hold for legal confirmation of the planned commercial-product evaluation and hosted processing. Only four Mandarin speakers. |
 | [AppTek Call-Center Dialogues](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues) | Chinese, Indian, Scottish, Southern US and General American, using the published accent tags | CC BY-SA 4.0. Preserve session pairing in the partition and use publisher metadata for label inclusion. Confirm permitted hosted handling against each processor's terms. |
-| [EdAcc](https://groups.inf.ed.ac.uk/edacc/) | Chinese and Scottish, where documented | Publisher lists CC BY-SA. Record exact pinned release terms and group both participants in each conversation. |
+| [EdAcc](https://datashare.ed.ac.uk/items/355c07b4-500d-4e80-8f12-225e646293c9/full) | Chinese, Indian and Scottish conversational English, with a Mainstream US control candidate | The publisher's v1.0 uses CC BY-SA 4.0. Use the linguist's accent labels for screening and link recordings with either speaker in common. Candidate for local review. |
 | [Svarah](https://huggingface.co/datasets/ai4bharat/Svarah) | Indian English | CC BY 4.0. Dataset files require acceptance of the publisher's gated access conditions. Preserve source speaker IDs and include both spoken styles where permitted. |
 | [Voice Arena Monsoon en-IN](https://huggingface.co/datasets/VoiceArena/MonsoonASR-Open-ASR-leaderboard-en-IN) | Indian English, spontaneous single-channel conversation excerpts | CC BY 4.0. Public speaker identifiers and references. Candidate source pending confirmation of links between clips from the same underlying calls. |
 | [Speechocean762](https://www.openslr.org/101/) | Mandarin-L1 adult read English | CC BY 4.0. Local development admission only. Source references are reading prompts. |
@@ -49,17 +49,32 @@ On 24 November 2026, all five accent metadata files were loaded from the pinned 
 
 The calls add reference words and coverage across scenarios. The independent group deficit requires other admitted sources under the frozen protocol. [Pinned AppTek corpus](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues/tree/82a72903da3c868604f6dc20ddc8788b25ed4f86)
 
-The official EdAcc dataset viewer adds three paired sessions tagged Chinese and two tagged Scottish English across the publisher's validation and test splits. These are counts of candidate sessions before joining with the other sources and applying RFC-007's own split. The AppTek and EdAcc totals together are too small to yield eight held-out groups for either accent at 30%. The viewer also lists 16 paired sessions under Mainstream US English. A curator still needs to verify compatibility with the General American control definition. [EdAcc dataset card and accent fields](https://huggingface.co/datasets/edinburghcstr/edacc/blob/d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66/README.md)
-
-Even if all 16 Mainstream US EdAcc sessions are compatible and independent of the seven full-source AppTek control groups, 23 groups yield seven held out under the preregistered rounding rule. The Common Voice 26.0 US packages label clips `United States English` without a finer accent distinction. That field alone does not establish General American accent. [Common Voice US subset and metadata](https://mozilladatacollective.com/datasets/cmrt70j4z001qmm07nvfsmgmr)
+The Common Voice 26.0 US packages use the broad `United States English` label. Establishing General American compatibility requires finer speaker metadata. [Common Voice US subset and metadata](https://mozilladatacollective.com/datasets/cmrt70j4z001qmm07nvfsmgmr)
 
 Silencio's public English accent dataset viewer returned 16 clips from nine speaker IDs with a General American self-label. The metadata totals 926.7 seconds and 2,054 normalized reading-prompt words, with zero transcripts. The publisher explicitly requires a separate license for commercial-product benchmarking. This review accessed metadata only and added zero eligible control groups. [Pinned Silencio dataset and terms](https://huggingface.co/datasets/SilencioNetwork/english-accents-speech/blob/7ff9a4945c52d2ea117dcf7fa31e1890b91c812f/README.md#license)
 
 The original Speechocean762 release is CC BY 4.0. Matching the publisher's `spk2age` and `utt2spk` tables across both source partitions found 128 speakers age 18 or older and 2,560 recorded utterances in that age range. The publisher designed the corpus for pronunciation scoring. Its prompts are useful for a read-English diagnostic and require a verbatim reference review before any held-out use. RFC 007 revision 1 admits the sampled adult audio only for local development. [Original release](https://www.openslr.org/101/)
 
-The original VCTK 0.92 archive lists 19 adult speakers labeled Scottish and 7,611 pairs of microphone 1 audio and prompt filenames. The publisher's `speaker-info.txt` has SHA-256 `ee6447edab776828e0c2e726c04a4965c4602c32047b14fac2f5294d18728eee`. If all groups are admitted and confirmed disjoint, the 19 speakers, five eligible AppTek groups and two EdAcc sessions give a projected eight held-out groups at the preregistered split. [Publisher record and archive](https://datashare.ed.ac.uk/items/30e7453c-9ea8-48b4-8e18-f96d0dc62928)
+The original VCTK 0.92 archive lists 19 adult speakers labeled Scottish and 7,611 pairs of microphone 1 audio and prompt filenames. The publisher's `speaker-info.txt` has SHA-256 `ee6447edab776828e0c2e726c04a4965c4602c32047b14fac2f5294d18728eee`. If all groups are admitted and confirmed disjoint, the 19 speakers, five eligible AppTek groups and one screened EdAcc group give a projected eight held-out groups at the preregistered split. [Publisher record and archive](https://datashare.ed.ac.uk/items/30e7453c-9ea8-48b4-8e18-f96d0dc62928)
 
 The local review intake excluded 24 widely shared prompt types and staged 875 clips with 875 distinct prompts, 6,149 normalized prompt words and 45 minutes 46 seconds of audio. All 19 speakers have at least 320 prompt words. The staged WAV format, audio checksums and unique prompts were checked for every clip. Bounded downloads cached 400 MiB of the original archive. The unreviewed manifest SHA-256 is `cb3834390329d713c1794aefcdf431e9fcc199d6d571f5fa2dce0904aa919d27`. Reference review and cross-source speaker checks remain pending. [Intake reproduction](README.md#scottish-reference-review)
+
+## EdAcc conversational reference audit
+
+The University of Edinburgh's original v1.0 test annotations join 9,289 timestamped turns to 40 recording IDs. Eighteen speakers occur on multiple recordings. Linking those sessions leaves 30 independent groups. All test speakers match the pinned Hugging Face rows in publisher order and 8,886 turn references agree under the RFC-007 normalizer. The publisher's test and validation splits share zero exact speaker IDs. [Publisher annotations](https://datashare.ed.ac.uk/server/api/core/bitstreams/23371402-f1d6-46f3-b5d8-9104f207f83a/content) · [Pinned mirror](https://huggingface.co/datasets/edinburghcstr/edacc/tree/d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66)
+
+The screen keeps turns spanning 1.5–30 seconds with at least four normalized words, matching reference text and no transcript markup, publisher exclusion flag or overlap with another annotated speaker. It selects turns in publisher order until each eligible group has at least 340 reference words for its accent. These counts precede listening and the project split. [Intake reproduction](README.md#edacc-conversational-reference-review)
+
+| Publisher accent | Mirror pair tags across validation and test | Linked test groups | Linked test groups with ≥340 screened words |
+| --- | ---: | ---: | ---: |
+| Chinese | 3 | 2 | 2 |
+| Indian English | 4 | 3 | 2 |
+| Mainstream US English | 16 | 8 | 4 |
+| Scottish English | 2 | 1 | 1 |
+
+The mirror has 17 speaker IDs with the linguist's Mainstream US English label. Zero of their self-labels exactly match “General American” or “General American English.” Even treating all 16 pair tags as compatible independent groups and adding the seven full-source AppTek groups would yield seven held-out groups at 30%, before any development exclusions. The staged control candidates keep their publisher label and require curator confirmation. [EdAcc accent definitions](https://huggingface.co/datasets/edinburghcstr/edacc/blob/d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66/README.md) · [Aggregate audit](../reports/asr-v0/edacc-review.json)
+
+The local intake contains 156 clips, 3,212 reference words and 18 minutes 41 seconds of audio across nine independent groups. Every WAV checksum and publisher duration was rechecked, with a maximum difference of one 16 kHz sample. The source and converted audio hashes are in the ignored manifest. Listening review, cross-source links and admission are pending. [Aggregate audit](../reports/asr-v0/edacc-review.json)
 
 ## CORAAL metadata and transcript audit
 
