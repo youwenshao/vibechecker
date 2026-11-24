@@ -12,7 +12,7 @@ from vibechecker_eval.asr_data import (
     assign_splits,
     validate_splits,
 )
-from vibechecker_eval.asr_metrics import score, wer
+from vibechecker_eval.asr_metrics import long_form, score, wer
 from vibechecker_eval.registry import sha256
 from vibechecker_media.asr import AsrError
 from vibechecker_media.release import read_release
@@ -143,6 +143,79 @@ def test_missing_held_out_data_cannot_pass_and_report_does_not_contain_text():
     assert result["passed"] is False
     assert result["missing_predictions"] == {"plain": 1, "glossary": 1}
     assert "private synthetic reference" not in json.dumps(result)
+
+
+def test_long_recording_cannot_match_two_anchors_with_one_word():
+    row = recording(
+        1,
+        source="nptel",
+        kind="long",
+        split="test",
+        seconds=7200,
+        reference="coil coil stable",
+        first_reference="coil coil",
+        last_reference="stable",
+        anchors=[
+            {"text": "coil", "start_ms": 100, "end_ms": 200},
+            {"text": "coil", "start_ms": 500, "end_ms": 650},
+            {"text": "stable", "start_ms": 7_195_000, "end_ms": 7_196_000},
+        ],
+    )
+    words = [
+        {"text": "Coil.", "start_ms": 300, "end_ms": 400},
+        {"text": "stable", "start_ms": 7_197_000, "end_ms": 7_198_000},
+    ]
+    prediction = Prediction(id=row.id, seconds=100, text="coil stable", words=words)
+    result = long_form([row], {(row.id, "plain"): prediction})["nptel"]
+    assert result["anchors"] == 3
+    assert result["accurate_anchors"] == 2
+    assert result["anchor_accuracy"] == 2 / 3
+
+
+def test_report_requires_frozen_inventory_digest_for_held_out_predictions(tmp_path, monkeypatch):
+    monkeypatch.setattr(asr, "PRIVATE", tmp_path)
+    row = recording(1, split="test", allowed_hosted=["scribe-v3"])
+    manifest = tmp_path / "frozen.json"
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    config_path = tmp_path / "candidate.json"
+    predictions = tmp_path / "predictions.jsonl"
+    predictions.write_text(
+        Prediction(id=row.id, text=row.reference, seconds=1).model_dump_json() + "\n",
+        encoding="utf8",
+    )
+    config = Candidate(
+        id="scribe-v3",
+        artifact="a" * 64,
+        domain="elevenlabs",
+        glossary=True,
+        predictions_file=sha256(predictions),
+    )
+    shortlist = tmp_path / "shortlist.json"
+    shortlist.write_text(
+        json.dumps(
+            {"inventory_sha256": sha256(manifest), "artifacts": {config.id: config.artifact}}
+        ),
+        encoding="utf8",
+    )
+    args = [
+        "report",
+        "--inventory",
+        str(manifest),
+        "--shortlist",
+        str(shortlist),
+        "--predictions",
+        str(tmp_path),
+        "--reports",
+        str(tmp_path / "reports"),
+    ]
+    config_path.write_text(config.model_dump_json(), encoding="utf8")
+    with pytest.raises(SystemExit) as invalid:
+        main(args)
+    assert invalid.value.code == 2
+
+    config.inventory_sha256 = sha256(manifest)
+    config_path.write_text(config.model_dump_json(), encoding="utf8")
+    assert main(args) == 0
 
 
 def test_development_glossary_reports_recall_and_foil_insertions():

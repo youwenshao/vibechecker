@@ -100,6 +100,8 @@ The TIE Shorts intake staged 108 NPTEL technical lecture clips linked to histori
 
 A 107.5-minute NIST technical webinar and both published 15-minute caption windows are staged locally for long-recording reference review. Its 2,176 timed captions provide a starting point for alignment. The release drift gate still requires verified verbatim references and word anchors. No ASR runs used these windows. [Public long-recording sources](../../asr/LICENSES.md#public-long-recordings-with-publisher-transcripts)
 
+The NIST Handbook 133 technical webinar provides 127 minutes and 40 seconds of continuous training audio. The intake staged an exact two-hour mono Opus upload, the full 16 kHz mono PCM, and two 15-minute WAVs with the publisher's caption spans. This source can support a serving-duration trial after admission. Verbatim reference and word-anchor review is pending. [Source and rights](../../asr/LICENSES.md#nist-handbook-133-technical-lecture) · [Aggregate intake](nist-handbook-133-review.json)
+
 The Earnings22 intake adds one continuous 123-minute reference-review candidate. Both 15-minute windows have been cut from the same decoded PCM clock and checked for exact duration. The human reference and the separate machine alignment are staged for listening review. Audio rights, reviewed word anchors and release runtime measurements remain pending. [Earnings22 source audit](../../asr/LICENSES.md#earnings22-two-hour-review-intake)
 
 ## Checkpoint requirements for the remaining large models

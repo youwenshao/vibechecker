@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import random
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 
 import numpy as np
 from rapidfuzz.distance import Levenshtein
@@ -96,6 +96,23 @@ def silence(rows, predictions):
     }
 
 
+def _matched_anchors(anchors, words):
+    starts = defaultdict(deque)
+    for word in words:
+        tokens = tuple(normalized_words(word.text))
+        if tokens:
+            starts[tokens].append(word.start_ms)
+    matched = 0
+    for anchor in sorted(anchors, key=lambda word: word.start_ms):
+        candidates = starts[tuple(normalized_words(anchor.text))]
+        while candidates and candidates[0] < anchor.start_ms - 2000:
+            candidates.popleft()
+        if candidates and candidates[0] <= anchor.start_ms + 2000:
+            candidates.popleft()
+            matched += 1
+    return matched
+
+
 def long_form(rows, predictions):
     results = {}
     for row in rows:
@@ -119,16 +136,7 @@ def long_form(rows, predictions):
             if op.tag == "equal"
         )
         counts["anchors"] += len(row.anchors)
-        starts = defaultdict(list)
-        for word in words:
-            starts[tuple(normalized_words(word.text))].append(word.start_ms)
-        counts["accurate_anchors"] += sum(
-            any(
-                abs(start - anchor.start_ms) <= 2000
-                for start in starts[tuple(normalized_words(anchor.text))]
-            )
-            for anchor in row.anchors
-        )
+        counts["accurate_anchors"] += _matched_anchors(row.anchors, words)
         for window, reference, start, end in (
             ("first", row.first_reference, 0, 900_000),
             ("last", row.last_reference, row.seconds * 1000 - 900_000, row.seconds * 1000),
@@ -156,6 +164,8 @@ def long_form(rows, predictions):
                 if counts["predicted_words"]
                 else 0
             ),
+            "anchors": counts["anchors"],
+            "accurate_anchors": counts["accurate_anchors"],
             "anchor_accuracy": counts["accurate_anchors"] / counts["anchors"],
         }
     return metrics

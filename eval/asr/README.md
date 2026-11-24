@@ -86,7 +86,7 @@ uv run python -m vibechecker_eval.asr_runtime --candidate whisper-large-v3 --dev
 
 For a recoverable interruption, use a new `--output` directory and specify the earlier candidate directory with `--retry-from`. The inventory and configuration hashes must match. Successful recording and arm pairs from the earlier output are skipped on retry. Include both directories in the report.
 
-For other recognizers, write `predictions.jsonl` records containing `id`, `arm` (`plain` or `glossary`), `text`, wall-clock `seconds` and optional `words` (`text`, `start_ms`, `end_ms`). Place `candidate.json` alongside it with `id`, `artifact`, `domain`, a boolean `glossary`, and `predictions_file`, the SHA-256 of the exact JSONL file. The report combines multiple directories for the same candidate when their configurations agree and their recording/arm keys are distinct. Historical candidate files can supply `cost_per_hour`, `cost_reviewed` and `serving_runtime_seconds` as summary fields. Supply the bound `--operations` input for release.
+For other recognizers, write `predictions.jsonl` records containing `id`, `arm` (`plain` or `glossary`), `text`, wall-clock `seconds` and optional `words` (`text`, `start_ms`, `end_ms`). Place `candidate.json` alongside it with `id`, `artifact`, `domain`, a boolean `glossary`, and `predictions_file`, the SHA-256 of the exact JSONL file. Every directory containing test or prospective predictions also needs `inventory_sha256` for the exact frozen comparison. The report combines multiple directories for the same candidate when their configurations agree and their recording/arm keys are distinct. Historical candidate files can supply `cost_per_hour`, `cost_reviewed` and `serving_runtime_seconds` as summary fields. Supply the bound `--operations` input for release.
 
 ```powershell
 uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.json `
@@ -241,6 +241,16 @@ The replay verifies Opus with FFmpeg and FFprobe and checks that the encrypted t
 ### Earnings22 window review
 
 The ignored `eval/data/asr-earnings22-review` folder contains the publisher MP3, original human reference, separate machine alignment and two WAV windows. `review.json` records the exact source and window digests. Decode the pinned MP3 as contiguous signed 16-bit mono PCM at 16 kHz and use the first and last 14,400,000 samples to reproduce the windows. The timeline starts at sample 0 and ends at sample 118,512,745 exclusive. The JSON timings in each window are relative to its first sample. Correct the text and the boundary tokens against the audio, then record independently checked anchors on the full-recording timeline. [Source, license and coverage](LICENSES.md#earnings22-two-hour-review-intake)
+
+### NIST Handbook 133 technical lecture review
+
+Save the publisher's 360p rendition as `nist-handbook-133-360p.mp4`. Follow the English subtitles playlist in the HLS master and save its 26 WebVTT fragments in order as `caption-000.vtt` through `caption-025.vtt`. The intake checks the rendition digest and the SHA-256 of the concatenated fragment digests before decoding. Use FFmpeg with the libopus encoder and FFprobe on `PATH`. [NIST webinar](https://www.nist.gov/video/overview-nist-handbook-133-checking-net-contents-packaged-goods) · [360p rendition](https://cdnsecakmi.kaltura.com/p/684682/sp/68468200/playManifest/entryId/1_ld94m7t8/format/url/protocol/https/flavorParamId/487041/video.mp4) · [HLS master](https://cdnsecakmi.kaltura.com/p/684682/sp/68468200/playManifest/entryId/1_ld94m7t8/format/applehttp/protocol/https/a.m3u8)
+
+```powershell
+uv run python ops/media/nist_lecture_review.py eval/data/asr-corpora/nist-handbook-133 eval/data/asr-nist-handbook-133-review
+```
+
+`review.json` pairs two exact 15-minute WAVs with publisher captions on the full lecture timeline. Use `start_sample` to convert a window-relative label to that timeline. Listen to each window to verify verbatim references and annotate independent word timings, including the cues flagged at the cut points. The separate 24 kbps upload contains the first two hours for a serving-duration trial. All media and reference text stay under ignored `eval/data`. [Source terms and aggregate evidence](LICENSES.md#nist-handbook-133-technical-lecture)
 
 ## Local non-speech diagnostic
 

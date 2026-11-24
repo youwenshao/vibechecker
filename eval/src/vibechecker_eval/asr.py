@@ -347,6 +347,10 @@ def _report(args):
             candidate, predictions = _inputs(_private(path))
             if candidate.inventory_sha256 is not None and candidate.inventory_sha256 != frozen_hash:
                 raise ValueError("candidate evidence is from a different inventory")
+            if candidate.inventory_sha256 is None and any(
+                recording in ids and ids[recording].split != "dev" for recording, _ in predictions
+            ):
+                raise ValueError("held-out predictions must identify their frozen inventory")
             inputs[candidate.id].append((candidate, predictions))
         for name, parts in inputs.items():
             candidate = parts[0][0]

@@ -1,0 +1,44 @@
+{
+  "source_page": "https://www.nist.gov/video/overview-nist-handbook-133-checking-net-contents-packaged-goods",
+  "source_mp4": "https://cdnsecakmi.kaltura.com/p/684682/sp/68468200/playManifest/entryId/1_ld94m7t8/format/url/protocol/https/flavorParamId/487041/video.mp4",
+  "source_mp4_sha256": "2e417e99edcc5614f04bc19cd9aecd217b91194be6bbea231870c93ef23ca6e0",
+  "source_hls": "https://cdnsecakmi.kaltura.com/p/684682/sp/68468200/playManifest/entryId/1_ld94m7t8/format/applehttp/protocol/https/a.m3u8",
+  "caption_fragment_count": 26,
+  "ordered_caption_fragment_hash_sha256": "1857cd7cbfe587893b3c2a6ec6500d33d77bd5b60262f7a9192de0fb5813c117",
+  "full_audio_frames_16khz": 122560494,
+  "full_audio_seconds": 7660.030875,
+  "full_audio_sha256": "a3c3d5a18079a9933b3d679e3b1da2aa38e2d038ffe06206b28e6660f7d6ee9c",
+  "upload_sha256": "00b986de0291d617dabc8317c8e30c55292d1889ef112d2104b01cc9b83baf7f",
+  "upload_verified_duration_ms": 7200000,
+  "caption_cues": 2559,
+  "publisher_caption_words": 14572,
+  "human_verified": false,
+  "hosted_provider_requests": 0,
+  "windows": {
+    "first": {
+      "wav": "first-15-minutes.wav",
+      "sha256": "9826c7439f9e250a505e2120b82723c7e0bfdcab03c3bde3f4437b7780b9935c",
+      "start_sample": 0,
+      "end_sample_exclusive": 14400000,
+      "complete_cues": 291,
+      "boundary_cues": 1,
+      "complete_cue_words": 1641
+    },
+    "last": {
+      "wav": "last-15-minutes.wav",
+      "sha256": "181b7d5931dee96fabbf0b35c4942c836bbc174d935cfbdb5fcc6ab5aeea7899",
+      "start_sample": 108160494,
+      "end_sample_exclusive": 122560494,
+      "complete_cues": 327,
+      "boundary_cues": 1,
+      "complete_cue_words": 1891
+    }
+  },
+  "review_manifest_sha256": "bc54ca773c8618be250a2d85ab0b96244e37d9bc3f0d9ea1199601a95f5f81b9",
+  "staged_on": "2026-11-24",
+  "encoder": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "fixed_point_linux_verification": {
+    "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed",
+    "duration_ms": 7200000
+  }
+}
