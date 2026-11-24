@@ -1,0 +1,23 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "candidate": "nemotron-3.5-transcribe",
+  "checkpoint_revision": "cbd72f20b96fab06e8106dba70408210fd789794",
+  "configuration_sha256": "0b9bae92e33d2866e2324a9c780f17adfff238605d195a9fe528e2362fdba248",
+  "checkpoint_verified": true,
+  "host_cpu": "Intel Core Ultra 7 258V",
+  "linux_host_memory_bytes": 16497893376,
+  "container_cpu_limit": 4,
+  "container_memory_limit_bytes": 11811160064,
+  "container_swap": false,
+  "runtime": "NeMo-Speech.cpp 0.3.0",
+  "audio_kind": "authored English synthetic speech",
+  "input_seconds": 6.898322,
+  "result": "out_of_memory",
+  "out_of_memory_docker_event_unix_seconds": 1795506021,
+  "recognizer_exit_status": -9,
+  "container_exit_status": 1,
+  "transcript_words": null,
+  "native_timed_words": null,
+  "hosted_cost_usd": 0
+}

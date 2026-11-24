@@ -60,6 +60,8 @@ The room-tone export binds listening decisions to the pinned review and WAV hash
 
 Source review added four CC0 browsing files from the pinned Sescape catalog across 14.18 minutes. They are staged privately for listening. `pnpm verify` passed, Python passed 225 tests with one skip, and M6 Metal passed 35 engine tests. Playwright passed all 22 tests with one worker after a two-worker run hit a timeout and a canceled download. [Source evidence](../../eval/reports/asr-v0/sescape-room-tone-review.json)
 
+The pinned Nemotron IQ4_NL CPU checkpoint passed checksum verification. NeMo-Speech.cpp was killed after hitting the isolated container's 11 GiB memory limit. The synthetic preflight produced no transcript or timing result and incurred no hosted charges. [CPU observation](../../eval/reports/asr-v0/nemotron-gguf-cpu-preflight.json)
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.
