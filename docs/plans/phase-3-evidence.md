@@ -50,6 +50,8 @@ The same Metal configuration verified and recognized 7,200 seconds of public cou
 
 SOV-Transcribe-1 4-bit measured 22.83% WER across the five frozen AppTek development clips and ran in 45.70 seconds including setup on M6. Its paired glossary trial reached 60 of 60 exact matches with zero extra matches. The port emits text without native word timings. These runs incurred no hosted charges. [SOV development evidence](../../eval/reports/asr-v0/sov-mlx-development.json)
 
+The M6 verified all pinned NVIDIA Nemotron NVFP4 files, including its native CTC alignment head, and the 29 development recordings. The shared runner reproduced all five archived SOV predictions. Nemotron is awaiting memory on the shared M6 and has no recognition results. The public NPTEL download listings exposed 451 video entries across seven courses without attached English transcripts. The full TIE release requires an access request. [Nemotron setup](../../eval/asr/README.md#nemotron-35-transcribe-on-apple-metal) · [NPTEL access audit](../../eval/asr/LICENSES.md#tie-shorts-technical-lecture-audit)
+
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.
