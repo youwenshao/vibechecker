@@ -196,7 +196,10 @@ def configured_queue() -> Iterator[Queue]:
 
 @contextmanager
 def configured_worker(
-    runtime: str, permitted: Callable[[], bool] = lambda: True
+    runtime: str,
+    permitted: Callable[[], bool] = lambda: True,
+    *,
+    submit_permitted: Callable[[], bool] | None = None,
 ) -> Iterator[Worker]:
     """The runtime must be able to serve both models named in RFC-007 evidence."""
     try:
@@ -223,9 +226,20 @@ def configured_worker(
             check_installed(settings, snapshot, model_dir)
     except (KeyError, OSError, ValueError):
         raise WorkerConfiguration from None
+
+    allow_submission = submit_permitted if submit_permitted is not None else permitted
+
+    def before_provider_call(request: httpx.Request) -> None:
+        # Check each submission, including AssemblyAI's separate upload and start requests.
+        # Polling and deleting an accepted transcript must be able to finish.
+        if request.method == "POST" and not allow_submission():
+            raise WorkerDeferred
+
     with (
         configured_queue() as queue,
-        httpx.Client(timeout=60, trust_env=False) as providers,
+        httpx.Client(
+            timeout=60, trust_env=False, event_hooks={"request": [before_provider_call]}
+        ) as providers,
     ):
 
         def provider_key(name: str) -> str:

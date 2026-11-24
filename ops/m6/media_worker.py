@@ -42,12 +42,12 @@ def main():
     with httpx.Client(base_url="http://127.0.0.1:8317", timeout=1, trust_env=False) as inference:
         checked_at, room = float("-inf"), False
 
-        def permitted():
+        def permitted(*, refresh=False):
             nonlocal checked_at, room
             hour = datetime.now(zone).hour
             if stopping.is_set() or (hour - start) % 24 >= (end - start) % 24:
                 return False
-            if monotonic() - checked_at >= 0.25:
+            if refresh or monotonic() - checked_at >= 0.25:
                 headers = signed_headers(secret, "GET", MEDIA_HEADROOM_PATH, b"")
                 try:
                     room = inference.get(MEDIA_HEADROOM_PATH, headers=headers).status_code == 204
@@ -57,7 +57,9 @@ def main():
             return room
 
         try:
-            with configured_worker("hosted", permitted) as worker:
+            with configured_worker(
+                "hosted", permitted, submit_permitted=lambda: permitted(refresh=True)
+            ) as worker:
                 while not stopping.is_set():
                     result = worker.run_one()
                     if result != "finished":

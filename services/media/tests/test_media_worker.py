@@ -184,6 +184,116 @@ def test_worker_fences_non_success_paths(ogg, condition, outcome, error):
     assert ("lecture-audio" in calls) == (error is not None)
 
 
+@pytest.mark.parametrize("deep_starts", ["after_upload", "after_submit"])
+def test_configured_worker_yields_between_assembly_submissions(
+    ogg, tmp_path, monkeypatch, asr_release_report, deep_starts
+):
+    report_path = tmp_path / "release.json"
+    report_path.write_text(
+        json.dumps(
+            asr_release_report(version="fixture", primary=PAIR.fallback, fallback=PAIR.primary)
+        ),
+        encoding="utf8",
+    )
+    for name, value in {
+        "MEDIA_RELEASE_REPORT": str(report_path),
+        "MEDIA_KEK": base64.b64encode(KEY).decode(),
+        "DEEPSEEK_API_KEY": "fixture",
+        "ELEVENLABS_API_KEY": "fixture",
+        "ASSEMBLYAI_API_KEY": "fixture",
+    }.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv("MEDIA_SCRIBE_ZERO_RETENTION", raising=False)
+    monkeypatch.setattr(media_worker, "check_installed", lambda *_: None)
+    monkeypatch.setattr(asr, "sleep", lambda _: None)
+    audio_chunks = asr.audio_chunks
+    monkeypatch.setattr(
+        asr,
+        "audio_chunks",
+        lambda source, vad, checkpoint: audio_chunks(source, vad=False, checkpoint=checkpoint),
+    )
+
+    paused = False
+    provider_calls, deferred = [], []
+
+    def storage(request):
+        path = request.url.path
+        if path.endswith("/claim_transcription"):
+            return httpx.Response(200, json=claim())
+        if path.endswith(f"/{OWNER}/{JOB}.opus") and request.method == "GET":
+            return httpx.Response(200, content=ogg)
+        assert path.endswith("/checkpoint_transcription")
+        payload = json.loads(request.content)
+        if payload["p_defer"]:
+            deferred.append(payload)
+        return httpx.Response(200, json=True)
+
+    def provider(request):
+        nonlocal paused
+        call = (request.method, request.url.path)
+        provider_calls.append(call)
+        if call == ("POST", "/v2/upload"):
+            paused = deep_starts == "after_upload"
+            return httpx.Response(200, json={"upload_url": "https://fixture.test/uploaded"})
+        if call == ("POST", "/v2/transcript"):
+            paused = True
+            return httpx.Response(200, json={"id": "fixture", "status": "queued"})
+        if call == ("GET", "/v2/transcript/fixture"):
+            return httpx.Response(
+                200,
+                json={
+                    "status": "completed",
+                    "text": "Basis",
+                    "words": [{"text": "Basis", "start": 200, "end": 850}],
+                },
+            )
+        assert call == ("DELETE", "/v2/transcript/fixture")
+        return httpx.Response(200, json={})
+
+    client = httpx.Client
+
+    @contextmanager
+    def configured_queue():
+        with client(
+            base_url="https://fixture.test", transport=httpx.MockTransport(storage)
+        ) as remote:
+            yield Queue(remote)
+
+    monkeypatch.setattr(media_worker, "configured_queue", configured_queue)
+    monkeypatch.setattr(
+        httpx, "Client", lambda **kwargs: client(transport=httpx.MockTransport(provider), **kwargs)
+    )
+
+    # The cached permission is still true when Deep starts during the upload.
+    with media_worker.configured_worker(
+        "hosted",
+        lambda: deep_starts == "after_upload" or not paused,
+        submit_permitted=lambda: not paused,
+    ) as worker:
+        assert worker.run_one() == "deferred"
+
+    expected = [("POST", "/v2/upload")]
+    if deep_starts == "after_submit":
+        expected.extend(
+            [
+                ("POST", "/v2/transcript"),
+                ("GET", "/v2/transcript/fixture"),
+                ("DELETE", "/v2/transcript/fixture"),
+            ]
+        )
+    assert provider_calls == expected
+    assert deferred == [
+        {
+            "p_message": 43,
+            "p_attempt": 7,
+            "p_job": JOB,
+            "p_stage": None,
+            "p_defer": True,
+            "p_progress": None,
+        }
+    ]
+
+
 def test_requires_eligible_release(tmp_path, asr_release_report):
     path = tmp_path / "report.json"
     report = asr_release_report(version=PAIR.version)
