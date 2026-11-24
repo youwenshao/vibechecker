@@ -411,3 +411,21 @@ uv run --with 'mlx-audio @ git+https://github.com/Neywa-Labs/mlx-audio.git@19c51
 ```
 
 Repeat with the frozen synthetic glossary inventory and `--suite glossary` for the paired recall and false-match trial. Keep the predictions below ignored `eval/data`.
+
+## Nemotron 3.5 Transcribe CPU preflight
+
+The official IQ4_NL GGUF decoder and F16 encoder retain the native CTC word timing head. This one-recording capacity check uses authored synthetic speech and reads no benchmark reference. It exercises a distinct CPU configuration and records only aggregate timing and memory. The container limits the load to four CPUs and 11 GiB, with no network or swap allowance. [Pinned configuration](nemotron-gguf-cpu.json) · [NVIDIA checkpoint](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF/tree/cbd72f20b96fab06e8106dba70408210fd789794) · [NeMo-Speech.cpp v0.3.0](https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.3.0)
+
+Place the pinned GGUF files and license under `eval/data/nemotron-gguf-cpu/weights` and the vendor archive under `eval/data/nemotron-gguf-cpu/runtime`. From the repository root, run the probe in the pinned local Python 3.12 evaluation image. The probe verifies the archive, model and audio SHA-256 values before starting inference.
+
+```powershell
+$nemotronCpu = (Get-Content -Raw eval/asr/nemotron-gguf-cpu.json | ConvertFrom-Json).runtime
+docker run --rm --network none --cpus $nemotronCpu.cpu_limit `
+  --memory $nemotronCpu.memory_limit_bytes --memory-swap $nemotronCpu.memory_limit_bytes `
+  --mount "type=bind,source=$($PWD.Path)/ops/media/asr_nemotron_gguf_preflight.py,target=/preflight.py,readonly" `
+  --mount "type=bind,source=$($PWD.Path)/eval/asr/nemotron-gguf-cpu.json,target=/configuration.json,readonly" `
+  --mount "type=bind,source=$($PWD.Path)/eval/data/asr-smoke/synthetic.wav,target=/synthetic.wav,readonly" `
+  --mount "type=bind,source=$($PWD.Path)/eval/data/nemotron-gguf-cpu,target=/assets,readonly" `
+  $nemotronCpu.container_image python /preflight.py `
+  --configuration /configuration.json --assets /assets --audio /synthetic.wav
+```

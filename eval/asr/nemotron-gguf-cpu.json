@@ -1,0 +1,45 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF",
+  "revision": "cbd72f20b96fab06e8106dba70408210fd789794",
+  "license": "OpenMDW-1.1",
+  "decoder": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf",
+  "encoder": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-Encoder-F16.gguf",
+  "weights_sha256": {
+    "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf": "001bea92194596abe971528cf903efe2970f766ac809e4b46381d8567e2dfa30",
+    "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-Encoder-F16.gguf": "98b97e3b591a268229762fed39b7cbb26a322aa89a15f0bbee49d340bbdf6fe1",
+    "LICENSE": "18c3a96fd1ee779263aa9210e3d962d5899511890254f3f3efd70ece81d89866"
+  },
+  "runtime": {
+    "version": "0.3.0",
+    "archive": "nemo-speech-0.3.0-linux-x86_64-cpu.tar.gz",
+    "archive_sha256": "255f12b722ab15b2a38a51cf125d56e3fa97058b528f7e895b39d6a473deb06e",
+    "container_image": "sha256:060b2b744635861d8b0f1ab3f83be1742ad3da2eab5c82f7c7aba1357bf59c28",
+    "cpu_limit": 4,
+    "memory_limit_bytes": 11811160064,
+    "timeout_seconds": 480
+  },
+  "decoding": {
+    "device": "cpu",
+    "language": "en",
+    "word_times": true,
+    "instruction": "Audio transcription. Language: English. Wording: verbatim, including fillers and repetitions. Formatting: punctuation and capitalization. Output: transcript only.",
+    "overrides": {
+      "asr.backend.threads": 4,
+      "asr.salm.max_sequences": 1,
+      "asr.salm.n_ctx_per_sequence": 4096,
+      "asr.salm.max_context": 4096,
+      "asr.salm.n_batch": 512,
+      "asr.salm.encoder_max_batch": 1,
+      "asr.salm.max_new_tokens": 1024,
+      "asr.salm.mtp_draft": 0
+    }
+  },
+  "preflight": {
+    "audio_sha256": "76c8152ec5d468388c4e168879685a5ecf902c41ce4444d32a34ae058df954bb",
+    "audio_kind": "authored English synthetic speech",
+    "seconds": 6.898322,
+    "pass": "Completes within the time and memory limits and returns a nonempty transcript with native word times."
+  }
+}
