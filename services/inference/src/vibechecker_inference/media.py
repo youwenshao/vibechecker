@@ -53,15 +53,14 @@ class SupabaseMediaStore:
 
     @classmethod
     def from_env(cls):
-        allowance = os.getenv("MEDIA_MONTHLY_AUDIO_SECONDS")
-        if not allowance:
-            return None
         try:
-            seconds = int(allowance)
-            key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
-            if not 0 < seconds < 2**31 or len(key) != 32:
-                raise ValueError
             release = read_release(os.environ["MEDIA_RELEASE_REPORT"])
+            seconds = release.monthly_audio_seconds
+            if cap := os.getenv("MEDIA_MONTHLY_AUDIO_SECONDS"):
+                seconds = min(seconds, int(cap))
+            key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
+            if seconds <= 0 or len(key) != 32:
+                raise ValueError
             return cls(
                 os.environ["SUPABASE_URL"],
                 os.environ["SUPABASE_SERVICE_ROLE_KEY"],

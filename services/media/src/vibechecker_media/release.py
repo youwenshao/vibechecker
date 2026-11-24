@@ -12,6 +12,7 @@ class Release:
     version: str
     primary: str
     fallback: str
+    monthly_audio_seconds: int
 
 
 def read_release(path: str) -> Release:
@@ -25,6 +26,7 @@ def read_release_evidence(path: str) -> tuple[Release, dict, str]:
         report = json.loads(payload)
         primary, fallback = report["primary"], report["fallback"]
         models, version = report["candidates"], report["version"]
+        allowance = report["monthly_audio_seconds"]
         if (
             report["protocol"] != "RFC-007"
             or report["release_ready"] is not True
@@ -34,8 +36,10 @@ def read_release_evidence(path: str) -> tuple[Release, dict, str]:
             or models[primary]["passed"] is not True
             or models[fallback]["passed"] is not True
             or models[primary]["domain"] == models[fallback]["domain"]
+            or type(allowance) is not int
+            or not 0 < allowance < 2**31
         ):
             raise ValueError
-        return Release(version, primary, fallback), report, sha256(payload).hexdigest()
+        return Release(version, primary, fallback, allowance), report, sha256(payload).hexdigest()
     except (OSError, KeyError, TypeError, ValueError):
         raise ValueError("media release report is unavailable or ineligible") from None

@@ -1,8 +1,10 @@
 import asyncio
+import base64
 import json
 import time
 from uuid import uuid4
 
+import httpx
 from fastapi.testclient import TestClient
 from vibechecker_engine import Refusal
 from vibechecker_engine.text import validate
@@ -10,6 +12,7 @@ from vibechecker_inference.app import create_app
 from vibechecker_inference.auth import MEDIA_HEADROOM_PATH, Authenticator, signature, signed_headers
 from vibechecker_inference.media import CAPABILITIES, SupabaseMediaStore
 from vibechecker_inference.scheduler import Busy, Scheduler
+from vibechecker_media.generated_transcription_request import TranscriptionJobRequest
 from vibechecker_media.release import Release
 
 KEY = b"a" * 32
@@ -111,7 +114,11 @@ def test_transcription_capabilities_require_a_signed_configured_endpoint():
             == 503
         )
     store = SupabaseMediaStore(
-        "http://test", "local-test", KEY, 1500, Release("fixture", "scribe-v3", "whisper-large-v3")
+        "http://test",
+        "local-test",
+        KEY,
+        1500,
+        Release("fixture", "scribe-v3", "whisper-large-v3", 1500),
     )
     with client(media_store=store) as c:
         result = c.get(CAPABILITIES, headers=signed_headers(KEY, "GET", CAPABILITIES, b""))
@@ -120,6 +127,64 @@ def test_transcription_capabilities_require_a_signed_configured_endpoint():
         "fallback": "whisper-large-v3",
         "monthlyAudioSeconds": 1500,
     }
+
+
+def test_lecture_quota_uses_release_limit_in_rpc_and_signed_capabilities(tmp_path, monkeypatch):
+    report_file = tmp_path / "release.json"
+    report = {
+        "protocol": "RFC-007",
+        "release_ready": True,
+        "version": "quota-fixture",
+        "primary": "scribe-v3",
+        "fallback": "whisper-large-v3",
+        "monthly_audio_seconds": 1500,
+        "candidates": {
+            "scribe-v3": {"passed": True, "domain": "hosted"},
+            "whisper-large-v3": {"passed": True, "domain": "local"},
+        },
+    }
+    report_file.write_text(json.dumps(report))
+    monkeypatch.setenv("MEDIA_RELEASE_REPORT", str(report_file))
+    monkeypatch.setenv("MEDIA_KEK", base64.b64encode(KEY).decode("ascii"))
+    monkeypatch.setenv("SUPABASE_URL", "https://fixture.test")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "local-test")
+    owner, job = str(uuid4()), str(uuid4())
+    request = TranscriptionJobRequest.model_validate(
+        {
+            "ownerId": owner,
+            "jobId": job,
+            "objectKey": f"{owner}/{job}.opus",
+            "durationMs": 1501,
+            "glossary": [],
+            "options": {"summaryAndNotes": False, "translateZhHK": False},
+        }
+    )
+
+    async def reserve(store, expected):
+        def endpoint(req):
+            payload = json.loads(req.content)
+            assert req.url.path == "/rest/v1/rpc/enqueue_transcription"
+            assert payload["p_allowance_seconds"] == expected
+            assert payload["p_audio_seconds"] == 2
+            return httpx.Response(200, json="queued")
+
+        await store.client.aclose()
+        async with httpx.AsyncClient(
+            base_url="https://fixture.test/rest/v1/", transport=httpx.MockTransport(endpoint)
+        ) as remote:
+            store.client = remote
+            assert await store.enqueue(request) == "queued"
+
+    for cap, expected in (("", 1500), ("3600", 1500), ("1200", 1200)):
+        monkeypatch.setenv("MEDIA_MONTHLY_AUDIO_SECONDS", cap)
+        store = SupabaseMediaStore.from_env()
+        assert store is not None
+        with client(media_store=store) as c:
+            result = c.get(CAPABILITIES, headers=signed_headers(KEY, "GET", CAPABILITIES, b""))
+            assert result.json()["monthlyAudioSeconds"] == expected
+        asyncio.run(reserve(store, expected))
+    monkeypatch.setenv("MEDIA_MONTHLY_AUDIO_SECONDS", "invalid")
+    assert SupabaseMediaStore.from_env() is None
 
 
 def test_health_and_shared_signature():

@@ -5,6 +5,7 @@ import pytest
 from vibechecker_eval import asr, asr_sherpa
 from vibechecker_eval.asr import main
 from vibechecker_eval.asr_data import (
+    ACCENTS,
     Candidate,
     Prediction,
     Recording,
@@ -14,6 +15,7 @@ from vibechecker_eval.asr_data import (
 from vibechecker_eval.asr_metrics import score, wer
 from vibechecker_eval.registry import sha256
 from vibechecker_media.asr import AsrError
+from vibechecker_media.release import read_release
 
 
 def recording(index, *, session=None, speaker=None, **options):
@@ -193,3 +195,161 @@ def test_empty_enforced_report_fails(tmp_path: Path):
     payload = json.loads((tmp_path / "report.json").read_text(encoding="utf8"))
     assert payload["release_ready"] is False
     assert payload["primary"] is None
+
+
+def test_release_requires_bound_operating_budget_and_measured_failover(tmp_path, monkeypatch):
+    monkeypatch.setattr(asr, "PRIVATE", tmp_path)
+    primary, fallback = "scribe-v3", "assemblyai-stt-3.7"
+    models = {primary: "a" * 64, fallback: "b" * 64}
+    shared = {"allowed_hosted": list(models)}
+    rows = [
+        recording(
+            1 + accent_index * 8 + group,
+            accent=accent,
+            split="test",
+            reference=" ".join(["voltage"] * 250),
+            terms=["voltage"],
+            **shared,
+        )
+        for accent_index, accent in enumerate(ACCENTS)
+        for group in range(8)
+    ]
+    rows.extend(
+        recording(100 + i, source="prospective", kind="lecture", split="prospective", **shared)
+        for i in range(20)
+    )
+    rows.append(recording(200, kind="silence", seconds=1200, split="test", reference="", **shared))
+    for index, source, seconds in ((201, "nptel", 7200), (202, "earnings21", 3600)):
+        anchors = [
+            {"text": "opening", "start_ms": 10, "end_ms": 20},
+            {"text": "closing", "start_ms": seconds * 1000 - 20, "end_ms": seconds * 1000 - 10},
+        ]
+        rows.append(
+            recording(
+                index,
+                source=source,
+                kind="long",
+                seconds=seconds,
+                split="test",
+                reference="opening closing",
+                first_reference="opening",
+                last_reference="closing",
+                anchors=anchors,
+                **shared,
+            )
+        )
+    inventory_path = tmp_path / "inventory.json"
+    inventory_path.write_text(json.dumps([row.model_dump(mode="json") for row in rows]))
+    freeze = sha256(inventory_path)
+    shortlist = tmp_path / "shortlist.json"
+    shortlist.write_text(json.dumps({"inventory_sha256": freeze, "artifacts": models}))
+    predictions = [
+        Prediction(id=row.id, text=row.reference, seconds=1, words=row.anchors, arm=arm)
+        for row in rows
+        for arm in (("plain", "glossary") if row.terms else ("plain",))
+    ]
+    for name, artifact in models.items():
+        directory = tmp_path / name
+        directory.mkdir()
+        data = directory / "predictions.jsonl"
+        data.write_text(
+            "".join(row.model_dump_json() + "\n" for row in predictions), encoding="utf8"
+        )
+        config = Candidate(
+            id=name,
+            artifact=artifact,
+            domain=name,
+            glossary=True,
+            predictions_file=sha256(data),
+            inventory_sha256=freeze,
+            runtime_verified=True,
+        )
+        (directory / "candidate.json").write_text(config.model_dump_json())
+
+    def workload(recognition, failures, capacity):
+        return {
+            "completed_audio_seconds": 3600,
+            "failed_audio_seconds": 180,
+            "billed_recognition_seconds": 3780,
+            "llm_tokens": {"uncached_input": 200, "cached_input": 20, "output": 99},
+            "concurrency": 1,
+            "monthly_audio_capacity_seconds": capacity,
+            "costs_usd_micros": {
+                "recognition": recognition,
+                "retries_and_failures": failures,
+                "glossary": 0,
+                "worker": 0,
+                "startup": 0,
+                "post_processing": 0,
+                "storage": 0,
+                "egress": 0,
+            },
+        }
+
+    results = tmp_path / "reports"
+    args = [
+        "report",
+        "--inventory",
+        str(inventory_path),
+        "--shortlist",
+        str(shortlist),
+        "--reports",
+        str(results),
+        "--enforce",
+        "--predictions",
+        str(tmp_path / primary),
+        str(tmp_path / fallback),
+    ]
+    report_path = results / "report.json"
+    assert main(args) == 1
+    assert "monthly_audio_seconds" not in json.loads(report_path.read_bytes())
+    operations_path = tmp_path / "operations.json"
+    operations = {
+        "inventory_sha256": freeze,
+        "pricing_as_of": "2026-11-24",
+        "budget_approved": True,
+        "retention_reviewed": True,
+        "members_covered": 10,
+        "monthly_budget_usd_micros": 6_100_000,
+        "monthly_fixed_usd_micros": 100_000,
+        "candidates": {
+            name: {
+                "artifact": artifact,
+                "two_hour_wall_seconds": 900,
+                "workload": workload(cost, 0, 90_000),
+            }
+            for (name, artifact), cost in zip(models.items(), (180_000, 216_000), strict=True)
+        },
+    }
+    operations_path.write_text(json.dumps(operations))
+    args += ["--operations", str(operations_path)]
+    assert main(args) == 1
+    assert json.loads(report_path.read_bytes())["ranked_pair"] == {
+        "primary": primary,
+        "fallback": fallback,
+    }
+    operations["failover"] = {
+        "primary": primary,
+        "fallback": fallback,
+        "workload": workload(288_000, 72_000, 70_000),
+    }
+    operations_path.write_text(json.dumps(operations))
+    assert main(args) == 0
+    release = read_release(str(report_path))
+    assert (release.primary, release.fallback, release.monthly_audio_seconds) == (
+        primary,
+        fallback,
+        6000,
+    )
+    report = json.loads(report_path.read_bytes())
+    assert report["operational_evidence_sha256"] == sha256(operations_path)
+    assert report["conservative_cost_usd_per_audio_hour"] == 0.36
+    operations["monthly_budget_usd_micros"] = 12_100_000
+    operations_path.write_text(json.dumps(operations))
+    assert main(args) == 0
+    assert read_release(str(report_path)).monthly_audio_seconds == 7000
+    operations["candidates"][primary]["artifact"] = "d" * 64
+    operations_path.write_text(json.dumps(operations))
+    with pytest.raises(SystemExit) as refusal:
+        main(args)
+    assert refusal.value.code == 2

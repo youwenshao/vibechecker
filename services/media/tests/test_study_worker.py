@@ -105,6 +105,7 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(
             {
                 "protocol": "RFC-007",
                 "release_ready": True,
+                "monthly_audio_seconds": 1800,
                 "version": "asr-test",
                 "primary": "scribe-v3",
                 "fallback": "whisper-large-v3",

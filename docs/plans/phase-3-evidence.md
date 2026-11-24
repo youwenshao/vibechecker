@@ -39,7 +39,8 @@ After adding both model configurations, `pnpm verify` and all 22 Playwright test
 ## Backend rollout prerequisites
 
 - Signed admission uses `POST /v1/transcriptions`. Sign the full `GET /v1/transcriptions/{id}/events?owner={ownerId}` path and query when polling for status. The API streams only job identifiers, stages, counters and fixed error codes.
-- Set the report-derived `MEDIA_MONTHLY_AUDIO_SECONDS`, `MEDIA_RELEASE_REPORT` and dedicated `MEDIA_KEK` to enable a configured inference service. Keep the media key stable for the transcript retention period. Queue requests and transcript bodies use separate authenticated encryption contexts.
+- Set `MEDIA_RELEASE_REPORT` and a dedicated `MEDIA_KEK` to enable a configured inference service. Admission takes its monthly audio limit from the passing report. The optional `MEDIA_MONTHLY_AUDIO_SECONDS` setting can lower the limit. Keep the media key stable for the transcript retention period. Queue requests and transcript bodies use separate authenticated encryption contexts. [Release workload inputs](../../eval/asr/README.md#measure-and-bind-the-upload-budget)
+- A synthetic frozen comparison exercised the report and passing-release reader. The signed API fixture checked that capabilities and the quota RPC use the same capped allowance. Enforcing the report against the archived AppTek development comparison left the production pair and quota unset. Isolated Supabase Postgres 17 passed 23 admission and 25 worker assertions using local Storage metadata fixtures.
 - Store the project Storage endpoint and service credential under `vibechecker_media_storage_url` and `vibechecker_media_storage_key` in Vault before enabling uploads. The cleanup job calls the Storage API every minute and starts removing stale uploads after 23 hours and 50 minutes.
 - Live worker rollout and production admission remain pending. Phase 4 uses the selected Phase 3 model for the narration round-trip metric.
 

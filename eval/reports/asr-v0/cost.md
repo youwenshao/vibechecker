@@ -46,3 +46,11 @@ The local Parakeet diagnostic processed two hours of verified Opus in 373.99 sec
 On the separate 285.9-second AppTek development set, the local Qwen3 and Granite configurations processed about 2.93× and 1.82× real time before startup, respectively. Both ran on the existing Windows host in a four-CPU Linux container on 24 November 2026. The wall times characterize this five-clip workload. Recurring billed compute and usable serving capacity are still unmeasured. [Matched development comparison](report.md#granite-and-qwen3-local-cpu-measurements--24-november-2026)
 
 GPU utilization, billable retries, the two-hour serving trial, DeepSeek token counts and M6 headroom are pending. Primary, fallback and quotas remain unset until the frozen RFC 007 comparisons and cost checks pass.
+
+## Report-derived upload allowance
+
+Record separate workload samples for each serving candidate and for the tested failover direction. The failover sample includes costs from the unsuccessful primary attempt and the successful fallback. Divide the variable charges for each sample by its completed lecture seconds. This spreads billable failures and retries across successful audio. The release calculation uses the highest cost rate and the lowest monthly audio capacity across the two candidates and their failover sample. [Operational evidence inputs](../../asr/README.md#measure-and-bind-the-upload-budget)
+
+Subtract recurring fixed charges from the approved monthly budget. Divide the remaining budget by the highest rate and round down to whole audio seconds. Cap that total by measured monthly capacity. When the measured rate is zero, capacity alone sets the ceiling after fixed charges are covered. Divide by the planned member count and round down. Admission uses this per-member monthly limit when reserving whole audio seconds. Actual aggregate usage depends on the number of members admitted within the planned budget.
+
+With measured inputs, the report also calculates constant-rate scenarios at 1,000, 10,000 and 100,000 audio hours. The capacity field shows which volumes fit the tested workload. The existing release evidence has no measured failover budget, so uploads stay gated.

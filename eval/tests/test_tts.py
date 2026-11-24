@@ -278,6 +278,7 @@ def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(tmp_pa
                 "protocol": "RFC-007",
                 "version": "asr-fixture",
                 "release_ready": True,
+                "monthly_audio_seconds": 1800,
                 "primary": "scribe-v3",
                 "fallback": "assemblyai-stt-3.7",
                 "candidates": {

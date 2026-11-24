@@ -15,7 +15,7 @@ from vibechecker_media.worker import Worker
 JOB = "31000000-0000-4000-8000-000000000001"
 OWNER = "30000000-0000-4000-8000-000000000001"
 KEY = bytes(range(32))
-PAIR = Release("asr-v0", "scribe-v3", "assemblyai-stt-3.7")
+PAIR = Release("asr-v0", "scribe-v3", "assemblyai-stt-3.7", 1800)
 
 
 @pytest.fixture
@@ -187,6 +187,7 @@ def test_requires_eligible_release(tmp_path):
         "version": PAIR.version,
         "primary": PAIR.primary,
         "fallback": PAIR.fallback,
+        "monthly_audio_seconds": PAIR.monthly_audio_seconds,
         "candidates": {
             PAIR.primary: {"passed": True, "domain": "elevenlabs"},
             PAIR.fallback: {"passed": True, "domain": "assemblyai"},
@@ -194,6 +195,11 @@ def test_requires_eligible_release(tmp_path):
     }
     path.write_text(json.dumps(report), encoding="utf8")
     assert read_release(str(path)) == PAIR
+    report.pop("monthly_audio_seconds")
+    path.write_text(json.dumps(report), encoding="utf8")
+    with pytest.raises(ValueError, match="ineligible"):
+        read_release(str(path))
+    report["monthly_audio_seconds"] = PAIR.monthly_audio_seconds
     report["release_ready"] = False
     path.write_text(json.dumps(report), encoding="utf8")
     with pytest.raises(ValueError, match="ineligible"):

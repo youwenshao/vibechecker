@@ -63,7 +63,7 @@ uv run python -m vibechecker_eval.asr_runtime --candidate whisper-large-v3 --dev
 
 For a recoverable interruption, use a new `--output` directory and specify the earlier candidate directory with `--retry-from`. The inventory and configuration hashes must match. Successful recording and arm pairs from the earlier output are skipped on retry. Include both directories in the report.
 
-For other recognizers, write `predictions.jsonl` records containing `id`, `arm` (`plain` or `glossary`), `text`, wall-clock `seconds` and optional `words` (`text`, `start_ms`, `end_ms`). Place `candidate.json` alongside it with `id`, `artifact`, `domain`, a boolean `glossary`, and `predictions_file`, the SHA-256 of the exact JSONL file. The report combines multiple directories for the same candidate when their configurations agree and their recording/arm keys are distinct. Cost and latency evidence may add `cost_per_hour`, `cost_reviewed` and `serving_runtime_seconds` after review.
+For other recognizers, write `predictions.jsonl` records containing `id`, `arm` (`plain` or `glossary`), `text`, wall-clock `seconds` and optional `words` (`text`, `start_ms`, `end_ms`). Place `candidate.json` alongside it with `id`, `artifact`, `domain`, a boolean `glossary`, and `predictions_file`, the SHA-256 of the exact JSONL file. The report combines multiple directories for the same candidate when their configurations agree and their recording/arm keys are distinct. Historical candidate files can supply `cost_per_hour`, `cost_reviewed` and `serving_runtime_seconds` as summary fields. Supply the bound `--operations` input for release.
 
 ```powershell
 uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.json `
@@ -72,6 +72,21 @@ uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.js
 ```
 
 The command writes aggregate JSON and Markdown. `--enforce` returns a failure status until the release gates have a passing primary and fallback in independent domains. Development, source and held-out statistics use distinct fields.
+
+### Measure and bind the upload budget
+
+Add `--operations eval/data/asr/operations.json` to the report command when workload measurements are available. Set `inventory_sha256` to the frozen inventory digest. Provide `pricing_as_of` as an ISO date, the `budget_approved` and `retention_reviewed` decisions, `members_covered` for the planned cohort, and `monthly_budget_usd_micros` and `monthly_fixed_usd_micros`. One USD is one million micros. Review retention for the ASR and post-processing services used by the measured pair.
+
+| Evidence | Fields |
+| --- | --- |
+| `candidates`, keyed by ASR model | Locked `artifact` SHA-256, `two_hour_wall_seconds` for the full serving run, and a `workload` measurement |
+| `failover` | The `primary` and `fallback` model IDs in tested order, plus a `workload` that includes the primary's failed attempt and fallback recovery |
+| Each `workload` | `completed_audio_seconds`, `failed_audio_seconds`, `billed_recognition_seconds`, `concurrency`, measured `monthly_audio_capacity_seconds`, and `llm_tokens` with `uncached_input`, `cached_input` and `output` |
+| Each `costs_usd_micros` inside a workload | Total `recognition`, `retries_and_failures`, `glossary`, `worker`, `startup`, `post_processing`, `storage` and `egress` charges |
+
+Use explicit zeroes where the measured workload incurred no charge for a category. Include metered retries and failed attempts in the billable totals. Put shared plan and recurring fixed charges in the monthly fixed amount. Keep billing receipts, recording data and provider agreements alongside the private evaluation files. The release report records the aggregates and digests.
+
+The scorecard can publish a ranked pair once its candidates have passed the individual gates. Release requires measured failover for that pair, an approved budget and a positive per-member limit. A passing report supplies `monthly_audio_seconds` to signed admission. The optional `MEDIA_MONTHLY_AUDIO_SECONDS` deployment setting can lower it. [Quota calculation](../reports/asr-v0/cost.md#report-derived-upload-allowance)
 
 ## Local Cohere INT8 comparison
 

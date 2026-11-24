@@ -18,6 +18,7 @@ from vibechecker_media.asr import (
     recognize_recording,
 )
 from vibechecker_media.audio import AudioError
+from vibechecker_media.release import SUPPORTED_WORKER_MODELS
 
 from .asr_data import (
     CANDIDATES,
@@ -32,6 +33,7 @@ from .asr_data import (
     validate_splits,
 )
 from .asr_metrics import score
+from .asr_operations import Operations
 from .asr_runtime import (
     MODELS,
     Settings,
@@ -225,10 +227,17 @@ def _run_predictions(provider, checked, completed, predictions_path):
 def _markdown(report):
     lines = ["# ASR v0 · Lecture transcription", ""]
     if report["release_ready"]:
-        lines += [f"Primary **{report['primary']}**. Fallback **{report['fallback']}**.", ""]
+        lines += [
+            f"Primary **{report['primary']}**. Fallback **{report['fallback']}**.",
+            f"Monthly allowance per member is **{report['monthly_audio_seconds']:,} audio seconds**.",
+            "",
+        ]
     else:
         lines += [
-            "Release gate pending. RFC 007 requires two passing models in independent failure domains.",
+            (
+                "Release gate pending. RFC 007 requires a passing pair in independent failure domains "
+                "and measured budget and capacity for that pair."
+            ),
             "",
         ]
     lines += [
@@ -305,6 +314,7 @@ def _report(args):
 
     models = dict.fromkeys(CANDIDATES)
     rows, frozen_hash = [], None
+    operations = operations_digest = None
     if args.inventory is not None:
         manifest = _private(args.inventory)
         rows = inventory(manifest)
@@ -312,6 +322,11 @@ def _report(args):
         groups = validate_splits(rows)
         ids = {row.id: row for row in rows}
         shortlist = _shortlist(args.shortlist, manifest)
+        if args.operations is not None:
+            payload = _private(args.operations).read_bytes()
+            operations = Operations.model_validate_json(payload)
+            operations.check_binding(frozen_hash, shortlist)
+            operations_digest = hash_bytes(payload).hexdigest()
         inputs = defaultdict(list)
         for path in args.predictions:
             candidate, predictions = _inputs(_private(path))
@@ -350,11 +365,27 @@ def _report(args):
                 candidate.predictions_file = hash_bytes(
                     "".join(sorted(digests)).encode()
                 ).hexdigest()
+            measured = operations.candidates.get(name) if operations else None
+            if measured is not None:
+                if measured.artifact != candidate.artifact:
+                    raise ValueError("workload evidence differs from the scored runtime")
+                candidate.cost_per_hour = measured.workload.cost_per_hour()
+                candidate.cost_reviewed = operations.retention_reviewed
+                candidate.serving_runtime_seconds = measured.two_hour_wall_seconds
+            elif operations:
+                candidate.cost_reviewed = False
             models[name] = score(candidate, rows, predictions, groups)
-    elif args.predictions:
-        raise ValueError("predictions require a frozen inventory")
+    elif args.predictions or args.operations:
+        raise ValueError("predictions and operational measurements require a frozen inventory")
     eligible = sorted(
-        (name for name, stats in models.items() if stats is not None and stats["passed"]),
+        (
+            name
+            for name, stats in models.items()
+            if stats is not None
+            and stats["passed"]
+            and stats["runtime_verified"]
+            and name in SUPPORTED_WORKER_MODELS
+        ),
         key=lambda name: (
             models[name]["worst_slice_wer"],
             models[name]["prospective_wer"]["rate"],
@@ -366,16 +397,24 @@ def _report(args):
     fallback = next(
         (name for name in eligible[1:] if models[name]["domain"] != models[primary]["domain"]), None
     )
+    limits = operations.limits(primary, fallback) if operations and primary and fallback else None
     report = {
         "version": "asr-v0",
         "protocol": "RFC-007",
         "inventory_sha256": frozen_hash,
         "recordings": dict(Counter(row.split for row in rows)),
         "candidates": models,
-        "primary": primary if fallback else None,
-        "fallback": fallback,
-        "release_ready": fallback is not None,
+        "primary": primary if limits else None,
+        "fallback": fallback if limits else None,
+        "release_ready": limits is not None,
     }
+    if primary and fallback:
+        report["ranked_pair"] = {"primary": primary, "fallback": fallback}
+    if operations:
+        report["operational_evidence_sha256"] = operations_digest
+        report["operational_evidence"] = operations.model_dump(mode="json")
+    if limits:
+        report.update(limits)
     write_report(report, args.reports, markdown=_markdown(report))
     return int(args.enforce and not report["release_ready"])
 
@@ -419,6 +458,7 @@ def main(argv=None):
     report.add_argument("--inventory", type=Path)
     report.add_argument("--predictions", type=Path, nargs="*", default=[])
     report.add_argument("--shortlist", type=Path)
+    report.add_argument("--operations", type=Path)
     report.add_argument("--reports", type=Path, default=Path("eval/reports/asr-v0"))
     report.add_argument("--enforce", action="store_true")
     args = parser.parse_args(argv)

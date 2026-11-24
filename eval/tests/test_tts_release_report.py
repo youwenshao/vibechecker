@@ -71,6 +71,7 @@ def assembled_inputs(tmp_path, monkeypatch):
             "protocol": "RFC-007",
             "version": "asr-test",
             "release_ready": True,
+            "monthly_audio_seconds": 1800,
             "primary": "scribe-v3",
             "fallback": "assemblyai-stt-3.7",
             "candidates": {
