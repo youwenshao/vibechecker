@@ -40,6 +40,24 @@ The study worker uses `vibechecker_media.kokoro_narration.KokoroNarration` with 
 
 Give consented participants one of the offline HTML forms and its audio files from the listener folder, rotating forms. Keep the private map separate. Each form assigns one pair to each script. Across all forms every script is compared for every candidate pair, with positions A and B balanced within each pair. The forms accept an assigned code, preference or tie, and two clarity scores. They export a local CSV. The scorer rejects duplicate participant-task rows and produces tie-weighted preference with crossed listener/script bootstrap intervals where both dimensions have coverage. It reports aggregates only.
 
+## Held-out synthesis and review
+
+Complete development selection and record the reasons for any unavailable candidates before freezing a shortlist. The `vibechecker_eval.tts_holdout` command binds the selected configurations to the checksummed script and anchor inventories. It creates the shortlist once. Each synthesis command records first attempts for one locked configuration. ElevenLabs arms use the existing included-balance check. Kokoro uses the renderer's exact two-thread runtime and measures anchor edges on the frames from the same synthesis as the audio. Magpie takes `--magpie-executable` and `--magpie-model-dir` at freeze and synthesis. Its lock includes the executable, model index, weights, codec and tokenizer files. The driver opens the verified assets directly, which also works with a read-only model directory.
+
+The following illustrates the commands for a two-candidate shortlist. Supply the actual locked candidates and their runtime arguments for the study.
+
+```powershell
+$studyEval = 'eval/data/tts-v0/held-out-study'
+uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval freeze --candidates eleven_v4 kokoro-onnx-int8
+uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval synthesize kokoro-onnx-int8 --kokoro-assets artifacts/tts/kokoro
+uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval synthesize eleven_v4
+uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval prepare
+```
+
+Preparation verifies the complete locked set before publishing the review directory. It decodes and loudness-normalizes the audio once, then copies the same PCM files into the listening and caption kits. Share `review/listening/listener` with listeners and `review/captions/annotator` with time annotators. The latter contains opaque clip filenames and a prompt list. The candidate mapping, raw observations, estimated anchor timings and comparison hashes stay in the private workspace. The scorecard counts a missing or ambiguous native estimate as missing. Magpie, Qwen3 and VoxCPM2 need a declared aligner to add timing evidence.
+
+Use the same rating scorer with `review/listening/private-map.json`, then run the caption scorer with `review/captions/clip-map.json` and `review/captions/estimates.csv`. The aggregates carry the shortlist and comparison hashes. The Phase 3 recognizer must be locked before measuring release round-trip recall. The verified WAVs for that run are in `review/playback`, with checksums in `review/observations.json`.
+
 ## Held-out caption anchors
 
 [held-out-anchors.json](held-out-anchors.json) freezes four ordered phrases on each of the 12 held-out scripts, including technical terms and spoken numbers. It was frozen before any held-out samples were synthesized. Its UTF-8 SHA-256 with LF line endings is `1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569`.

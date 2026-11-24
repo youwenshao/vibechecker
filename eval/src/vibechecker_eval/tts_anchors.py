@@ -18,6 +18,16 @@ ANCHOR_HASH = "1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569"
 COLUMNS = ["clip", "anchor", "start_ms", "end_ms"]
 
 
+def anchor_spans(text: str, phrases: list[str]) -> tuple[tuple[int, int], ...]:
+    spans = []
+    for phrase in phrases:
+        matches = list(re.finditer(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text, re.IGNORECASE))
+        if len(matches) != 1 or (spans and matches[0].start() < spans[-1][1]):
+            raise EvaluationError("anchors must be unique and in script order")
+        spans.append(matches[0].span())
+    return tuple(spans)
+
+
 def read_anchors(bank: Path, anchor_file: Path) -> dict[str, list[str]]:
     source = anchor_file.read_text(encoding="utf-8")
     if hashlib.sha256(source.encode()).hexdigest() != ANCHOR_HASH:
@@ -32,16 +42,7 @@ def read_anchors(bank: Path, anchor_file: Path) -> dict[str, list[str]]:
     ):
         raise EvaluationError("anchor inventory does not match the held-out bank")
     for script, phrases in anchors.items():
-        boundary = 0
-        for phrase in phrases:
-            matches = list(
-                re.finditer(
-                    r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", scripts[script], re.IGNORECASE
-                )
-            )
-            if len(matches) != 1 or matches[0].start() < boundary:
-                raise EvaluationError("anchors must be unique and in script order")
-            boundary = matches[0].end()
+        anchor_spans(scripts[script], phrases)
     return anchors
 
 
@@ -83,6 +84,15 @@ def score_anchors(
     data = json.loads(manifest.read_text(encoding="utf-8"))
     if data["anchors_sha256"] != ANCHOR_HASH or data["split"] != "held_out":
         raise EvaluationError("clip map does not match the frozen held-out anchors")
+    binding = {key: data[key] for key in ("shortlist_sha256", "comparison_sha256") if key in data}
+    if binding and (
+        len(binding) != 2
+        or any(
+            not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value)
+            for value in binding.values()
+        )
+    ):
+        raise EvaluationError("clip map has an invalid comparison identity")
     clips = data["clips"]
     if not clips:
         raise EvaluationError("clip map is empty")
@@ -126,6 +136,7 @@ def score_anchors(
         "split": "held_out",
         "script_bank": BANK_HASH,
         "anchors_sha256": ANCHOR_HASH,
+        **binding,
         "expected_clips_per_candidate": len(anchors),
         "expected_anchors_per_candidate": sum(map(len, anchors.values())),
         "candidates": {

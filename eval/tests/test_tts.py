@@ -1,12 +1,20 @@
+import csv
+import io
 import json
+import shutil
+import wave
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from vibechecker_eval import tts_holdout
 from vibechecker_eval.tts_anchors import ANCHOR_HASH, score_anchors
-from vibechecker_eval.tts_dev import BANK_HASH, EvaluationError, read_bank
+from vibechecker_eval.tts_dev import BANK_HASH, EvaluationError, Sample, digest, read_bank
 from vibechecker_eval.tts_listening import score_ratings
 from vibechecker_eval.tts_metrics import prepare_listening, term_counts, timing_counts
+from vibechecker_media.narration import TimedSpeech
+from vibechecker_media.study_video import Caption
 
 BANK = Path(__file__).resolve().parents[1] / "tts/scripts.json"
 
@@ -137,3 +145,111 @@ def test_held_out_timings_count_absent_and_invalid_anchors_separately(tmp_path):
     assert result["start_error"] == {"median_absolute_ms": 30, "p95_absolute_ms": 40}
     assert result["end_error"] == {"median_absolute_ms": 40, "p95_absolute_ms": 50}
     assert clip not in str(report)
+
+
+def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(tmp_path, monkeypatch):
+    anchors = BANK.with_name("held-out-anchors.json")
+    root = tmp_path / "held-out"
+    candidates = ["eleven_v4", "kokoro-onnx-int8"]
+    shortlist = tts_holdout.freeze(BANK, anchors, root, candidates)
+    with pytest.raises(FileExistsError):
+        tts_holdout.freeze(BANK, anchors, root, candidates)
+
+    def fixture_audio(value: int) -> bytes:
+        output = io.BytesIO()
+        with wave.open(output, "wb") as wav:
+            wav.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+            wav.writeframes(bytes((value, 0)) * 24000)
+        return output.getvalue()
+
+    class KokoroFixture:
+        def __init__(self, _assets):
+            pass
+
+        def synthesize(self, text, *, locale, spans):
+            assert locale == "en"
+            offsets = tuple(
+                (round(start * 1000 / len(text)), round(end * 1000 / len(text)))
+                for start, end in spans
+            )
+            return TimedSpeech(fixture_audio(2), (Caption(0, 1000, text),), None, "wav", offsets)
+
+    def eleven_fixture(_client, _key, _model):
+        def generate(text):
+            seconds = [offset / len(text) for offset in range(len(text) + 1)]
+            timing = {
+                "characters": list(text),
+                "character_start_times_seconds": seconds[:-1],
+                "character_end_times_seconds": seconds[1:],
+            }
+            return Sample(fixture_audio(1), "wav", timing, credits=1, revision="fixture")
+
+        return generate
+
+    preflights = []
+    monkeypatch.setattr(tts_holdout, "KokoroNarration", KokoroFixture)
+    monkeypatch.setattr(tts_holdout, "_hosted", eleven_fixture)
+    monkeypatch.setattr(tts_holdout, "local_key", lambda: "fixture")
+    monkeypatch.setattr(
+        tts_holdout, "included_balance", lambda _client, _key, budget: preflights.append(budget)
+    )
+
+    def normalize(source, destination):
+        shutil.copyfile(source, destination)
+        return 1.0
+
+    monkeypatch.setattr(tts_holdout, "_normalized_audio", normalize)
+    scripts = read_bank(BANK, "held_out")
+    for candidate in candidates:
+        options = SimpleNamespace(
+            candidate=candidate,
+            kokoro_assets=root,
+            magpie_executable=None,
+            magpie_model_dir=None,
+        )
+        tts_holdout.synthesize(BANK, anchors, root, options)
+        tts_holdout.synthesize(BANK, anchors, root, options)
+        directory = root / "measurements" / candidate
+        assert len(list(directory.glob("*.wav"))) == len(scripts)
+        assert json.loads((directory / "configuration.json").read_bytes())["split"] == "held_out"
+
+    assert preflights == [sum(len(row["text"]) for row in scripts)]
+    raw = root / "measurements" / "eleven_v4" / (scripts[0]["id"] + ".wav")
+    raw.write_bytes(b"different audio")
+    with pytest.raises(EvaluationError, match="audio checksum mismatch"):
+        tts_holdout.prepare(BANK, anchors, root)
+    assert not (root / "review").exists()
+    raw.write_bytes(fixture_audio(1))
+    tts_holdout.prepare(BANK, anchors, root)
+    review = root / "review"
+    listening = review / "listening" / "private-map.json"
+    caption_map = review / "captions" / "clip-map.json"
+    observations = json.loads((review / "observations.json").read_bytes())
+    key = json.loads(listening.read_bytes())
+    clips = json.loads(caption_map.read_bytes())
+    for manifest in (key, clips, observations):
+        assert manifest["shortlist_sha256"] == shortlist
+        assert manifest["comparison_sha256"] == observations["comparison_sha256"]
+
+    for clip, row in clips["clips"].items():
+        annotator = review / "captions" / "annotator"
+        assert digest(annotator / (clip + ".wav")) == row["audio_sha256"]
+    prompts = (annotator / "prompts.json").read_text(encoding="utf8")
+    assert all(candidate not in prompts for candidate in candidates)
+
+    ratings = tmp_path / "ratings.csv"
+    with ratings.open("w", encoding="utf8", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["listener", "task", "preference", "clarity_a", "clarity_b"])
+        for index, task in enumerate(key["tasks"]):
+            writer.writerow([f"test-{index % 2}", task, "tie", 4, 4])
+    preference = score_ratings(listening, [ratings])
+    [pair] = preference["comparisons"]
+    assert pair["planned_tasks"] == pair["rated_tasks"] == len(scripts)
+    assert pair["tie_weighted_preference"] == 0.5
+    assert preference["comparison_sha256"] == observations["comparison_sha256"]
+
+    estimates = review / "captions" / "estimates.csv"
+    timing = score_anchors(BANK, anchors, caption_map, estimates, estimates)
+    assert timing["comparison_sha256"] == observations["comparison_sha256"]
+    assert all(row["paired"] == 48 for row in timing["candidates"].values())

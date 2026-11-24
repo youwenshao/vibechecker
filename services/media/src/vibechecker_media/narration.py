@@ -30,6 +30,7 @@ class TimedSpeech:
     captions: tuple[Caption, ...]
     character_credits: int | None
     format: Literal["mp3", "wav"] = "mp3"
+    span_timings: tuple[tuple[int, int] | None, ...] = ()
 
     @property
     def mp3(self) -> bytes:
@@ -68,7 +69,7 @@ def _caption_break(text: str, start: int) -> int:
     return len(text)
 
 
-def character_captions(text: str, alignment: dict) -> tuple[Caption, ...]:
+def character_timeline(text: str, alignment: dict) -> tuple[list[float], list[float]]:
     try:
         characters = alignment["characters"]
         starts = alignment["character_start_times_seconds"]
@@ -93,7 +94,11 @@ def character_captions(text: str, alignment: dict) -> tuple[Caption, ...]:
             previous_start, previous_end = start, end
     except (KeyError, TypeError, ValueError):
         raise NarrationError("caption_timing_unavailable") from None
+    return starts, ends
 
+
+def character_captions(text: str, alignment: dict) -> tuple[Caption, ...]:
+    starts, ends = character_timeline(text, alignment)
     captions: list[Caption] = []
     first = 0
     while first < len(text):

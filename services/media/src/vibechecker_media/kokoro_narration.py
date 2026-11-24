@@ -62,12 +62,12 @@ def _edge(text: str, cut: int, spoken: str, phonemize: Callable[[str], str]) -> 
     return matches.pop()
 
 
-def phoneme_captions(
+def _phoneme_timeline(
     text: str,
     phonemize: Callable[[str], str],
     timings: Iterable[PhonemeTiming],
     duration_seconds: float,
-) -> tuple[Caption, ...]:
+) -> tuple[str, list[tuple[int, int]]]:
     units = []
     intervals = []
     previous_end = 0.0
@@ -84,7 +84,15 @@ def phoneme_captions(
     spoken = "".join(units)
     if not spoken or spoken != _speech_units(phonemize(text)):
         raise NarrationError("caption_timing_unavailable")
+    return spoken, intervals
 
+
+def _captions_from_timeline(
+    text: str,
+    phonemize: Callable[[str], str],
+    spoken: str,
+    intervals: list[tuple[int, int]],
+) -> tuple[Caption, ...]:
     captions = []
     first = first_unit = 0
     while first < len(text):
@@ -98,6 +106,41 @@ def phoneme_captions(
         captions.append(Caption(start, end, text[first:stop].strip()))
         first, first_unit = stop, stop_unit
     return tuple(captions)
+
+
+def phoneme_captions(
+    text: str,
+    phonemize: Callable[[str], str],
+    timings: Iterable[PhonemeTiming],
+    duration_seconds: float,
+) -> tuple[Caption, ...]:
+    timeline = _phoneme_timeline(text, phonemize, timings, duration_seconds)
+    return _captions_from_timeline(text, phonemize, *timeline)
+
+
+def _span_timings(
+    text: str,
+    phonemize: Callable[[str], str],
+    spoken: str,
+    intervals: list[tuple[int, int]],
+    spans: tuple[tuple[int, int], ...],
+) -> tuple[tuple[int, int] | None, ...]:
+    estimates = []
+    for first, stop in spans:
+        if not 0 <= first < stop <= len(text):
+            raise NarrationError("invalid_narration")
+        try:
+            start_unit = _edge(text, first, spoken, phonemize) if first else 0
+            end_unit = _edge(text, stop, spoken, phonemize) if stop < len(text) else len(spoken)
+        except NarrationError:
+            estimates.append(None)
+            continue
+        if 0 <= start_unit < end_unit <= len(intervals):
+            start, end = intervals[start_unit][0], intervals[end_unit - 1][1]
+            estimates.append((start, end) if start < end else None)
+        else:
+            estimates.append(None)
+    return tuple(estimates)
 
 
 class KokoroNarration:
@@ -122,7 +165,13 @@ class KokoroNarration:
         except Exception:  # noqa: BLE001 - never surface model or environment diagnostics.
             raise NarrationError("model_unavailable") from None
 
-    def synthesize(self, text: str, *, locale: Literal["en", "zh-HK"]) -> TimedSpeech:
+    def synthesize(
+        self,
+        text: str,
+        *,
+        locale: Literal["en", "zh-HK"],
+        spans: tuple[tuple[int, int], ...] = (),
+    ) -> TimedSpeech:
         text = text.strip()
         if not text or len(text) > 280:
             raise NarrationError("invalid_narration")
@@ -141,14 +190,15 @@ class KokoroNarration:
                 or not np.isfinite(samples).all()
             ):
                 raise NarrationError("narration_provider_response")
-            captions = phoneme_captions(
-                text, self.model.tokenizer.phonemize, timings, len(samples) / rate
-            )
+            phonemize = self.model.tokenizer.phonemize
+            timeline = _phoneme_timeline(text, phonemize, timings, len(samples) / rate)
+            captions = _captions_from_timeline(text, phonemize, *timeline)
+            estimates = _span_timings(text, phonemize, *timeline, spans)
             output = io.BytesIO()
             with wave.open(output, "wb") as wav:
                 wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
                 wav.writeframes((np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes())
-            return TimedSpeech(output.getvalue(), captions, None, "wav")
+            return TimedSpeech(output.getvalue(), captions, None, "wav", estimates)
         except NarrationError:
             raise
         except Exception:  # noqa: BLE001 - native error messages can contain narration.

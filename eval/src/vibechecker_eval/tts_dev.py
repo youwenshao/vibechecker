@@ -216,13 +216,16 @@ def _hosted(client: httpx.Client, key: str, model: str):
     return generate
 
 
-def _wav_synthesis(command: Callable[[str, Path], list[str]], revision: str):
+def _wav_synthesis(
+    command: Callable[[str, Path], list[str]], revision: str, *, env: dict[str, str] | None = None
+):
     def generate(text):
         with tempfile.TemporaryDirectory(prefix="narration-eval-") as directory:
             wav = Path(directory) / "sample.wav"
             try:
                 subprocess.run(
                     command(text, wav),
+                    env=env,
                     check=True,
                     capture_output=True,
                     timeout=180,
@@ -237,8 +240,19 @@ def _wav_synthesis(command: Callable[[str, Path], list[str]], revision: str):
     return generate
 
 
-def _magpie(executable: Path):
+def _magpie(
+    executable: Path,
+    *,
+    assets: tuple[Path, Path, Path] | None = None,
+    env: dict[str, str] | None = None,
+):
     executable = executable.resolve()
+    local = []
+    if assets is not None:
+        for flag, asset in zip(
+            ("--magpie-model", "--codec-model", "--tokenizer-dir"), assets, strict=True
+        ):
+            local.extend((flag, str(asset.resolve())))
     return _wav_synthesis(
         lambda text, wav: [
             str(executable),
@@ -252,10 +266,12 @@ def _magpie(executable: Path):
             "en-US",
             "--seed",
             "20261124",
+            *local,
             "--output",
             str(wav),
         ],
         MAGPIE_REVISION,
+        env=env,
     )
 
 
@@ -369,6 +385,55 @@ def configuration(candidate: str) -> dict:
     }
 
 
+def record_attempts(
+    root: Path, candidate: str, scripts: list[dict], generate: Callable[[dict], Sample]
+) -> None:
+    for row in scripts:
+        meta = root / (row["id"] + ".json")
+        info = {
+            "script": row["id"],
+            "status": "attempt_started",
+            "input_characters": len(row["text"]),
+        }
+        try:
+            # An interrupted attempt is left for review, with no implicit repeat charge.
+            with meta.open("x", encoding="utf-8") as marker:
+                json.dump(info, marker)
+        except FileExistsError:
+            continue
+        start = perf_counter()
+        try:
+            result = generate(row)
+        except (NarrationError, EvaluationError) as error:
+            info.update(
+                status="provider_failure",
+                credits=getattr(error, "character_credits", None),
+                seconds=perf_counter() - start,
+            )
+            write_json(meta, info)
+            print(f"{candidate}: {row['id']} failed")
+            continue
+        seconds = perf_counter() - start
+        audio = root / (row["id"] + "." + result.format)
+        audio.write_bytes(result.audio)
+        info.update(
+            status="complete",
+            seconds=seconds,
+            format=result.format,
+            audio_sha256=digest(audio),
+            timing=result.timing,
+            credits=result.credits,
+            revision=result.revision,
+            first_audio_seconds=result.first_audio_seconds,
+        )
+        write_json(meta, info)
+        print(f"{candidate}: {row['id']} recorded")
+
+
+def pending_attempts(root: Path, scripts: list[dict]) -> list[dict]:
+    return [row for row in scripts if not (root / (row["id"] + ".json")).exists()]
+
+
 def run_development(
     bank: Path,
     output: Path,
@@ -390,7 +455,7 @@ def run_development(
     if state.exists() and json.loads(state.read_text(encoding="utf-8")) != frozen:
         raise EvaluationError("existing measurement configuration differs")
     write_json(state, frozen)
-    unseen = [row for row in scripts if not (root / (row["id"] + ".json")).exists()]
+    unseen = pending_attempts(root, scripts)
     if not unseen:
         print(f"{candidate}: all first attempts recorded")
         return
@@ -408,46 +473,7 @@ def run_development(
             generate = _gguf(candidate, gguf_assets, gguf_executable)
         else:
             raise EvaluationError("local candidate assets required")
-        for row in unseen:
-            meta = root / (row["id"] + ".json")
-            info = {
-                "script": row["id"],
-                "status": "attempt_started",
-                "input_characters": len(row["text"]),
-            }
-            try:
-                # An interrupted attempt is left for review, with no implicit repeat charge.
-                with meta.open("x", encoding="utf-8") as marker:
-                    json.dump(info, marker)
-            except FileExistsError:
-                continue
-            start = perf_counter()
-            try:
-                result = generate(row["text"])
-            except (NarrationError, EvaluationError) as error:
-                info.update(
-                    status="provider_failure",
-                    credits=getattr(error, "character_credits", None),
-                    seconds=perf_counter() - start,
-                )
-                write_json(meta, info)
-                print(f"{candidate}: {row['id']} failed")
-                continue
-            seconds = perf_counter() - start
-            audio = root / (row["id"] + "." + result.format)
-            audio.write_bytes(result.audio)
-            info.update(
-                status="complete",
-                seconds=seconds,
-                format=result.format,
-                audio_sha256=digest(audio),
-                timing=result.timing,
-                credits=result.credits,
-                revision=result.revision,
-                first_audio_seconds=result.first_audio_seconds,
-            )
-            write_json(meta, info)
-            print(f"{candidate}: {row['id']} recorded")
+        record_attempts(root, candidate, unseen, lambda row: generate(row["text"]))
 
 
 def main(argv=None):

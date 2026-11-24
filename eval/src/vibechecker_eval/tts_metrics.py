@@ -307,16 +307,32 @@ def score(bank: Path, inputs: Path, assets: Path, candidates: list[str], output:
 
 
 def prepare_listening(bank: Path, inputs: Path, candidates: list[str], deck: Path):
-    if len(set(candidates)) < 2 or len(set(candidates)) != len(candidates):
-        raise EvaluationError("listening requires distinct candidate configurations")
     scripts = read_bank(bank)
-    pairs = list(combinations(sorted(candidates), 2))
     tracks = {
         (row["id"], model): inputs / model / "playback" / (row["id"] + ".wav")
         for row in scripts
         for model in candidates
     }
-    if not all(path.is_file() for path in tracks.values()):
+    write_listening_deck(
+        scripts, candidates, tracks, deck, {"split": "development", "script_bank": BANK_HASH}
+    )
+
+
+def write_listening_deck(
+    scripts: list[dict],
+    candidates: list[str],
+    tracks: dict[tuple[str, str], Path],
+    deck: Path,
+    experiment: dict,
+) -> None:
+    if len(set(candidates)) < 2 or len(set(candidates)) != len(candidates):
+        raise EvaluationError("listening requires distinct candidate configurations")
+    pairs = list(combinations(sorted(candidates), 2))
+    if not all(
+        (track := tracks.get((row["id"], model))) and track.is_file()
+        for row in scripts
+        for model in candidates
+    ):
         raise EvaluationError("listening requires a complete normalized comparison")
     deck.mkdir(parents=True, exist_ok=False)
     playback = deck / "listener"
@@ -346,7 +362,7 @@ def prepare_listening(bank: Path, inputs: Path, candidates: list[str], deck: Pat
         (playback / f"form-{form + 1}.html").write_text(page, encoding="utf-8")
     write_json(
         deck / "private-map.json",
-        {"split": "development", "script_bank": BANK_HASH, "tasks": mapping},
+        {**experiment, "tasks": mapping},
     )
 
 
@@ -377,7 +393,7 @@ def main(argv=None):
         else:
             write_json(args.output, score_ratings(args.private_map, args.ratings))
     except (EvaluationError, AsrError, OSError):
-        parser.exit(1, "Could not process the development measurements.\n")
+        parser.exit(1, "Could not process the narration measurements.\n")
 
 
 if __name__ == "__main__":
