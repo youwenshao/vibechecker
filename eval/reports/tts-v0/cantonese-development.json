@@ -1,0 +1,91 @@
+{
+  "protocol": "RFC-008",
+  "split": "development",
+  "storyboard_sha256": "6c407a17aa78372e4f7734915306fd47aa6520e8e7aa3c450ebc38119e4e93f1",
+  "locale": "zh-HK",
+  "model": "eleven_v4",
+  "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+  "worker_status": "finished",
+  "worker_seconds": 30.314764112001285,
+  "stages": [
+    "narrating",
+    "animating",
+    "composing",
+    "signing",
+    "saving"
+  ],
+  "scenes": [
+    {
+      "input_characters": 43,
+      "coverage_characters": 43,
+      "caption_cues": 3,
+      "final_caption_ms": 10560,
+      "credits": 17,
+      "synthesis_seconds": 3.596529700094834,
+      "audio_sha256": "d0e9976d7f474b3d3b943ef7631792ae1671fb7f3397faf1659ccc4ba7ef8600"
+    },
+    {
+      "input_characters": 33,
+      "coverage_characters": 33,
+      "caption_cues": 3,
+      "final_caption_ms": 7840,
+      "credits": 13,
+      "synthesis_seconds": 2.4407230999786407,
+      "audio_sha256": "b717ee5cc6c8f3867dda13a2c240417ffad43038c28978f0676caafc6af1964c"
+    },
+    {
+      "input_characters": 40,
+      "coverage_characters": 40,
+      "caption_cues": 3,
+      "final_caption_ms": 9120,
+      "credits": 16,
+      "synthesis_seconds": 2.661465400015004,
+      "audio_sha256": "49445711a7315f77dc0875307dda2d8e6e78825e8efec7e56dad3c8d2bee3329"
+    }
+  ],
+  "output_ms": 30534,
+  "output_bytes": 2595372,
+  "output_sha256": "a949f41c3ab8161bde960663e45f72d278a69ebd5f0e3687bf6316094719eeb6",
+  "local_test_anchor_validated": true,
+  "date": "2026-11-24",
+  "provider_model_revision": null,
+  "first_synthesis_calls": 3,
+  "included_credits": 46,
+  "replay_provider_calls": 0,
+  "unlimited_overage_enabled": false,
+  "visual_review": {
+    "sampled_midpoints_seconds": [
+      2.8,
+      7.36,
+      9.81,
+      11.9,
+      14.54,
+      17.06,
+      21.66,
+      24.42,
+      27.82
+    ],
+    "cue_widths": [
+      {
+        "prior_max_columns": 46,
+        "updated_max_columns": 40
+      },
+      {
+        "prior_max_columns": 41,
+        "updated_max_columns": 26
+      },
+      {
+        "prior_max_columns": 54,
+        "updated_max_columns": 32
+      }
+    ],
+    "punctuation_only_cues": 0
+  },
+  "archived_english_cues_unchanged_samples": 36,
+  "verified_font": "Noto Sans CJK HK",
+  "render_resources": {
+    "cpus": 2,
+    "memory_gib": 4,
+    "concurrency": 1
+  }
+}

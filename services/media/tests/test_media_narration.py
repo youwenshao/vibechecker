@@ -8,7 +8,12 @@ from types import SimpleNamespace
 import httpx
 import pytest
 from vibechecker_media.kokoro_narration import phoneme_captions
-from vibechecker_media.narration import ELEVENLABS_GEORGE, ElevenLabsNarration, NarrationError
+from vibechecker_media.narration import (
+    ELEVENLABS_GEORGE,
+    ElevenLabsNarration,
+    NarrationError,
+    character_captions,
+)
 from websockets.sync import client as websocket
 
 
@@ -70,6 +75,27 @@ def test_missing_alignment_fails_without_leaking_content_and_preserves_credits()
     ):
         ElevenLabsNarration(client, "fixture", "eleven_v4").synthesize("Private text", locale="en")
     assert refusal.value.character_credits == 5
+
+
+@pytest.mark.parametrize(
+    "clauses",
+    [
+        ("對住懸掛嘅彈簧施力，", "如果力度由2牛頓加到4牛頓，", "喺彈性限度之內，伸長量就會加倍。"),
+        ("快取好似書枱面嘅筆記。", "CPU會先睇快取，", "搵唔到先去主記憶體攞資料。"),
+        ("沿住同一條直線畫多一個點先再比較兩邊距離。",),
+    ],
+)
+def test_cantonese_cues_break_at_clauses_and_keep_punctuation_with_text(clauses):
+    text = "".join(clauses)
+    timing = {
+        "characters": list(text),
+        "character_start_times_seconds": [i / 10 for i in range(len(text))],
+        "character_end_times_seconds": [(i + 1) / 10 for i in range(len(text))],
+    }
+    captions = character_captions(text, timing)
+    assert tuple(cue.text for cue in captions) == clauses
+    assert all(a.end_ms == b.start_ms for a, b in pairwise(captions))
+    assert captions[-1].end_ms == 100 * len(text)
 
 
 @pytest.fixture

@@ -66,6 +66,12 @@ The pinned two-thread Kokoro worker regenerated the 12 English development scrip
 
 A network-isolated worker processed a two-scene English storyboard end to end with Kokoro and local HTTP doubles. It rendered 365 frames at 1080 × 1920, with timed captions and the AI-narrated label. The C2PA SDK verified the signature and media hash with a test certificate. Model loading, captioning and rendering used no hosted narration. [Phase 4 worker evidence](../../../docs/plans/phase-4-evidence.md)
 
+## Cantonese serving development check
+
+Eleven v4 with the premade George voice accepted `yue` on the normal dialogue endpoint for all three authored scenes. The 116 characters used 46 included credits with usage extension disabled. The final offline replay completed the five worker stages in 30.31 seconds and produced a signed 30.534-second 1080 × 1920 MP4. The private test trust anchor validated the export. [Vendor model and language codes](https://elevenlabs.io/docs/overview/models#eleven-v4) · [Reproduction](../../tts/README.md#cantonese-serving-development-check)
+
+Using the same MP3s and timing responses, the caption parser reduced the longest cue from 54 to 40 display columns. It preferred pause punctuation at clause breaks and kept trailing punctuation with its text. All 116 characters appeared in nine timed cues. Frame checks sampled the midpoint of every cue and confirmed readable glyphs inside the frame. All 36 archived English caption tracks remained identical. Pronunciation and timing accuracy still need independent human review. [Aggregate check](cantonese-development.json)
+
 ## Earlier technical probes · 24 November 2026
 
 One original 114-character English script was submitted once per model in the existing ElevenLabs account. The voice endpoint classified George as premade. No prospective lecture material was used.

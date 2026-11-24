@@ -88,16 +88,22 @@ def _display_columns(character: str) -> int:
     return 2 if unicodedata.east_asian_width(character) in {"F", "W"} else 1
 
 
-def _caption_break(text: str, start: int) -> int:
-    last_break, columns = start, 0
+def _caption_break(text: str, start: int, wide: bool = False) -> int:
+    # Fullwidth characters make a space-free cue harder for the ASS renderer to wrap.
+    limit = 40 if wide else 54
+    last_break, last_clause, columns = start, start, 0
     for index in range(start, len(text)):
         char = text[index]
         width = _display_columns(char)
         columns += width
-        if columns > 54:
+        if columns > limit:
+            if last_clause > start:
+                return last_clause
             return last_break if last_break > start else index
         if char.isspace() or width > 1:
             last_break = index + 1
+        if wide and columns >= 14 and char in "，、；：":
+            last_clause = index + 1
         sentence_end = char in "。！？" or (
             char in ".!?" and (index + 1 == len(text) or text[index + 1].isspace())
         )
@@ -139,9 +145,10 @@ def character_timeline(text: str, alignment: dict | None) -> tuple[list[float], 
 def character_captions(text: str, alignment: dict | None) -> tuple[Caption, ...]:
     starts, ends = character_timeline(text, alignment)
     captions: list[Caption] = []
+    wide = any(_display_columns(character) > 1 for character in text)
     first = 0
     while first < len(text):
-        stop = _caption_break(text, first)
+        stop = _caption_break(text, first, wide)
         content = text[first:stop]
         body = content.strip()
         if body:
@@ -149,12 +156,23 @@ def character_captions(text: str, alignment: dict | None) -> tuple[Caption, ...]
             tail = first + len(content.rstrip()) - 1
             start_ms = max(round(starts[head] * 1000), captions[-1].end_ms if captions else 0)
             end_ms = round(ends[tail] * 1000)
-            if end_ms - start_ms >= 20:
+            trailing_punctuation = (
+                wide
+                and bool(captions)
+                and all(
+                    character.isspace() or unicodedata.category(character).startswith("P")
+                    for character in body
+                )
+            )
+            if end_ms - start_ms >= 20 and not trailing_punctuation:
                 captions.append(Caption(start_ms, end_ms, body))
             elif captions:
                 previous = captions[-1]
+                separator = "" if trailing_punctuation else " "
                 captions[-1] = Caption(
-                    previous.start_ms, max(previous.end_ms, end_ms), previous.text + " " + body
+                    previous.start_ms,
+                    max(previous.end_ms, end_ms),
+                    previous.text + separator + body,
                 )
             else:
                 raise NarrationError("caption_timing_unavailable")

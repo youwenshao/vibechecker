@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "locale": "zh-HK",
+  "aspect": "9:16",
+  "title": "三個概念速讀",
+  "scenes": [
+    {
+      "seconds": 10,
+      "narration": "平均數係五。每個數先減五，再將差值平方。將呢啲平方值加埋，再除返數據個數，就得到方差。",
+      "visual": {"type": "labelledBox", "label": "方差", "body": "差值平方嘅平均數"}
+    },
+    {
+      "seconds": 10,
+      "narration": "快取好似書枱面嘅筆記。CPU會先睇快取，搵唔到先去主記憶體攞資料。",
+      "visual": {"type": "arrow", "source": "快取", "destination": "主記憶體", "label": "搵唔到"}
+    },
+    {
+      "seconds": 10,
+      "narration": "對住懸掛嘅彈簧施力，如果力度由2牛頓加到4牛頓，喺彈性限度之內，伸長量就會加倍。",
+      "visual": {
+        "type": "barChart",
+        "yLabel": "伸長量",
+        "bars": [{"label": "2牛頓", "value": 1}, {"label": "4牛頓", "value": 2}]
+      }
+    }
+  ]
+}

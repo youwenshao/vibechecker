@@ -14,6 +14,8 @@ The local runs used an existing Intel Core Ultra 7 258V host with a four-CPU cap
 
 The held-out run submitted 1,482 characters per hosted arm. The REST responses reported 592 credits for Eleven v4 and 298 for Eleven Flash. The Turbo stream supplied no per-request credit count. All 36 hosted calls completed on their first attempt within the existing allowance. Kokoro synthesized the same scripts on the existing CPU host without network access. [Held-out observations](report.md#held-out-synthesis-and-review-preparation--24-november-2026)
 
+The separate Cantonese development check submitted 116 authored characters across three Eleven v4 calls and used 46 included credits. The two-CPU replay reused the captured audio and timing. It made zero additional synthesis calls. [Cantonese development measurements](report.md#cantonese-serving-development-check)
+
 The quota calculation also needs storyboard generation and repair, billable narration failures and retries, forced alignment where required, CPU rendering and cold starts, credential signing, private storage and download egress. Use the [eligible voice](../../../docs/rfcs/008-narrated-study-videos.md) and representative workload measurements to set that budget.
 
 ## Local render replay

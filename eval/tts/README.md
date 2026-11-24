@@ -47,6 +47,25 @@ Exact-word recovery uses a recognizable word interval only when its spelling mat
 
 The study worker uses `vibechecker_media.kokoro_narration.KokoroNarration` with the pinned development weights and fixed English stock voice. Its constructor verifies both asset hashes and the runtime versions. `synthesize(text, locale="en")` returns the PCM WAV and verified caption cues used by the compositor. The two-thread serving audio has its own measured timing. Use this exact path when generating any held-out Kokoro clips and keep the existing anchor scorecard. [Serving evidence](../reports/tts-v0/kokoro-caption-development.json)
 
+## Cantonese serving development check
+
+The [fixed storyboard](zh-hk-development.json) covers a labelled box, an arrow and a bar chart with colloquial Cantonese, numerals and a Latin acronym. Capture uses the regular `eleven_v4` dialogue adapter and its `yue` language code. It sends only the three authored scenes and checks included balance and stock voice status before the first attempt. It preserves attempt records to avoid duplicate requests. [ElevenLabs language support](https://elevenlabs.io/docs/overview/models#eleven-v4)
+
+```powershell
+uv run python ops/media/study_cantonese_dev.py --workspace eval/data/tts-v0/cantonese-development --storyboard eval/tts/zh-hk-development.json capture
+```
+
+Use the Linux render image with PyYAML available and networking disabled. Mount the repository's `ops/media`, `eval/tts`, `services/media/src` and `eval/src` at `/scripts`, `/protocol`, `/media` and `/eval-src`. In the working directory, mount the capture at `eval/data/cantonese` with write access. Mount the [render workload benchmark](#measure-local-render-workload) credentials and test anchor at `/fixtures`.
+
+```bash
+PYTHONPATH=/media:/eval-src python /scripts/study_cantonese_dev.py --workspace eval/data/cantonese \
+  --storyboard /protocol/zh-hk-development.json replay \
+  --test-key /fixtures/es256_private.key --test-cert /fixtures/es256_certs.pem \
+  --test-anchor /fixtures/test-ca.pem
+```
+
+Keep the capture and signed test video in ignored `eval/data`. Copy the three MP3s, their JSON receipts and `configuration.json` into a fresh workspace for any repeat. The stored response timings feed the production caption parser through an HTTP double. This check measures rendering and caption coverage. Pronunciation, human timing and locale release evidence require a separate comparison. [Cantonese development measurements](../reports/tts-v0/report.md#cantonese-serving-development-check)
+
 ## Blind development pilot
 
     uv run python -m vibechecker_eval.tts_metrics prepare-listening --output eval/data/tts-v0/blind-development
