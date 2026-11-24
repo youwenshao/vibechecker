@@ -89,7 +89,7 @@ uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval prepare
 
 Preparation verifies the complete locked set before publishing the review directory. It decodes and loudness-normalizes the audio once, then copies the same PCM files into the listening and caption kits. Share `review/listening/listener` with listeners and `review/captions/annotator` with time annotators. The latter contains opaque clip filenames and a prompt list. The candidate mapping, raw observations, estimated anchor timings and comparison hashes stay in the private workspace. The scorecard counts a missing or ambiguous native estimate as missing. Magpie, Qwen3 and VoxCPM2 need a declared aligner to add timing evidence.
 
-The four-arm comparison is prepared under ignored `eval/data/tts-v0/held-out-study`. A complete first pass assigns each of the six forms to a different consented listener. The six returned CSVs cover 72 tasks, with all 12 scripts and six listener codes in every model matchup. Keep the WAVs next to the HTML files and assign participant codes separately from the review files. The timing kit contains `prompts.json` and 48 WAVs. Keep the frozen workspace for scoring. [Held-out synthesis measurements](../reports/tts-v0/report.md#held-out-synthesis-and-review-preparation--24-november-2026)
+The four-arm comparison is prepared under ignored `eval/data/tts-v0/held-out-study`. A complete first pass assigns each of the six forms to a different consented listener. The six returned CSVs cover 72 tasks, with all 12 scripts and six listener codes in every model matchup. Keep the WAVs next to the HTML files and assign participant codes separately from the review files. The timing kit contains `review.html`, `prompts.json` and 48 WAVs. Keep the frozen workspace for scoring. [Held-out synthesis measurements](../reports/tts-v0/report.md#held-out-synthesis-and-review-preparation--24-november-2026)
 
 Use the same rating scorer with `review/listening/private-map.json`, then run the caption scorer with `review/captions/clip-map.json` and `review/captions/estimates.csv`. The aggregates carry the shortlist and comparison hashes. The Phase 3 recognizer must be locked before measuring release round-trip recall. The verified WAVs for that run are in `review/playback`, with checksums in `review/observations.json`.
 
@@ -141,8 +141,22 @@ To measure overlapping workers, run two copies on the same host in separate capp
 
 [held-out-anchors.json](held-out-anchors.json) freezes four ordered phrases on each of the 12 held-out scripts, including technical terms and spoken numbers. It was frozen before any held-out samples were synthesized. Its UTF-8 SHA-256 with LF line endings is `1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569`.
 
-Use the normalized playback copy and an opaque clip ID for independent human annotation. Label each phrase from the onset of its first spoken word through the end of its last spoken word. Treat spoken numeral and acronym equivalents as the same phrase. The human and estimated CSVs share the columns `clip,anchor,start_ms,end_ms`. Use integer milliseconds and the exact phrase from the anchor inventory. In the adjudicated human file, a row with both times blank marks a phrase judged absent. A missing row is unreviewed. Save the estimates produced by the candidate's declared native or forced aligner on the same playback timeline.
+Open `review/captions/annotator/review.html` with its WAVs alongside it. The page runs offline and shows opaque clip IDs and the frozen phrases. Keep `clip-map.json` and `estimates.csv` in the private evaluation workspace. A fresh `prepare` creates the review page. The following command adds it to an existing frozen bundle after verifying the map, prompts and audio hashes.
+
+```powershell
+$studyEval = 'eval/data/tts-v0/held-out-study'
+uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval prepare-caption-form
+```
+
+Label each phrase from the onset of its first spoken word through the end of its last spoken word. Treat spoken numeral and acronym equivalents as the same phrase. The form captures integer milliseconds from the playhead and accepts typed corrections. Mark a phrase absent only after listening. Both blank timing columns in an exported row mean the phrase was judged absent. A phrase you have yet to review stays out of the CSV. You can reload a saved CSV or combine nonconflicting exports in the form. Adjudicate conflicting marks before scoring. The human and estimated CSVs use the columns `clip,anchor,start_ms,end_ms` on the same playback timeline.
 
 Keep the private clip map and CSVs under ignored `eval/data`. The map has `split` set to `held_out`, `anchors_sha256` and a `clips` object keyed by each 24-character lowercase hex ID. Each clip records `candidate`, `script` and `duration_ms`. Share only opaque IDs and the associated phrases with annotators. The scorer verifies the script bank and anchors, then reports matching coverage, missing and invalid or out-of-order timings, and paired median and p95 absolute errors for starts and ends. It publishes aggregate counts without clip IDs.
 
-    uv run python -m vibechecker_eval.tts_anchors --manifest eval/data/tts-v0/held-out/clip-map.json --human eval/data/tts-v0/held-out/human.csv --estimates eval/data/tts-v0/held-out/estimates.csv --output eval/data/tts-v0/held-out/timing-aggregate.json
+Save the completed human CSV as `$studyEval/review/captions/human.csv` and score it against the frozen estimates.
+
+```powershell
+$captionReview = "$studyEval/review/captions"
+uv run python -m vibechecker_eval.tts_anchors --manifest "$captionReview/clip-map.json" `
+  --human "$captionReview/human.csv" --estimates "$captionReview/estimates.csv" `
+  --output "$studyEval/timing-aggregate.json"
+```

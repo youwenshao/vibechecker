@@ -235,11 +235,31 @@ def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(
         assert manifest["shortlist_sha256"] == shortlist
         assert manifest["comparison_sha256"] == observations["comparison_sha256"]
 
+    annotator = review / "captions" / "annotator"
     for clip, row in clips["clips"].items():
-        annotator = review / "captions" / "annotator"
         assert digest(annotator / (clip + ".wav")) == row["audio_sha256"]
     prompts = (annotator / "prompts.json").read_text(encoding="utf8")
     assert all(candidate not in prompts for candidate in candidates)
+    expected_prompts = json.loads(prompts)
+
+    form = annotator / "review.html"
+    original = form.read_text(encoding="utf8")
+    embedded = original.partition('<script id="data" type="application/json">')[2]
+    data = embedded.partition("</script>")[0]
+    assert json.loads(data) == [
+        {"clip": clip, "anchors": expected_prompts[clip], "duration_ms": 1000}
+        for clip in sorted(clips["clips"])
+    ]
+    form.unlink()
+    first_wav = annotator / (next(iter(clips["clips"])) + ".wav")
+    verified_audio = first_wav.read_bytes()
+    first_wav.write_bytes(b"changed reviewer copy")
+    with pytest.raises(EvaluationError, match="annotator files differ"):
+        tts_holdout.prepare_caption_form(BANK, anchors, root)
+    assert not form.exists()
+    first_wav.write_bytes(verified_audio)
+    assert tts_holdout.prepare_caption_form(BANK, anchors, root) == len(clips["clips"])
+    assert form.read_text(encoding="utf8") == original
 
     ratings = tmp_path / "ratings.csv"
     with ratings.open("w", encoding="utf8", newline="") as file:

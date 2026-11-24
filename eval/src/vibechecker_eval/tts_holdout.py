@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import secrets
 import shutil
 from dataclasses import asdict
@@ -323,6 +324,63 @@ def _write_caption_review(
                         writer.writerow([opaque, phrase, *interval])
     write_json(annotator / "prompts.json", prompts)
     write_json(directory / "clip-map.json", {**experiment, "clips": clips})
+    _write_caption_form(annotator, prompts, clips)
+
+
+def _write_caption_form(annotator: Path, prompts: dict, clips: dict) -> None:
+    template = Path(__file__).with_name("tts_caption_review.html").read_text(encoding="utf-8")
+    rows = [
+        {"clip": clip, "duration_ms": clips[clip]["duration_ms"], "anchors": prompts[clip]}
+        for clip in sorted(prompts)
+    ]
+    payload = json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c")
+    with (annotator / "review.html").open("x", encoding="utf-8") as stream:
+        stream.write(template.replace("__CLIPS__", payload))
+
+
+def prepare_caption_form(bank: Path, anchors: Path, root: Path) -> int:
+    from .tts_roundtrip import read_comparison
+
+    identity, samples = read_comparison(root, bank, "held_out")
+    phrases = read_anchors(bank, anchors)
+    directory = root / "review" / "captions"
+    map_path = directory / "clip-map.json"
+    if digest(map_path) != identity["review_inputs"]["caption_map_sha256"]:
+        raise EvaluationError("caption map differs from the locked comparison")
+    document = json.loads(map_path.read_bytes())
+    if not isinstance(document, dict) or any(
+        document.get(key) != value for key, value in identity.items() if key != "review_inputs"
+    ):
+        raise EvaluationError("caption map identity differs from the locked comparison")
+    clips = document["clips"]
+    expected = {(sample.candidate, sample.script["id"]): sample for sample in samples}
+    if (
+        not isinstance(clips, dict)
+        or len(clips) != len(expected)
+        or {(row["candidate"], row["script"]) for row in clips.values()} != set(expected)
+    ):
+        raise EvaluationError("caption map does not cover the frozen comparison")
+    annotator = (directory / "annotator").resolve(strict=True)
+    if not annotator.is_relative_to(directory.resolve()):
+        raise EvaluationError("annotator files must be in the caption review directory")
+    prompts = json.loads((annotator / "prompts.json").read_bytes())
+    if not isinstance(prompts, dict) or prompts.keys() != clips.keys():
+        raise EvaluationError("caption prompts and clip IDs differ")
+    for clip, row in clips.items():
+        if re.fullmatch(r"[a-f0-9]{24}", clip) is None:
+            raise EvaluationError("invalid opaque clip ID")
+        sample = expected[row["candidate"], row["script"]]
+        audio = (annotator / (clip + ".wav")).resolve(strict=True)
+        if (
+            not audio.is_relative_to(annotator)
+            or prompts[clip] != phrases[row["script"]]
+            or sample.duration_ms != row["duration_ms"]
+            or digest(audio) != row["audio_sha256"]
+            or digest(sample.audio) != row["audio_sha256"]
+        ):
+            raise EvaluationError("annotator files differ from the locked playback or prompts")
+    _write_caption_form(annotator, prompts, clips)
+    return len(clips)
 
 
 def prepare(bank: Path, anchors: Path, root: Path) -> None:
@@ -377,6 +435,7 @@ def main(argv=None) -> None:
     for flag in ("kokoro-assets", "gguf-assets", "gguf-executable"):
         generation.add_argument("--" + flag, type=Path)
     actions.add_parser("prepare")
+    actions.add_parser("prepare-caption-form")
     args = parser.parse_args(argv)
     root = args.workspace.resolve()
     if not root.is_relative_to(PRIVATE.resolve()) or root == PRIVATE.resolve():
@@ -394,6 +453,9 @@ def main(argv=None) -> None:
             print(f"Frozen narration shortlist SHA-256 {fingerprint}")
         elif args.action == "synthesize":
             synthesize(args.bank, args.anchors, root, args)
+        elif args.action == "prepare-caption-form":
+            clips = prepare_caption_form(args.bank, args.anchors, root)
+            print(f"Prepared offline caption review for {clips} clips")
         else:
             prepare(args.bank, args.anchors, root)
     except (EvaluationError, NarrationError, KeyError, TypeError, ValueError, OSError):

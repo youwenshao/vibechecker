@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+  <title>Narration caption timing review</title>
+  <style>
+    body { max-width: 66rem; margin: auto; padding: 1rem; background: #f7f8fa; color: #17232b; font: 1rem/1.5 system-ui, sans-serif; }
+    h1 { line-height: 1.2; }
+    button, input, select { font: inherit; }
+    button, select { min-height: 2.4rem; }
+    audio { width: 100%; }
+    fieldset { border: 1px solid #b6c3cf; border-radius: .35rem; margin-block: .8rem; }
+    legend { font-weight: 650; }
+    input[type=number] { width: 6rem; }
+    .row { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1rem; }
+    #clock { font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 3px solid #22529b; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <h1>Narration caption timing review</h1>
+  <p>Listen to each clip. For each phrase, mark the first audible instant of its first word and the end of its last word. Use the spoken equivalents of written numbers and acronyms.</p>
+  <p>Mark a phrase absent only after listening. Leave it blank if you have not reviewed it.</p>
+  <div class="row">
+    <button id="previous" type="button">Previous clip</button>
+    <label>Clip <select id="clip"></select></label>
+    <button id="next" type="button">Next clip</button>
+    <output id="coverage"></output>
+  </div>
+  <audio id="audio" controls preload="metadata" aria-label="Narration clip"></audio>
+  <div class="row">
+    <button id="back" type="button">Back 250 ms</button>
+    <button id="forward" type="button">Forward 250 ms</button>
+    <label>Playback speed
+      <select id="speed"><option value="1">Normal</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select>
+    </label>
+    <output id="clock">0 ms</output>
+  </div>
+  <main id="anchors"></main>
+  <div class="row">
+    <button id="download" type="button">Download timing CSV</button>
+    <label>Load a saved review <input type="file" id="load" accept=".csv,text/csv"></label>
+  </div>
+  <p id="status" role="status"></p>
+  <script id="data" type="application/json">__CLIPS__</script>
+  <script>
+    const element = id => document.getElementById(id);
+    const clips = JSON.parse(element('data').textContent);
+    const clipIndex = new Map(clips.map((clip, index) => [clip.clip, index]));
+    const select = element('clip');
+    const audio = element('audio');
+    const status = element('status');
+    const columns = ['clip', 'anchor', 'start_ms', 'end_ms'];
+    const blank = () => ({start: '', end: '', absent: false});
+    const total = clips.reduce((count, clip) => count + clip.anchors.length, 0);
+    let labels = clips.map(clip => clip.anchors.map(blank));
+
+    function append(parent, tag, content = '') {
+      const node = document.createElement(tag);
+      node.textContent = content;
+      parent.append(node);
+      return node;
+    }
+
+    function button(parent, content, action) {
+      const control = append(parent, 'button', content);
+      control.type = 'button';
+      control.addEventListener('click', action);
+      return control;
+    }
+
+    function marked(row) {
+      return row.absent || row.start !== '' || row.end !== '';
+    }
+
+    function updateProgress() {
+      const completed = labels.flat().filter(row => row.absent || (row.start !== '' && row.end !== '')).length;
+      element('coverage').value = `${completed} of ${total} phrases marked`;
+    }
+
+    function paintRows() {
+      const index = Number(select.value);
+      const section = element('anchors');
+      section.replaceChildren();
+      clips[index].anchors.forEach((phrase, position) => {
+        const row = labels[index][position];
+        const fieldset = append(section, 'fieldset');
+        append(fieldset, 'legend', phrase);
+        const controls = append(fieldset, 'div');
+        controls.className = 'row';
+        const timing = [];
+        for (const edge of ['start', 'end']) {
+          const label = append(controls, 'label', `${edge === 'start' ? 'Start' : 'End'} (ms) `);
+          const input = append(label, 'input');
+          input.type = 'number';
+          input.min = '0';
+          input.max = String(clips[index].duration_ms);
+          input.step = '1';
+          input.value = row[edge];
+          const update = () => { row[edge] = input.value; updateProgress(); };
+          input.addEventListener('input', update);
+          const mark = button(controls, `Mark ${edge}`, () => {
+            if (!Number.isFinite(audio.duration)) {
+              status.textContent = 'Load the narration audio before marking a time.';
+              return;
+            }
+            input.value = String(Math.min(clips[index].duration_ms, Math.round(audio.currentTime * 1000)));
+            update();
+          });
+          timing.push(input, mark);
+        }
+        const absence = append(append(controls, 'label', 'Phrase absent '), 'input');
+        absence.type = 'checkbox';
+        absence.checked = row.absent;
+        for (const control of timing) control.disabled = row.absent;
+        absence.addEventListener('change', () => {
+          row.absent = absence.checked;
+          for (const control of timing) control.disabled = row.absent;
+          updateProgress();
+        });
+      });
+      updateProgress();
+    }
+
+    function showClip(index) {
+      select.value = String(index);
+      audio.pause();
+      audio.src = `${clips[index].clip}.wav`;
+      audio.playbackRate = Number(element('speed').value);
+      element('clock').value = '0 ms';
+      element('previous').disabled = index === 0;
+      element('next').disabled = index === clips.length - 1;
+      paintRows();
+    }
+
+    clips.forEach((_, index) => { append(select, 'option', String(index + 1)).value = String(index); });
+    select.addEventListener('change', () => showClip(Number(select.value)));
+    element('previous').addEventListener('click', () => showClip(Number(select.value) - 1));
+    element('next').addEventListener('click', () => showClip(Number(select.value) + 1));
+    element('speed').addEventListener('change', event => { audio.playbackRate = Number(event.target.value); });
+    for (const [control, seconds] of [['back', -0.25], ['forward', 0.25]]) {
+      element(control).addEventListener('click', () => {
+        if (Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
+      });
+    }
+    for (const event of ['timeupdate', 'seeked']) {
+      audio.addEventListener(event, () => { element('clock').value = `${Math.round(audio.currentTime * 1000)} ms`; });
+    }
+    audio.addEventListener('error', () => { status.textContent = 'Keep the narration WAVs alongside the review page.'; });
+    showClip(0);
+
+    function csvRows(state) {
+      const rows = [];
+      clips.forEach((clip, index) => {
+        let previousEnd = 0;
+        clip.anchors.forEach((phrase, position) => {
+          const row = state[index][position];
+          if (!marked(row)) return;
+          if (row.absent) { rows.push([clip.clip, phrase, '', '']); return; }
+          const start = Number(row.start);
+          const end = Number(row.end);
+          if (!/^\d+$/.test(row.start) || !/^\d+$/.test(row.end) || start < previousEnd || start >= end || end > clip.duration_ms) {
+            throw Error(`Check the timing for “${phrase}” in clip ${index + 1}.`);
+          }
+          previousEnd = end;
+          rows.push([clip.clip, phrase, String(start), String(end)]);
+        });
+      });
+      return rows;
+    }
+
+    const quote = value => `"${value.replaceAll('"', '""')}"`;
+    element('download').addEventListener('click', () => {
+      try {
+        const rows = csvRows(labels);
+        const csv = [columns.join(','), ...rows.map(row => row.map(quote).join(','))].join('\r\n') + '\r\n';
+        const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'human-caption-timing.csv';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = `Downloaded ${rows.length} reviewed phrases.`;
+      } catch (error) { status.textContent = error.message; }
+    });
+
+    function parseRow(line) {
+      const pattern = /(?:"((?:[^"]|"")*)"|([^",]*))(,|$)/y;
+      const fields = [];
+      for (;;) {
+        const match = pattern.exec(line);
+        if (match === null) throw Error('The CSV contains an invalid row.');
+        fields.push(match[1] === undefined ? match[2] : match[1].replaceAll('""', '"'));
+        if (match[3] === '') return fields;
+      }
+    }
+
+    element('load').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const [header, ...lines] = (await file.text()).replace(/^\uFEFF/, '').trimEnd().split(/\r?\n/);
+        if (parseRow(header).join(',') !== columns.join(',')) throw Error('The CSV has unexpected columns.');
+        const next = labels.map(rows => rows.map(row => ({...row})));
+        const seen = new Set();
+        for (const line of lines) {
+          const row = parseRow(line);
+          const [clip, phrase, start, end] = row;
+          const index = clipIndex.get(clip);
+          const position = clips[index]?.anchors.indexOf(phrase) ?? -1;
+          const key = `${index}/${position}`;
+          if (row.length !== columns.length || position < 0 || seen.has(key)) throw Error('The CSV has an unknown or repeated phrase.');
+          const current = next[index][position];
+          const absent = start === '' && end === '';
+          if (marked(current) && (current.absent !== absent || (!absent && (current.start !== start || current.end !== end)))) {
+            throw Error('The CSV conflicts with a phrase already marked in this review.');
+          }
+          next[index][position] = {start, end, absent};
+          seen.add(key);
+        }
+        csvRows(next);
+        labels = next;
+        paintRows();
+        status.textContent = `Loaded ${seen.size} reviewed phrases.`;
+      } catch (error) { status.textContent = error.message; }
+      event.target.value = '';
+    });
+  </script>
+</body>
+</html>
