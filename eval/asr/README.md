@@ -53,6 +53,14 @@ The default screens transcripts without fetching audio. With `--stage-speakers`,
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
+For a candidate that may serve as the Phase 4 recognizer, create its runtime configuration on the evaluation environment before locking the shortlist. This command records the selected adapter, settings, decoder, package versions and local weight checksums. Use its SHA-256 as the candidate's artifact and pass the same file to `infer --runtime-config` with the matching model arguments. The scorer carries `runtime_verified` through to the candidate report. The narration round trip requires that verification on the selected model's evidence.
+
+For hosted recognition, this records the client adapter and request settings. Record service revisions separately when the provider makes them available.
+
+```powershell
+uv run python -m vibechecker_eval.asr_runtime --candidate whisper-large-v3 --device cuda --precision int8_float16 --model-dir artifacts/asr/whisper-large-v3 --output eval/data/asr/whisper-cuda-runtime.json
+```
+
 For a recoverable interruption, use a new `--output` directory and specify the earlier candidate directory with `--retry-from`. The inventory and configuration hashes must match. Successful recording and arm pairs from the earlier output are skipped on retry. Include both directories in the report.
 
 For other recognizers, write `predictions.jsonl` records containing `id`, `arm` (`plain` or `glossary`), `text`, wall-clock `seconds` and optional `words` (`text`, `start_ms`, `end_ms`). Place `candidate.json` alongside it with `id`, `artifact`, `domain`, a boolean `glossary`, and `predictions_file`, the SHA-256 of the exact JSONL file. The report combines multiple directories for the same candidate when their configurations agree and their recording/arm keys are distinct. Cost and latency evidence may add `cost_per_hour`, `cost_reviewed` and `serving_runtime_seconds` after review.

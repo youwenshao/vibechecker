@@ -72,6 +72,16 @@ Preparation verifies the complete locked set before publishing the review direct
 
 Use the same rating scorer with `review/listening/private-map.json`, then run the caption scorer with `review/captions/clip-map.json` and `review/captions/estimates.csv`. The aggregates carry the shortlist and comparison hashes. The Phase 3 recognizer must be locked before measuring release round-trip recall. The verified WAVs for that run are in `review/playback`, with checksums in `review/observations.json`.
 
+### Technical-term and number round trip
+
+Use the exact ASR runtime declared by the passing Phase 3 report. The scorer verifies the report, runtime configuration, complete frozen comparison and normalized audio hashes before loading the selected recognizer. It records aggregate term and number counts and the report, candidate and comparison digests in `round-trip.json`. Failed clips remain in the denominators. The scorer leaves an attempt record if execution is interrupted.
+
+```powershell
+uv run python -m vibechecker_eval.tts_roundtrip --workspace $studyEval --asr-report eval/reports/asr-v0/report.json --runtime-config eval/data/asr/whisper-cuda-runtime.json --model-dir artifacts/asr/whisper-large-v3
+```
+
+The example assumes the eligible report selected that Whisper configuration. For a selected hosted recognizer, omit the local weights and pass `--allow-hosted` when the processor and usage budget are approved. Use `--development` for a prepared development comparison with a provisional local runtime. The resulting report carries the development split and has no Phase 3 release identity.
+
 ## Held-out caption anchors
 
 [held-out-anchors.json](held-out-anchors.json) freezes four ordered phrases on each of the 12 held-out scripts, including technical terms and spoken numbers. It was frozen before any held-out samples were synthesized. Its UTF-8 SHA-256 with LF line endings is `1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569`.

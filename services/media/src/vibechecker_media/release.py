@@ -1,6 +1,7 @@
 import json
 import re
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 
 SUPPORTED_WORKER_MODELS = frozenset({"scribe-v3", "assemblyai-stt-3.7", "whisper-large-v3"})
@@ -15,8 +16,13 @@ class Release:
 
 def read_release(path: str) -> Release:
     """Load the operator's frozen held-out ASR report."""
+    return read_release_evidence(path)[0]
+
+
+def read_release_evidence(path: str) -> tuple[Release, dict, str]:
     try:
-        report = json.loads(Path(path).read_text(encoding="utf-8"))
+        payload = Path(path).read_bytes()
+        report = json.loads(payload)
         primary, fallback = report["primary"], report["fallback"]
         models, version = report["candidates"], report["version"]
         if (
@@ -30,6 +36,6 @@ def read_release(path: str) -> Release:
             or models[primary]["domain"] == models[fallback]["domain"]
         ):
             raise ValueError
-        return Release(version, primary, fallback)
+        return Release(version, primary, fallback), report, sha256(payload).hexdigest()
     except (OSError, KeyError, TypeError, ValueError):
         raise ValueError("media release report is unavailable or ineligible") from None

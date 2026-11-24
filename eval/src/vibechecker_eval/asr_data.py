@@ -151,6 +151,7 @@ class Candidate(Record):
     cost_per_hour: Seconds | None = None
     cost_reviewed: bool = False
     serving_runtime_seconds: Seconds | None = None
+    runtime_verified: bool = False
 
     @model_validator(mode="after")
     def validate_candidate(self):

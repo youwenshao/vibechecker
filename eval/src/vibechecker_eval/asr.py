@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from collections import Counter, defaultdict
 from hashlib import sha256 as hash_bytes
@@ -14,12 +13,8 @@ import httpx
 from pydantic import TypeAdapter
 from vibechecker_media.asr import (
     AsrError,
-    AssemblyAsr,
     DeepSeekAsr,
     LlamaCppSpeech,
-    ParakeetTdtV2,
-    Scribe,
-    WhisperLargeV3,
     recognize_recording,
 )
 from vibechecker_media.audio import AudioError
@@ -37,10 +32,17 @@ from .asr_data import (
     validate_splits,
 )
 from .asr_metrics import score
+from .asr_runtime import (
+    MODELS,
+    Settings,
+    add_settings_arguments,
+    credentials,
+    open_recognizer,
+    read_verified,
+)
 from .asr_sherpa import CohereTranscribe
 from .asr_transcribe_cpp import CanaryQwen
 from .registry import sha256
-from .runner import write_report
 
 ROOT = Path.cwd()
 PRIVATE = ROOT / "eval/data"
@@ -104,41 +106,21 @@ def _inputs(directory):
     return config, predictions
 
 
-def _credentials(name: str) -> str:
-    if value := os.environ.get(name):
-        return value
-    env = ROOT / ".env.local"
-    if env.is_file():
-        for line in env.read_text(encoding="utf-8-sig").splitlines():
-            key, _, value = line.strip().removeprefix("export ").partition("=")
-            if key.strip() == name and value.strip():
-                return value.strip().strip("'\"")
-    raise AsrError("missing_provider_key")
-
-
 def _recognizer(args, client):
     if args.parakeet_threads is not None and (
         args.candidate != "parakeet-tdt-0.6b-v2" or args.parakeet_threads < 1
     ):
         raise AsrError("unsupported_model_configuration")
-    if args.candidate == "scribe-v3":
-        return Scribe(
-            client, _credentials("ELEVENLABS_API_KEY"), zero_retention=args.zero_retention
-        )
+    if args.candidate in MODELS:
+        return open_recognizer(Settings.from_args(args), args.model_dir, client)
     if args.candidate == "deepseek-asr":
-        return DeepSeekAsr(client, _credentials("DEEPSEEK_API_KEY"))
-    if args.candidate == "assemblyai-stt-3.7":
-        return AssemblyAsr(client, _credentials("ASSEMBLYAI_API_KEY"))
+        return DeepSeekAsr(client, credentials("DEEPSEEK_API_KEY"))
     if args.candidate in LlamaCppSpeech.models:
         if args.device != "cpu" or args.precision != "int8" or args.model_dir is not None:
             raise AsrError("unsupported_model_configuration")
         return LlamaCppSpeech(client, args.candidate)
     if args.model_dir is None:
         raise AsrError("missing_local_model")
-    if args.candidate == "parakeet-tdt-0.6b-v2":
-        if args.device != "cpu" or args.precision != "int8":
-            raise AsrError("unsupported_model_configuration")
-        return ParakeetTdtV2(args.model_dir, intra_threads=args.parakeet_threads)
     if args.candidate == "cohere-transcribe-03-2026":
         if args.device != "cpu" or args.precision != "int8":
             raise AsrError("unsupported_model_configuration")
@@ -147,7 +129,7 @@ def _recognizer(args, client):
         if args.device != "cpu" or args.precision != "int8":
             raise AsrError("unsupported_model_configuration")
         return CanaryQwen(args.model_dir, args.artifact)
-    return WhisperLargeV3(args.model_dir, device=args.device, compute_type=args.precision)
+    raise AsrError("unsupported_model_configuration")
 
 
 def _infer(args):
@@ -157,6 +139,10 @@ def _infer(args):
     validate_splits(rows)
     manifest_hash = sha256(manifest)
     artifact = TypeAdapter(Digest).validate_python(args.artifact)
+    if args.runtime_config is not None and read_verified(
+        args.runtime_config, artifact, args.model_dir
+    ) != Settings.from_args(args):
+        raise ValueError("ASR arguments differ from the frozen runtime configuration")
     if args.split != "dev" and _shortlist(args.shortlist, manifest).get(args.candidate) != artifact:
         raise ValueError("candidate is outside the locked shortlist")
     selected = [row for row in rows if row.split == args.split]
@@ -190,6 +176,7 @@ def _infer(args):
         glossary=provider.supports_glossary,
         predictions_file=sha256(predictions_path),
         inventory_sha256=manifest_hash,
+        runtime_verified=args.runtime_config is not None,
     )
     _write_new(output / "candidate.json", config.model_dump_json(indent=2) + "\n")
     return int(bool(failed))
@@ -314,6 +301,8 @@ def _markdown(report):
 
 
 def _report(args):
+    from .runner import write_report
+
     models = dict.fromkeys(CANDIDATES)
     rows, frozen_hash = [], None
     if args.inventory is not None:
@@ -346,6 +335,7 @@ def _report(args):
                     if supplied is not None:
                         setattr(candidate, field, supplied)
                 candidate.cost_reviewed |= config.cost_reviewed
+                candidate.runtime_verified &= config.runtime_verified
                 predictions.update(part)
                 digests.append(config.predictions_file)
             for recording, arm in predictions:
@@ -423,11 +413,8 @@ def main(argv=None):
     run.add_argument("--split", choices=("dev", "test", "prospective"), default="dev")
     run.add_argument("--shortlist", type=Path)
     run.add_argument("--retry-from", type=Path, nargs="*", default=[])
-    run.add_argument("--model-dir", type=Path)
-    run.add_argument("--parakeet-threads", type=int)
-    run.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
-    run.add_argument("--precision", default="int8", choices=("int8", "float16", "int8_float16"))
-    run.add_argument("--zero-retention", action="store_true")
+    run.add_argument("--runtime-config", type=Path)
+    add_settings_arguments(run)
     report = actions.add_parser("report")
     report.add_argument("--inventory", type=Path)
     report.add_argument("--predictions", type=Path, nargs="*", default=[])

@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256
 
 import pytest
 from vibechecker_media import study_worker
@@ -107,7 +108,12 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(
                 "primary": "scribe-v3",
                 "fallback": "whisper-large-v3",
                 "candidates": {
-                    "scribe-v3": {"passed": True, "domain": "hosted"},
+                    "scribe-v3": {
+                        "passed": True,
+                        "domain": "hosted",
+                        "artifact": "a" * 64,
+                        "runtime_verified": True,
+                    },
                     "whisper-large-v3": {"passed": True, "domain": "modal"},
                 },
             }
@@ -121,7 +127,9 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(
         "release_ready": True,
         "version": "tts-test",
         "asr_release_version": "asr-test",
+        "asr_release_sha256": sha256(asr.read_bytes()).hexdigest(),
         "asr_round_trip_model": "scribe-v3",
+        "asr_round_trip_artifact": "a" * 64,
         "monthly_drafts": 2,
         "monthly_renders": 1,
         "selected_voice": {
@@ -136,6 +144,11 @@ def test_study_release_binds_cost_limits_and_the_asr_round_trip(
     release = read_study_release(str(tts), str(asr))
     assert release.monthly_renders == 1 and release.locales == ("en",)
     assert release.model == model
+    exact_report = asr.read_bytes()
+    asr.write_bytes(exact_report + b"\n")
+    with pytest.raises(ValueError, match="unavailable or ineligible"):
+        read_study_release(str(tts), str(asr))
+    asr.write_bytes(exact_report)
     tts.write_text(
         json.dumps({**config, "asr_round_trip_model": "whisper-large-v3"}), encoding="utf-8"
     )

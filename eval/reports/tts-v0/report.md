@@ -24,6 +24,8 @@ All three ElevenLabs configurations passed the caption parser and aligned all 1,
 
 A local development replay verified the new preparation workflow with 12 Kokoro worker outputs and 12 archived Eleven v4 samples. Each model yielded 40 valid native intervals for the development phrases. The runner checked the normalized audio hashes and built one blind form with 12 comparisons. The study still needs consented ratings and independent timing labels. This replay used the local CPU and incurred no provider charges. [Held-out workflow and commands](../../tts/README.md#held-out-synthesis-and-review)
 
+The round-trip runner verified that same set of 24 normalized WAVs and the runtime fingerprint before opening provisional Parakeet INT8. It recovered 51 of 53 technical terms from Eleven v4 and 52 from Kokoro. Both recovered all 10 numeric targets. One network-isolated ASR evaluation also verified the same configuration and recorded its fingerprint in the candidate scorecard. The narration result belongs to the development split. [Round-trip aggregate](round-trip-development.json)
+
 ## Offline forced alignment
 
 Each arm used the same 12 development clips per candidate and 40 named phrases. The wav2vec 2.0 aligner tested forced timing alone, recovery from exact words in its own decoded output, and additional recovery from Parakeet TDT v2 word timings. Recovery required exact matches and ordered intervals within neighboring word bounds.

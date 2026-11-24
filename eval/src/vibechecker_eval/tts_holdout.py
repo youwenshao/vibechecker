@@ -75,6 +75,12 @@ class Shortlist(NamedTuple):
         }
 
 
+def comparison_digest(shortlist_sha256: str, samples: list[dict]) -> str:
+    binding = {"shortlist_sha256": shortlist_sha256, "samples": samples}
+    encoded = json.dumps(binding, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return sha256(encoded).hexdigest()
+
+
 def _magpie_paths(model_dir: Path) -> tuple[Path, Path, Path]:
     model = model_dir / "nvidia" / "magpie_tts_multilingual_357m" / MAGPIE_REVISION
     codec = model_dir / "nvidia" / "nemo-nano-codec-22khz-1.89kbps-21.5fps" / MAGPIE_CODEC_REVISION
@@ -330,14 +336,10 @@ def prepare(bank: Path, anchors: Path, root: Path) -> None:
             {"script": script, "candidate": candidate, **item}
             for (script, candidate), item in sorted(observations.items())
         ]
-        binding = {"shortlist_sha256": shortlist.sha256, "samples": samples}
-        encoded = json.dumps(
-            binding, sort_keys=True, separators=(",", ":"), allow_nan=False
-        ).encode()
         experiment = {
             **EXPERIMENT,
             "shortlist_sha256": shortlist.sha256,
-            "comparison_sha256": sha256(encoded).hexdigest(),
+            "comparison_sha256": comparison_digest(shortlist.sha256, samples),
         }
         write_listening_deck(
             scripts, list(shortlist.candidates), tracks, stage / "listening", experiment

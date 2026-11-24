@@ -1,0 +1,75 @@
+{
+  "protocol": "RFC-008",
+  "script_bank": "b7c3a309b9d6a1da68e7a26eaf107189a5f87409228462a2a6ece383c198414c",
+  "split": "development",
+  "shortlist_sha256": "1a150f99df54cd4b57dac15c6f37ca24e86ced93a2d63e76c758470218db5227",
+  "comparison_sha256": "26f41c829013f6e2c3cf21bfce7f6d5b449865c51f36dd413ce896cf476035f3",
+  "asr_release_version": null,
+  "asr_release_sha256": null,
+  "asr_round_trip_model": "parakeet-tdt-0.6b-v2",
+  "asr_round_trip_artifact": "5da67a8d2066be3ef91199e80ebda074f7100126b8252ecd782860cbf892393e",
+  "metric": "technical_term_and_number_round_trip",
+  "status": "complete",
+  "candidates": {
+    "eleven_v4": {
+      "scripts": 12,
+      "asr_scored": 12,
+      "failed": 0,
+      "audio_seconds": 107.36,
+      "recognition_wall_seconds": 9.502031314012129,
+      "terms_recovered": 51,
+      "reference_terms": 53,
+      "terms_recall": 0.9622641509433962,
+      "numbers_recovered": 10,
+      "reference_numbers": 10,
+      "numbers_recall": 1.0
+    },
+    "kokoro-onnx-int8": {
+      "scripts": 12,
+      "asr_scored": 12,
+      "failed": 0,
+      "audio_seconds": 101.179,
+      "recognition_wall_seconds": 8.045486095012166,
+      "terms_recovered": 52,
+      "reference_terms": 53,
+      "terms_recall": 0.9811320754716981,
+      "numbers_recovered": 10,
+      "reference_numbers": 10,
+      "numbers_recall": 1.0
+    }
+  },
+  "environment": {
+    "platform": "Linux",
+    "cpu": "Intel Core Ultra 7 258V",
+    "cpu_limit": 2
+  },
+  "hosted_charges_usd": 0,
+  "asr_configuration": {
+    "protocol": "RFC-007",
+    "settings": {
+      "candidate": "parakeet-tdt-0.6b-v2",
+      "device": "cpu",
+      "precision": "int8",
+      "parakeet_threads": 2,
+      "zero_retention": false
+    },
+    "implementation": {
+      "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+      "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+    },
+    "weights": {
+      "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+      "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+      "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+      "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+      "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+    },
+    "runtime": {
+      "onnx-asr": "0.12.0",
+      "onnxruntime": "1.32.0",
+      "numpy": "2.5.5",
+      "webrtcvad-wheels": "2.0.14.post1"
+    },
+    "decoder": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+  }
+}

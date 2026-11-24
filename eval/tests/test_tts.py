@@ -8,11 +8,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from vibechecker_eval import tts_holdout
+from vibechecker_eval import asr_runtime, tts_holdout, tts_roundtrip
 from vibechecker_eval.tts_anchors import ANCHOR_HASH, score_anchors
 from vibechecker_eval.tts_dev import BANK_HASH, EvaluationError, Sample, digest, read_bank
 from vibechecker_eval.tts_listening import score_ratings
 from vibechecker_eval.tts_metrics import prepare_listening, term_counts, timing_counts
+from vibechecker_media.asr import Recognition
 from vibechecker_media.narration import TimedSpeech
 from vibechecker_media.study_video import Caption
 
@@ -253,3 +254,80 @@ def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(tmp_pa
     timing = score_anchors(BANK, anchors, caption_map, estimates, estimates)
     assert timing["comparison_sha256"] == observations["comparison_sha256"]
     assert all(row["paired"] == 48 for row in timing["candidates"].values())
+
+    settings = {
+        "candidate": "scribe-v3",
+        "device": "cpu",
+        "precision": "int8",
+        "parakeet_threads": None,
+        "zero_retention": True,
+    }
+    runtime = root / "runtime.json"
+    snapshot = {"protocol": "RFC-007", "settings": settings, "weights": {}}
+    runtime.write_text(json.dumps(snapshot), encoding="utf8")
+    monkeypatch.setattr(asr_runtime, "capture", lambda *_: snapshot)
+    speech_report = root / "eligible-asr.json"
+    speech_report.write_text(
+        json.dumps(
+            {
+                "protocol": "RFC-007",
+                "version": "asr-fixture",
+                "release_ready": True,
+                "primary": "scribe-v3",
+                "fallback": "assemblyai-stt-3.7",
+                "candidates": {
+                    "scribe-v3": {
+                        "passed": True,
+                        "domain": "first",
+                        "artifact": digest(runtime),
+                        "runtime_verified": True,
+                    },
+                    "assemblyai-stt-3.7": {"passed": True, "domain": "second"},
+                },
+            }
+        ),
+        encoding="utf8",
+    )
+    args = SimpleNamespace(
+        workspace=root,
+        bank=BANK,
+        development=False,
+        runtime_config=runtime,
+        asr_report=speech_report,
+        model_dir=None,
+        allow_hosted=False,
+    )
+    with pytest.raises(EvaluationError, match="approved hosted processor"):
+        tts_roundtrip.run(args)
+    assert not (root / "round-trip.json").exists()
+    args.allow_hosted = True
+    opened = []
+    monkeypatch.setattr(
+        tts_roundtrip,
+        "open_recognizer",
+        lambda configuration, *_: opened.append(configuration.candidate),
+    )
+    transcript = {script["id"]: script["text"] for script in scripts}
+    monkeypatch.setattr(
+        tts_roundtrip,
+        "recognize_recording",
+        lambda _provider, path: Recognition(transcript[path.stem]),
+    )
+    track = review / "playback" / "eleven_v4" / raw.name
+    track.write_bytes(b"unexpected playback")
+    with pytest.raises(EvaluationError, match="playback differs"):
+        tts_roundtrip.run(args)
+    assert not opened
+    track.write_bytes(fixture_audio(1))
+
+    round_trip = tts_roundtrip.run(args)
+    assert round_trip["split"] == "held_out" and round_trip["status"] == "complete"
+    assert round_trip["asr_release_sha256"] == digest(speech_report)
+    assert round_trip["asr_round_trip_artifact"] == digest(runtime)
+    assert round_trip["comparison_sha256"] == observations["comparison_sha256"]
+    assert all(result["terms_recall"] == 1 for result in round_trip["candidates"].values())
+    assert all(text not in str(round_trip) for text in transcript.values())
+    assert opened == ["scribe-v3"]
+    with pytest.raises(FileExistsError):
+        tts_roundtrip.run(args)
+    assert opened == ["scribe-v3"]

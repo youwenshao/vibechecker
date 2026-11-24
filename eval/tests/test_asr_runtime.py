@@ -1,0 +1,27 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+from vibechecker_eval import asr_runtime
+from vibechecker_eval.registry import sha256
+
+
+def test_verified_runtime_checks_the_config_and_each_installed_weight(tmp_path, monkeypatch):
+    monkeypatch.setattr(asr_runtime, "version", lambda _package: "test")
+    monkeypatch.setattr(
+        asr_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    settings = asr_runtime.Settings(candidate="parakeet-tdt-0.6b-v2", parakeet_threads=2)
+    model = tmp_path / "weights"
+    model.mkdir()
+    for name in asr_runtime._FILES[settings.candidate]:
+        (model / name).write_text(name, encoding="utf8")
+    configuration = tmp_path / "asr-runtime.json"
+    configuration.write_text(json.dumps(asr_runtime.capture(settings, model)), encoding="utf8")
+    artifact = sha256(configuration)
+    assert asr_runtime.read_verified(configuration, artifact, model) == settings
+    with pytest.raises(ValueError, match="checksum differs"):
+        asr_runtime.read_verified(configuration, "a" * 64, model)
+    (model / "encoder-model.int8.onnx").write_bytes(b"replacement")
+    with pytest.raises(ValueError, match="weights differ"):
+        asr_runtime.read_verified(configuration, artifact, model)

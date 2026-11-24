@@ -8,7 +8,7 @@ from typing import Literal
 
 from .kokoro_narration import KOKORO_MODEL, KOKORO_VOICE
 from .narration import ELEVENLABS_GEORGE, ElevenModel
-from .release import read_release
+from .release import read_release_evidence
 
 STUDY_STOCK_VOICES = {
     ("elevenlabs", "eleven_v4", ELEVENLABS_GEORGE, "premade"),
@@ -28,7 +28,9 @@ class StudyRelease:
 
 def read_study_release(path: str, asr_path: str) -> StudyRelease:
     try:
-        asr = read_release(asr_path)
+        asr, asr_report, asr_digest = read_release_evidence(asr_path)
+        asr_candidate = asr_report["candidates"][asr.primary]
+        asr_artifact = asr_candidate["artifact"]
         report = json.loads(Path(path).read_text(encoding="utf-8"))
         version, voice = report["version"], report["selected_voice"]
         model, locales = voice["model"], voice["locales"]
@@ -39,6 +41,10 @@ def read_study_release(path: str, asr_path: str) -> StudyRelease:
             or report["release_ready"] is not True
             or report["asr_release_version"] != asr.version
             or report["asr_round_trip_model"] != asr.primary
+            or report["asr_release_sha256"] != asr_digest
+            or asr_candidate["runtime_verified"] is not True
+            or not re.fullmatch(r"[a-f0-9]{64}", asr_artifact)
+            or report["asr_round_trip_artifact"] != asr_artifact
             or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", version)
             or (voice["provider"], model, voice["voice_id"], voice["provenance"])
             not in STUDY_STOCK_VOICES

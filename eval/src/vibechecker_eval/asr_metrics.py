@@ -242,6 +242,7 @@ def score(
     }
     return {
         "artifact": candidate.artifact,
+        "runtime_verified": candidate.runtime_verified,
         "prediction_digest": candidate.predictions_file,
         "domain": candidate.domain,
         "dev_wer": wer(dev, predictions, groups),
