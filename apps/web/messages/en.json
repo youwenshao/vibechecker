@@ -122,7 +122,8 @@
     "history": "History",
     "beta": "Research beta",
     "nav": "Main",
-    "footer": "Footer"
+    "footer": "Footer",
+    "source": "Source code (AGPL-3.0)"
   },
   "home": {
     "pageTitle": "vibechecker · Does your essay give robot vibes?",

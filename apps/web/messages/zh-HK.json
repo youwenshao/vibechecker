@@ -122,7 +122,8 @@
     "history": "紀錄",
     "beta": "研究測試版",
     "nav": "主要",
-    "footer": "頁尾"
+    "footer": "頁尾",
+    "source": "原始碼（AGPL-3.0）"
   },
   "home": {
     "pageTitle": "vibechecker · 你的文章散發機械人氣息嗎？",

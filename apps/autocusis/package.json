@@ -1,6 +1,7 @@
 {
   "name": "@vibechecker/autocusis",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "next dev",
@@ -9,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run lib",
     "e2e": "node e2e/run.mjs",
+    "load:mock": "node e2e/run.mjs --load",
     "eval:mock": "vitest run lib/agent/mock.eval.test.ts lib/agent/deepseek.test.ts",
     "eval:live": "vitest run lib/agent/live.eval.test.ts"
   },

@@ -96,6 +96,10 @@ test("Google PKCE, current consent, Turnstile, catalog validation and encrypted 
     ),
   ).toBe(true);
   await expect(page.getByText(/processing in mainland China/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Source code (AGPL-3.0)" })).toHaveAttribute(
+    "href",
+    "https://source.example.test/autocusis",
+  );
   await expect(
     page.getByRole("link", { name: /Catalog data from EagleZhen.*Nov 22, 2026/ }),
   ).toBeVisible();

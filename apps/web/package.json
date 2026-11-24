@@ -1,6 +1,7 @@
 {
   "name": "@vibechecker/web",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "node scripts/prepare-font.mjs && next dev",

@@ -71,3 +71,24 @@ The English and Hong Kong Traditional Chinese privacy notices disclose mainland 
 | Supabase security advisor | The only warning was the existing `pg_cron` extension in `public`. |
 
 The hosted planner origin, credentials, and production rule review are release prerequisites. [Planner setup and local browser commands](../../apps/autocusis/README.md)
+
+## Phase F · Launch readiness · 24 November 2026
+
+The repository’s original code is now AGPL-3.0-only. The root license text matches the license at the pinned EagleZhen commit. Both apps offer the exact deployed version’s Corresponding Source through their footers when `NEXT_PUBLIC_CORRESPONDING_SOURCE_URL` is configured. The existing catalog credit names EagleZhen and displays the catalog date. Third-party material retains its respective terms. [Repository license](../../LICENSE) · [Pinned upstream license](https://github.com/EagleZhen/another-cuhk-course-planner/blob/7bb3f42aa0b0f050848fc9690d1f97ae03df401f/LICENSE) · [AGPL section 13](https://www.gnu.org/licenses/agpl-3.0.html#section13)
+
+| Gate | Result |
+| --- | --- |
+| Catalog provenance | `pnpm cusis:ingest` revalidated 382 files at `7bb3f42aa0b0f050848fc9690d1f97ae03df401f`. The 22 November snapshot contains 8,983 courses and 6,681 offerings. [Pinned tree](https://github.com/EagleZhen/another-cuhk-course-planner/tree/7bb3f42aa0b0f050848fc9690d1f97ae03df401f) |
+| 50-user mock load | Through the real SDK runner, PostgREST, and Supabase Postgres, the first wave admitted 12 users and returned busy to 38. All 50 then reached the mocked provider. Forty-two completed and eight exhausted their retries. The provider served 80 HTTP attempts, including 38 rate limits. Successful turns accounted for 5,040 tokens, and exhausted 429s charged zero. Duplicate requests replayed without generation, a competing tab received 409, and both the per-user lease limit and reserved and reconciled daily budgets held. |
+| Live DeepSeek smoke | `pnpm --filter @vibechecker/autocusis eval:live` passed off-topic refusal, grounded catalog lookup, and a Monday-off proposal through the live `deepseek-flash` beta endpoint. The inputs, student profile, and catalog fixture were synthetic. |
+| Branch security review | Reviewed session and same-origin checks, Turnstile action and host binding, consent, proposal ownership and revision checks, envelope encryption, deletion and expiry, and outbound redaction. Hardened the HTTPS settings for hosted planner and Supabase endpoints and expanded redaction for grouped IDs and phone numbers. All 14 planner tables had RLS. Catalog, history, and agent transaction checks passed locally. |
+| Automated scans | Gitleaks scanned the AutoCUSIS commit range and staged release diff without detecting a committed secret. `pnpm audit --prod` reported zero advisories across 377 runtime dependencies. The Supabase security advisor reported the existing `pg_cron` extension warning in `public`. |
+| Regression checks | `pnpm verify`, six planner Chromium cases and nine axe scans, 18 detector browser cases, and 111 Python tests passed. The browser suites verified the source offer in both apps. The Apple Metal case skipped. |
+
+On Node 24.19.0 the standalone run took 5.04 seconds from the burst through the last mock turn, with a first-wave admission p95 of 688 ms. With browser builds and regression tests sharing the host, the same assertions passed in 29.6 seconds with an admission p95 of 6.87 seconds. These timings cover the local runner and database path.
+
+### Open launch gates
+
+- The upstream AGPL file records the grant for material it covers. The plan’s separate written catalog permission and approval to redistribute the scraped CUHK data still need to be recorded.
+- New Asia is the configured pilot college. Confirm it for the initial cohort and obtain human approval of the programme and college requirements before enabling production degree planning and audit.
+- Choose the HTTPS planner origin, configure the exact Supabase Auth callbacks and provider settings, and publish the Corresponding Source for the deployed revision. The hosted check also needs to verify abuse limits for conversation creation and manual proposals, which use separate paths from the model quota.

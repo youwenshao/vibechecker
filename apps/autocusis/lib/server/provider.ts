@@ -1,8 +1,23 @@
 import { createClient } from "@supabase/supabase-js";
 import { env } from "@vibechecker/server-kit";
 
+function plannerEndpoint(name: "AUTOCUSIS_ORIGIN" | "AUTOCUSIS_SUPABASE_URL") {
+  const url = new URL(env(name));
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (
+    url.username ||
+    url.password ||
+    (url.protocol !== "https:" && !(local && url.protocol === "http:"))
+  ) {
+    throw new Error(`Invalid planner endpoint for ${name}`);
+  }
+  return url;
+}
 export function plannerOrigin() {
-  return new URL(env("AUTOCUSIS_ORIGIN")).origin;
+  return plannerEndpoint("AUTOCUSIS_ORIGIN").origin;
+}
+export function plannerSupabaseUrl() {
+  return plannerEndpoint("AUTOCUSIS_SUPABASE_URL").href;
 }
 export function consentVersion() {
   return env("AUTOCUSIS_CONSENT_VERSION");
@@ -13,7 +28,7 @@ export function serverFetch(input: RequestInfo | URL, init?: RequestInit) {
   return fetch(input, { ...init, signal, cache: "no-store", redirect: "error" });
 }
 export function plannerDatabase() {
-  return createClient(env("AUTOCUSIS_SUPABASE_URL"), env("AUTOCUSIS_SUPABASE_SECRET_KEY"), {
+  return createClient(plannerSupabaseUrl(), env("AUTOCUSIS_SUPABASE_SECRET_KEY"), {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: serverFetch },
   });

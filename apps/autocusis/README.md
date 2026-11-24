@@ -36,6 +36,7 @@ An `approval` event contains a proposal ID and its exact arguments for student r
 | `AUTOCUSIS_DEEPSEEK_MODEL` | Optional model override. The default is `deepseek-flash`. |
 | `AUTOCUSIS_GLOBAL_TURN_LIMIT` | Shared active turn cap. Set it below the account's provider concurrency limit. |
 | `AUTOCUSIS_DAILY_TOKEN_LIMIT` | Per-user token budget on a UTC day. The default covers two simultaneous maximum reservations. |
+| `NEXT_PUBLIC_CORRESPONDING_SOURCE_URL` | Public HTTPS source archive or immutable repository link for the deployed revision. Set at build time for the AGPL source offer. |
 
 The model runs for up to eight steps and can retry a 429 at most twice per request within the turn deadline. A turn reserves capacity before generation and reconciles reported usage after settling. Missing provider usage leaves the reservation charged for the admission day. Production degree tools require human-reviewed rule sets.
 
@@ -44,5 +45,7 @@ The model runs for up to eight steps and can retry a 429 at most twice per reque
 Run `pnpm --filter @vibechecker/autocusis eval:mock` for the offline SDK scenarios and outgoing DeepSeek request checks. The [database CI job](../../.github/workflows/phase-zero.yml) runs the lease, budget and proposal tests against disposable Supabase Postgres after staging a catalog fixture.
 
 With Docker running and Chromium available, run `pnpm --filter @vibechecker/autocusis e2e`. If needed, install the browser with `pnpm --filter @vibechecker/autocusis exec playwright install chromium`. The suite starts disposable Supabase Postgres and PostgREST, uses local OAuth, Turnstile, and model fixtures, and runs axe against the planner and both privacy notices.
+
+Run `pnpm --filter @vibechecker/autocusis load:mock` for the 50-user runner load test. It uses local Supabase Postgres and PostgREST with a mocked DeepSeek transport.
 
 The [nightly workflow](../../.github/workflows/autocusis-live-eval.yml) runs three synthetic scenarios when the repository variable `AUTOCUSIS_RUN_LIVE_EVAL` is set to `1` and the repository secret `AUTOCUSIS_EVAL_DEEPSEEK_API_KEY` is configured. It caps each run at six provider requests, 64,000 request bytes and 768 output tokens per request.

@@ -1,6 +1,7 @@
 {
   "name": "vibechecker",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@10.30.2",
   "engines": {

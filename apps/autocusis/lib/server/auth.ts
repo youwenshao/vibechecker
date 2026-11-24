@@ -2,30 +2,26 @@ import { createServerClient } from "@supabase/ssr";
 import { env } from "@vibechecker/server-kit";
 import { cookies } from "next/headers";
 import type { User } from "@supabase/supabase-js";
-import { plannerOrigin, serverFetch } from "./provider.ts";
+import { plannerOrigin, plannerSupabaseUrl, serverFetch } from "./provider.ts";
 
 export async function plannerAuth() {
   const jar = await cookies();
-  return createServerClient(
-    env("AUTOCUSIS_SUPABASE_URL"),
-    env("AUTOCUSIS_SUPABASE_PUBLISHABLE_KEY"),
-    {
-      cookieOptions: {
-        name: "autocusis_session",
-        httpOnly: true,
-        secure: plannerOrigin().startsWith("https:"),
-        sameSite: "lax",
-        path: "/",
-      },
-      cookies: {
-        getAll: () => jar.getAll(),
-        setAll: (changed) => {
-          for (const { name, value, options } of changed) jar.set(name, value, options);
-        },
-      },
-      global: { fetch: serverFetch },
+  return createServerClient(plannerSupabaseUrl(), env("AUTOCUSIS_SUPABASE_PUBLISHABLE_KEY"), {
+    cookieOptions: {
+      name: "autocusis_session",
+      httpOnly: true,
+      secure: plannerOrigin().startsWith("https:"),
+      sameSite: "lax",
+      path: "/",
     },
-  );
+    cookies: {
+      getAll: () => jar.getAll(),
+      setAll: (changed) => {
+        for (const { name, value, options } of changed) jar.set(name, value, options);
+      },
+    },
+    global: { fetch: serverFetch },
+  });
 }
 
 export function plannerViewer(user: User) {

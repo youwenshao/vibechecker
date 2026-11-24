@@ -11,13 +11,17 @@ export function redact(text: string, identifiers: readonly string[] = []) {
   return safe
     .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, "[redacted]")
     .replace(/\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/gi, "[redacted]")
-    .replace(/\b[A-Z]{1,2}[ -]?\d{6}\s*(?:\([0-9A]\)|[0-9A]\b)/gi, "[redacted]")
+    .replace(/\b[A-Z]{1,2}[ -]?\d{3}[ -]?\d{3}\s*(?:\([0-9A]\)|[0-9A]\b)/gi, "[redacted]")
+    .replace(/(?<![\p{L}\p{N}])\d{4}[ -]\d{3}[ -]\d{3}(?![\p{L}\p{N}])/gu, "[redacted]")
     .replace(
       /(?:\b(?:student\s*(?:id|number)|sid|cuhk\s*id)|學號|学号)\s*[:#=]?\s*[a-z]*[0-9][a-z0-9-]{3,}\b/giu,
       "[redacted]",
     )
-    .replace(/(?<!\d)\d{8,}(?!\d)/g, "[redacted]")
-    .replace(/(?<![\p{L}\p{N}])(?:\+?852[\s-]?)?[2-9]\d{3}[ -]\d{4}(?!\d)/gu, "[redacted]");
+    .replace(
+      /(?<![\p{L}\p{N}])(?:(?:\+?852|\(852\))[ -]?)?[2-9]\d{3}[ -]?\d{4}(?!\d)/gu,
+      "[redacted]",
+    )
+    .replace(/(?<!\d)\d{8,}(?!\d)/g, "[redacted]");
 }
 
 export async function verifyCourseText(

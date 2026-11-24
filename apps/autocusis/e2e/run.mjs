@@ -1,16 +1,21 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
 const require = createRequire(import.meta.url);
-const cli = join(dirname(require.resolve("@playwright/test/package.json")), "cli.js");
+const load = process.argv[2] === "--load";
+const command = load
+  ? [join(dirname(require.resolve("vitest/package.json")), "vitest.mjs"), "run", "lib/agent/mock-load.integration.test.ts"]
+  : [join(dirname(require.resolve("@playwright/test/package.json")), "cli.js"), "test", ...process.argv.slice(2)];
 const migrations = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
 const id = randomBytes(5).toString("hex");
 const net = `cusis-e2e-${id}`;
+const loadReport = load ? join(tmpdir(), `${net}-load.json`) : "";
 const db = `${net}-db`;
 const rest = `${net}-rest`;
 const password = randomBytes(18).toString("hex");
@@ -52,17 +57,19 @@ try {
   cleanup.push(["stop", rest]);
   const restUrl = `http://${docker(["port", rest, "3000/tcp"])}`;
   await waitFor(async () => (await fetch(restUrl, { signal: AbortSignal.timeout(1000) })).ok);
-  const child = spawn(process.execPath, [cli, "test", ...process.argv.slice(2)], {
+  const child = spawn(process.execPath, command, {
     stdio: "inherit", env: { ...process.env, AUTOCUSIS_TEST_DB_URL: `postgresql://postgres:${password}@${dbAddress}/postgres?sslmode=disable`,
-      AUTOCUSIS_TEST_REST_URL: restUrl, AUTOCUSIS_TEST_JWT_SECRET: key },
+      AUTOCUSIS_TEST_REST_URL: restUrl, AUTOCUSIS_TEST_JWT_SECRET: key, AUTOCUSIS_TEST_LOAD_REPORT: loadReport },
   });
   const status = await new Promise((resolve, reject) => {
     child.on("error", reject);
     child.on("exit", (code) => resolve(code ?? 1));
   });
+  if (status === 0 && loadReport) console.info(readFileSync(loadReport, "utf8"));
   process.exitCode = status;
 } finally {
   for (const args of cleanup.reverse()) {
     try { docker(args); } catch { /* Preserve the test's exit status. */ }
   }
+  if (loadReport) rmSync(loadReport, { force: true });
 }

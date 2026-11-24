@@ -1,9 +1,12 @@
 "use client";
+import { correspondingSourceUrl } from "@vibechecker/server-kit/source";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "./Icons";
 import { StampedMark } from "./Marks";
+
+const sourceUrl = correspondingSourceUrl(process.env.NEXT_PUBLIC_CORRESPONDING_SOURCE_URL);
 
 export function Wordmark({ href, label }: { href?: string; label?: string }) {
   const t = useTranslations("chrome");
@@ -40,6 +43,7 @@ export function SiteFooter({ quota, children }: { quota?: ReactNode; children?: 
       <nav className="foot-nav" aria-label={t("chrome.footer")}>
         <a href={`/${locale}/privacy`}>{t("policy.privacy")}</a>
         <a href={`/${locale}/terms`}>{t("policy.terms")}</a>
+        {sourceUrl ? <a href={sourceUrl}>{t("chrome.source")}</a> : null}
         {children}
       </nav>
     </div>

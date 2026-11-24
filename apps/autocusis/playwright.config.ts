@@ -10,6 +10,7 @@ function jwt(role: string) {
   return `${body}.${createHmac("sha256", secret).update(body).digest("base64url")}`;
 }
 const env = {
+  NEXT_PUBLIC_CORRESPONDING_SOURCE_URL: "https://source.example.test/autocusis",
   AUTOCUSIS_E2E_BUILD: "1",
   AUTOCUSIS_ORIGIN: app,
   AUTOCUSIS_E2E_MOCK_ORIGIN: mock,

@@ -36,6 +36,7 @@ test.beforeEach(async ({ page }) => {
 
 test("word gate, keyboard disclosure, streamed result and device erasure", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("link", { name: "Source code (AGPL-3.0)" })).toHaveAttribute("href", "https://source.example.test/vibechecker");
   const box = page.getByRole("textbox", { name: "Your essay" });
   const check = page.getByRole("button", { name: "Check my essay" });
   await box.fill("Still drafting.");

@@ -1,5 +1,6 @@
 "use client";
 
+import { correspondingSourceUrl } from "@vibechecker/server-kit/source";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
@@ -14,6 +15,7 @@ import { ProfileEditor, ProposalCard } from "./profile.tsx";
 
 const suggestions = ["promptSchedule", "promptCourse", "promptDegree"] as const;
 const upstream = "https://github.com/EagleZhen/another-cuhk-course-planner";
+const sourceUrl = correspondingSourceUrl(process.env.NEXT_PUBLIC_CORRESPONDING_SOURCE_URL);
 
 export default function Planner({ locale, siteKey }: { locale: Locale; siteKey: string }) {
   const t = useTranslations();
@@ -558,6 +560,7 @@ export default function Planner({ locale, siteKey }: { locale: Locale; siteKey: 
             : t("snapshotPending")}
         </a>
         <a href={`/${locale}/privacy`}>{t("privacy")}</a>
+        {sourceUrl ? <a href={sourceUrl}>{t("sourceCode")}</a> : null}
       </footer>
     </div>
   );

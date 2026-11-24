@@ -2,6 +2,16 @@
 
 Quick checks score English essays of 150–5,000 words using four signals. Deep checks accept 300–2,500 English words, stream a sentence heatmap and return eight signal comparisons. Both modes show a calibrated index, a bootstrap interval and two explanations. **A detector score is a reason to look closer, never proof.**
 
+[AutoCUSIS](apps/autocusis/README.md) is the companion course planner.
+
+## License
+
+Original repository code is licensed under the GNU Affero General Public License, version 3 only. Third-party packages, model weights, and research datasets retain their respective terms. [License](LICENSE) · [Evaluation data terms](eval/LICENSES.md)
+
+AutoCUSIS uses catalog data published by EagleZhen’s Another CUHK Course Planner. [Pinned upstream snapshot](https://github.com/EagleZhen/another-cuhk-course-planner/tree/7bb3f42aa0b0f050848fc9690d1f97ae03df401f) · [Upstream AGPL license](https://github.com/EagleZhen/another-cuhk-course-planner/blob/7bb3f42aa0b0f050848fc9690d1f97ae03df401f/LICENSE)
+
+For network deployments, set `NEXT_PUBLIC_CORRESPONDING_SOURCE_URL` on both web apps before building. Use a public HTTPS link to the Corresponding Source for that exact deployed version, including build and installation scripts. The apps offer it in their footers. [AGPL section 13](https://www.gnu.org/licenses/agpl-3.0.html#section13)
+
 ## Run and verify
 
 Use Node 24, pnpm 10.30.2 and Python 3.12. On Linux or macOS, run the following from the repository root.
