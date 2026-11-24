@@ -1,0 +1,46 @@
+{
+  "review_date": "2026-11-24",
+  "audio_files_acquired": 0,
+  "recordings_admitted": 0,
+  "recognition_runs": 0,
+  "lectrans": {
+    "repository": "naist-nlp/lectrans",
+    "revision": "91847d0958d93f97fbac312b13cd747d6efff092",
+    "annotation_path": "5.lectrans-testset/25.11.transcript_translate/transcript_translate_annotated_by_sbj_all_text.arr_revised.json",
+    "annotation_sha256": "38ab8b687093e9850d16db6875c8b9023d543a4d0d87978476437eb3902b5710",
+    "reported_evaluation_minutes": 162,
+    "source_videos": 17,
+    "nonempty_english_rows_with_start_offsets": 845,
+    "normalized_english_words": 24299,
+    "mit_ocw_source_videos": 6,
+    "mit_ocw_english_rows": 308,
+    "mit_ocw_normalized_english_words": 8611
+  },
+  "pyvideo_subtitles": {
+    "repository": "asweigart/untitled-pyvideo-subtitle-project",
+    "revision": "3cc63e269b901af200679c03adf38d90dadfd363",
+    "tree_entries": 708,
+    "machine_original_srt_files": 514,
+    "companion_srt_files": 29,
+    "companions_with_different_git_blobs": 24,
+    "companions_with_identical_git_blobs": 5,
+    "companions_without_an_original": 0,
+    "examples_of_partial_review_commits": [
+      "914a24274adef8198def519718ad8191be310ba5",
+      "d05e809ef469f2f31a55c47f76280dcdd9a2f89a",
+      "aee74f7be62bacb79655e4b070b7037fca672ea4",
+      "2134499123ccfe4bb581ec9312af07a555289af5"
+    ]
+  },
+  "m3av": {
+    "repository": "Jack-ZC8/M3AV-dataset",
+    "revision": "1aa6fa8992fe0bdd28583d3ad997a28f1cc18c03",
+    "split_path": "download/set_split.json",
+    "split_sha256": "b7715cd89fce660097055fe7faa64304bb9e160bf64b3438807141c1ebeef413",
+    "presentation_ids_by_publisher_split": {
+      "train": 901,
+      "dev": 99,
+      "test": 113
+    }
+  }
+}

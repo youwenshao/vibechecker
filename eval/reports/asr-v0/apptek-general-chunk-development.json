@@ -1,0 +1,56 @@
+{
+  "review_date": "2026-11-24",
+  "split": "dev",
+  "source_revision": "82a72903da3c868604f6dc20ddc8788b25ed4f86",
+  "source_accent_metadata_sha256": "2c37db51246dd8be8c3e1946afd8ee5ad15ef5857db4e1a39393abc711524d72",
+  "frozen_inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+  "crop_sha256": "9664b2c571356988c7a6d099ffe89ac6f0e3adfd6b77a4650b9598be27d436ab",
+  "crop_and_reference_reproduce_from_publisher": true,
+  "runtime": {
+    "os": "Windows",
+    "ffmpeg": "9.0.2",
+    "webrtcvad_wheels": "2.0.14.post1",
+    "webrtcvad_mode": 2,
+    "audio_module_sha256": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+  },
+  "clip_ms": 60000,
+  "reference_words": 61,
+  "publisher_speech_spans": 5,
+  "publisher_speech_span_total_ms": 18660,
+  "frames_outside_speech_spans": 2067,
+  "frame_duration_ms": 20,
+  "frames_outside_speech_spans_above_minus_40_dbfs_rms": 0,
+  "worker_chunks": 28,
+  "worker_chunk_total_ms": 47780,
+  "worker_chunks_entirely_outside_speech_spans": 22,
+  "worker_chunk_total_ms_entirely_outside_speech_spans": 20020,
+  "replays": [
+    {
+      "model": "parakeet-tdt-0.6b-v2",
+      "threads": 2,
+      "onnx_asr": "0.12.0",
+      "onnxruntime": "1.32.0",
+      "full_matches_archived_normalized_prediction": true,
+      "full_prediction_words": 71,
+      "full_word_errors": 24,
+      "chunks_entirely_outside_speech_spans_with_words": 11,
+      "words_from_those_chunks": 14,
+      "prediction_words_with_those_chunks_omitted": 57,
+      "word_errors_with_those_chunks_omitted": 10
+    },
+    {
+      "model": "cohere-transcribe-03-2026",
+      "threads": 4,
+      "sherpa_onnx": "2.0.3",
+      "full_matches_archived_normalized_prediction": true,
+      "full_prediction_words": 103,
+      "full_word_errors": 55,
+      "chunks_entirely_outside_speech_spans_with_words": 20,
+      "words_from_those_chunks": 45,
+      "prediction_words_with_those_chunks_omitted": 58,
+      "word_errors_with_those_chunks_omitted": 10
+    }
+  ],
+  "reference_spans_used_only_for_diagnostic": true,
+  "hosted_calls": 0
+}

@@ -56,6 +56,17 @@ Both models processed the same five frozen AppTek development clips and 473 refe
 
 Recognition time covers audio decoding and chunking after server startup. No vendor charges were incurred. These runs collected text only. Granite supports keyword prompts. A term-recall comparison still requires an annotated glossary. The General American excerpt is a single clip with 61 reference words and 28 submitted speech chunks. Insertions accounted for 57 of Granite's 71 errors there. Per-accent confidence intervals require additional independent groups. The release decision still requires the frozen and prospective comparisons and two passing failure domains.
 
+### General American development excerpt replay
+
+The 60-second crop and its 61-word reference both reproduce exactly from the pinned AppTek source. The worker sent 28 chunks, of which 22 totaling 20.02 seconds fell entirely outside the five annotated speech spans. Across all 41.34 seconds outside those spans, zero of 2,067 20 ms frames exceeded −40 dBFS RMS. [Pinned source metadata](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues/blob/82a72903da3c868604f6dc20ddc8788b25ed4f86/diarization/en-US_General/metadata.jsonl) · [Replay evidence](apptek-general-chunk-development.json)
+
+| Local model | Full replay WER | Words in chunks outside the speech spans | WER with those chunk outputs omitted |
+| --- | ---: | ---: | ---: |
+| Parakeet INT8 | 39.34% | 14 | 16.39% |
+| Cohere Transcribe INT8 | 90.16% | 45 | 16.39% |
+
+The full replays reproduced both archived normalized predictions. The diagnostic omits outputs using the publisher's speech spans, which the worker does not receive. The original scores remain the development results. Listening review is still needed to classify the low-level audio, and any change to speech detection needs independent testing with quiet speech and verified room tone.
+
 ## Cohere local CPU measurement · 24 November 2026
 
 Cohere Transcribe INT8 processed the same five AppTek development clips. The local sherpa-onnx 2.0.3 configuration returned text, with a pooled WER of 32.98% and a 95% speaker-group interval of 19.84–56.45%. Decoding and recognition took 57.07 seconds across 285.9 audio seconds. The complete local invocation took 82.61 seconds including startup and file verification. The run used four CPU threads in a network-isolated Linux container on an Intel Core Ultra 7 258V and incurred no hosted charges. [Pinned model and configuration](../../asr/README.md#local-cohere-int8-comparison)
@@ -122,6 +133,8 @@ The DASS2019 review intake staged 791 Southern US clips from 32 historical inter
 The NPTEL2020 Pure Set archive spans 970 technical-lecture video IDs and contains 1,000 corrected excerpts. A historical per-video attribution license label is present on 235 excerpts. Those excerpts require source-specific rights and lecturer identity checks before use. [NPTEL2020 source audit](../../asr/LICENSES.md#nptel2020-pure-set-audit)
 
 The TIE Shorts intake staged 108 NPTEL technical lecture clips linked to historical per-video attribution labels. The clips cover 55 lecturer IDs and 5,794 words. The publisher's test metadata shares all 280 of its lecturers with training, so any admitted material requires the project split by lecturer. Confirm recording and caption rights and listen to the references before scoring. [TIE Shorts audit](../../asr/LICENSES.md#tie-shorts-technical-lecture-audit) · [Aggregate intake evidence](nptel-tie-review.json)
+
+LecTrans provides human-corrected English reference text for 162 published minutes across 17 lectures. The reference file has 845 rows with start offsets, including 308 rows from six MIT OpenCourseWare lectures. The PyVideo audit found 24 companion subtitle files that differ from their machine originals, with history documenting partial review. These sources supply candidates for reference review. Recording rights and speaker and timing verification are still required. [Source register](../../asr/LICENSES.md#human-edited-lecture-reference-candidates) · [Aggregate counts](lecture-reference-review.json)
 
 A 107.5-minute NIST technical webinar and both published 15-minute caption windows are staged locally for long-recording reference review. Its 2,176 timed captions provide a starting point for alignment. The release drift gate still requires verified verbatim references and word anchors. No ASR runs used these windows. [Public long-recording sources](../../asr/LICENSES.md#public-long-recordings-with-publisher-transcripts)
 
