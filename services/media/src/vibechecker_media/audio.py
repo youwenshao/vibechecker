@@ -145,9 +145,19 @@ def verify_lecture(source: BinaryIO, reserved_seconds: int, checkpoint: Callable
 
 
 def audio_chunks(
-    source: AudioSource, *, vad: bool = True, checkpoint: Callable[[], None] | None = None
+    source: AudioSource,
+    *,
+    vad: bool = True,
+    checkpoint: Callable[[], None] | None = None,
+    trailing_silence_ms: int = PADDING_FRAMES * FRAME_MS,
 ) -> Iterator[AudioChunk]:
     """Yield bounded chunks with offsets in the original decoded timeline."""
+    if (
+        not FRAME_MS <= trailing_silence_ms <= MAX_FRAMES * FRAME_MS
+        or trailing_silence_ms % FRAME_MS
+    ):
+        raise ValueError("trailing silence must be a whole number of audio frames within a chunk")
+    trailing_frames = trailing_silence_ms // FRAME_MS
     detector = webrtcvad.Vad(2)
     pending: deque[bytes] = deque(maxlen=PADDING_FRAMES)
     active: list[bytes] = []
@@ -169,7 +179,7 @@ def audio_chunks(
             else:
                 active.append(frame)
                 silent = 0 if voice else silent + 1
-            if len(active) == MAX_FRAMES or silent == PADDING_FRAMES:
+            if len(active) == MAX_FRAMES or silent == trailing_frames:
                 yield AudioChunk(start, b"".join(active))
                 active.clear()
         if active:

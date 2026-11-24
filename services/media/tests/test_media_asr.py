@@ -71,6 +71,26 @@ def test_ffmpeg_normalization_and_silence_control(tmp_path):
     assert len(chunks[0].pcm) == 32_000
 
 
+def test_longer_trailing_silence_joins_speech_without_changing_pre_roll(monkeypatch):
+    from vibechecker_media import audio
+
+    silence = bytes(audio.FRAME_BYTES)
+    speech = b"\1\0" * (audio.FRAME_BYTES // 2)
+    frames = [silence] * 40 + [speech] + [silence] * 20 + [speech] + [silence] * 50
+    monkeypatch.setattr(audio, "_frames", lambda _source: (frame for frame in frames))
+    monkeypatch.setattr(
+        audio.webrtcvad,
+        "Vad",
+        lambda _mode: SimpleNamespace(is_speech=lambda pcm, _: pcm == speech),
+    )
+
+    default = list(audio_chunks(Path("unused")))
+    extended = list(audio_chunks(Path("unused"), trailing_silence_ms=600))
+
+    assert [(chunk.start_ms, chunk.duration_ms) for chunk in default] == [(520, 600), (1120, 420)]
+    assert extended == [AudioChunk(520, b"".join(frames[26:92]))]
+
+
 def test_parakeet_converts_subword_starts_to_bounded_word_intervals():
     provider = object.__new__(ParakeetTdtV2)
     result = SimpleNamespace(

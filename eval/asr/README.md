@@ -320,16 +320,31 @@ The ignored `eval/data/asr-earnings22-review` folder contains the publisher MP3,
 Save the publisher's 360p rendition as `nist-handbook-133-360p.mp4`. Follow the English subtitles playlist in the HLS master and save its 26 WebVTT fragments in order as `caption-000.vtt` through `caption-025.vtt`. The intake checks the rendition digest and the SHA-256 of the concatenated fragment digests before decoding. Use FFmpeg with the libopus encoder and FFprobe on `PATH`. [NIST webinar](https://www.nist.gov/video/overview-nist-handbook-133-checking-net-contents-packaged-goods) · [360p rendition](https://cdnsecakmi.kaltura.com/p/684682/sp/68468200/playManifest/entryId/1_ld94m7t8/format/url/protocol/https/flavorParamId/487041/video.mp4) · [HLS master](https://cdnsecakmi.kaltura.com/p/684682/sp/68468200/playManifest/entryId/1_ld94m7t8/format/applehttp/protocol/https/a.m3u8)
 
 ```powershell
-uv run python ops/media/nist_lecture_review.py eval/data/asr-corpora/nist-handbook-133 eval/data/asr-nist-handbook-133-review
+uv run python ops/media/nist_lecture_review.py eval/data/asr-corpora/nist-handbook-133 eval/data/asr-nist-handbook-133-upload-review
 ```
 
 `review.json` pairs exact 15-minute WAVs with publisher captions on the source timeline. Use `first` and `last` for the full lecture, or `first` and `upload_last` for the exact two-hour 24 kbps Opus upload. The latter window spans 105:00–120:00 in the source PCM. Use `start_sample` to convert a window-relative label to the source timeline. Listen to each window to verify verbatim references and annotate independent word timings, including the cues flagged at the cut points. All media and reference text stay under ignored `eval/data`. [Source terms and aggregate evidence](LICENSES.md#nist-handbook-133-technical-lecture)
+
+Create an offline listening packet from the two-hour review bundle. Open `listen.html` from the generated folder with its two WAVs alongside it. The form starts with the publisher's captions and one word prompt per 45-second band where a complete caption provides an unambiguous prompt. Clip-relative times are blank for the independent listener. The form can download a draft and reload it later.
+
+```powershell
+uv run python -m ops.media.nist_review_packet `
+  eval/data/asr-nist-handbook-133-upload-review eval/data/asr-nist-handbook-133-listening
+```
+
+After human review, save the downloaded JSON under `eval/data`. The command below checks the packet and audio digests, reviewer confirmation, complete prompt dispositions and bounded word intervals. It converts the labels to offsets in the two-hour upload and exports the two corrected references with the anchor list. The export supplies review evidence. Formal source admission and the frozen evaluation still use RFC 007.
+
+```powershell
+uv run python -m ops.media.nist_review_packet `
+  eval/data/asr-nist-handbook-133-upload-review eval/data/nist-reviewed-reference-windows.json `
+  --review eval/data/nist-lecture-review.json
+```
 
 Use the pinned Parakeet INT8 weights to replay upload verification, chunking and recognition for the two-hour excerpt. The output contains private predictions. This command covers local ASR runtime and word timestamp coverage. The release runtime also needs measurements for post-processing and the serving infrastructure.
 
 ```powershell
 uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/media/asr_long_dev.py `
-  eval/data/asr-nist-handbook-133-review/lecture-first-two-hours.ogg `
+  eval/data/asr-nist-handbook-133-upload-review/lecture-first-two-hours.ogg `
   artifacts/asr/parakeet-tdt-0.6b-v2-int8 eval/data/asr-nist-handbook-133-parakeet-dev `
   --reserved-seconds 7200 --threads 2
 ```
@@ -340,12 +355,14 @@ Save `silero_vad.onnx` from the pinned Silero v6.2.2 revision under ignored `eva
 
 ```powershell
 uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 -m ops.media.asr_silero_dev `
-  eval/data/asr-nist-handbook-133-review/lecture-first-two-hours.ogg `
+  eval/data/asr-nist-handbook-133-upload-review/lecture-first-two-hours.ogg `
   artifacts/asr/parakeet-tdt-0.6b-v2-int8 eval/data/silero_vad.onnx `
   eval/data/asr-nist-handbook-133-silero-dev --reserved-seconds 7200
 ```
 
 Compare the resulting `configuration.json`, `vad-profile.json` and local observations against the WebRTC replay on the same upload. Run the candidate with the same decoder and Parakeet checkpoint hashes. Keep transcripts, audio and word-level outcomes under ignored `eval/data`.
+
+Pass `--trailing-silence-ms 600` to test the longer end-of-speech pause with a fresh output directory. The 300 ms pre-roll stays fixed in that comparison.
 
 ## Local non-speech diagnostic
 

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 from unittest.mock import patch
@@ -9,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 import onnxruntime as ort
 from vibechecker_eval.registry import sha256
-from vibechecker_media import audio
+from vibechecker_media import asr, audio
 from vibechecker_media.asr import AsrError
 
 from ops.media.asr_long_dev import run
@@ -57,6 +58,7 @@ def main() -> None:
     parser.add_argument("silero", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--reserved-seconds", required=True, type=int)
+    parser.add_argument("--trailing-silence-ms", type=int, choices=(300, 600), default=300)
     args = parser.parse_args()
     private_root = Path("eval/data").resolve()
     if not args.audio.resolve().is_relative_to(private_root):
@@ -74,7 +76,11 @@ def main() -> None:
             )
             return SileroDetector(session)
 
-        with patch.object(audio.webrtcvad, "Vad", side_effect=detector):
+        chunker = partial(audio.audio_chunks, trailing_silence_ms=args.trailing_silence_ms)
+        with (
+            patch.object(audio.webrtcvad, "Vad", side_effect=detector),
+            patch.object(asr, "audio_chunks", chunker),
+        ):
             run(
                 args.audio,
                 args.parakeet,
@@ -92,6 +98,9 @@ def main() -> None:
             "context_samples": CONTEXT_SAMPLES,
             "speech_threshold": SPEECH_THRESHOLD,
             "non_speech_threshold": NON_SPEECH_THRESHOLD,
+            "pre_roll_ms": audio.PADDING_FRAMES * audio.FRAME_MS,
+            "trailing_silence_ms": args.trailing_silence_ms,
+            "audio_module_sha256": sha256(Path(audio.__file__)),
         }
         (args.output / "vad-profile.json").write_text(
             json.dumps(profile, indent=2) + "\n", encoding="utf-8"

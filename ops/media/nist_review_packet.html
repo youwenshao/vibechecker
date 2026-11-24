@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIST lecture reference review</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 74rem; margin: auto; padding: 1rem; color: #18212a; background: #f7f8fa; }
+    h1, h2 { line-height: 1.2; }
+    button, input, select, textarea { font: inherit; }
+    textarea, audio { width: 100%; box-sizing: border-box; }
+    textarea { margin-top: .4rem; padding: .6rem; }
+    .toolbar, .timing { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+    .player { position: sticky; top: 0; background: #f7f8fa; padding-block: .35rem; }
+    fieldset { margin-block: .75rem; border: 1px solid #b6c1ca; border-radius: .4rem; }
+    input[type=number] { width: 6rem; }
+    button { min-height: 2.4rem; }
+    :focus-visible { outline: 3px solid #214d97; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <h1>NIST lecture reference review</h1>
+  <p>Listen to each full window and correct the caption draft to match the speech. Include fillers and audible words at the edges of each window. Remove caption-only descriptions.</p>
+  <p>For each prompt, listen near the suggested cue and mark the first and last audible instants of the word. Times are relative to the selected 15-minute clip. Choose “Missing or unclear” when you cannot locate the word.</p>
+  <div class="toolbar">
+    <label>Reviewer ID <input id="reviewer" autocomplete="off" maxlength="80"></label>
+    <label>Window <select id="window"></select></label>
+    <label>Load a saved review <input id="load" type="file" accept="application/json,.json"></label>
+    <button id="download" type="button">Download review</button>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <main id="clips"></main>
+  <script id="packet" type="application/json">__PACKET_DATA__</script>
+  <script>
+    const packet = JSON.parse(document.querySelector('#packet').textContent);
+    const select = document.querySelector('#window');
+    const status = document.querySelector('#status');
+    const clips = new Map();
+
+    function element(tag, text = '', parent) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent?.append(node);
+      return node;
+    }
+
+    function button(text, parent, handler) {
+      const node = element('button', text, parent);
+      node.type = 'button';
+      node.addEventListener('click', handler);
+    }
+
+    function field(text, type, parent) {
+      const label = element('label', `${text} `, parent);
+      const input = element('input', '', label);
+      input.type = type;
+      return input;
+    }
+
+    for (const window of packet.windows) {
+      element('option', window.title, select).value = window.id;
+      const section = element('section', '', document.querySelector('#clips'));
+      const head = element('div', '', section);
+      head.className = 'player';
+      element('h2', window.title, head);
+      const audio = element('audio', '', head);
+      audio.src = window.wav;
+      audio.controls = true;
+      audio.preload = 'metadata';
+      const label = element('label', 'Verbatim reference ', section);
+      const reference = element('textarea', '', label);
+      reference.rows = 12;
+      reference.value = window.draft;
+      const verified = field('I listened to the full window and verified the reference', 'checkbox', section);
+      const anchors = new Map();
+      for (const prompt of window.prompts) {
+        const item = element('fieldset', '', section);
+        element('legend', `${prompt.word} near ${(prompt.cue_start_ms / 1000).toFixed(2)} s`, item);
+        const row = element('div', '', item);
+        row.className = 'timing';
+        button('Play near cue', row, () => {
+          audio.currentTime = Math.max(0, prompt.cue_start_ms / 1000 - 1);
+          audio.play().catch(() => { status.textContent = 'Use the audio player to resume playback.'; });
+        });
+        const start = field('Start (s)', 'number', row);
+        const end = field('End (s)', 'number', row);
+        for (const input of [start, end]) {
+          input.min = '0';
+          input.max = '900';
+          input.step = '0.001';
+        }
+        const missing = field('Missing or unclear', 'checkbox', row);
+        const mark = input => {
+          missing.checked = false;
+          input.value = audio.currentTime.toFixed(3);
+        };
+        button('Mark start', row, () => mark(start));
+        button('Mark end', row, () => mark(end));
+        anchors.set(prompt.id, {prompt, start, end, missing});
+      }
+      clips.set(window.id, {window, section, audio, reference, verified, anchors});
+    }
+
+    function showWindow() {
+      for (const [id, clip] of clips) {
+        clip.section.hidden = id !== select.value;
+        if (clip.section.hidden) clip.audio.pause();
+      }
+    }
+    select.addEventListener('change', showWindow);
+    showWindow();
+
+    const reviewer = document.querySelector('#reviewer');
+    document.querySelector('#download').addEventListener('click', () => {
+      const windows = [...clips.values()].map(({window, reference, verified, anchors}) => ({
+        id: window.id,
+        audio_sha256: window.sha256,
+        source_start_ms: window.source_start_ms,
+        reference: reference.value,
+        verified: verified.checked,
+        anchors: [...anchors.values()].map(({prompt, start, end, missing}) => ({
+          id: prompt.id,
+          word: prompt.word,
+          missing: missing.checked,
+          start_ms: start.value === '' || missing.checked ? null : Math.round(start.valueAsNumber * 1000),
+          end_ms: end.value === '' || missing.checked ? null : Math.round(end.valueAsNumber * 1000),
+        })),
+      }));
+      const review = {packet_sha256: packet.packet_sha256, reviewer: reviewer.value.trim(), windows};
+      const blob = new Blob([JSON.stringify(review, null, 2) + '\n'], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = element('a');
+      link.href = url;
+      link.download = 'nist-lecture-review.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = 'Review downloaded. You can reload it to continue editing.';
+    });
+
+    document.querySelector('#load').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const review = JSON.parse(await file.text());
+        if (review.packet_sha256 !== packet.packet_sha256 || typeof review.reviewer !== 'string'
+            || !Array.isArray(review.windows) || review.windows.length !== clips.size) throw Error();
+        for (const [id, clip] of clips) {
+          const row = review.windows.find(item => item.id === id);
+          if (!row || row.audio_sha256 !== clip.window.sha256 || typeof row.reference !== 'string'
+              || typeof row.verified !== 'boolean' || !Array.isArray(row.anchors)
+              || row.anchors.length !== clip.anchors.size
+              || new Set(row.anchors.map(anchor => anchor.id)).size !== clip.anchors.size) throw Error();
+          for (const saved of row.anchors) {
+            const anchor = clip.anchors.get(saved.id);
+            if (!anchor || anchor.prompt.word !== saved.word || typeof saved.missing !== 'boolean'
+                || [saved.start_ms, saved.end_ms].some(v => v !== null && !Number.isInteger(v))) throw Error();
+          }
+        }
+        reviewer.value = review.reviewer;
+        for (const row of review.windows) {
+          const clip = clips.get(row.id);
+          clip.reference.value = row.reference;
+          clip.verified.checked = row.verified;
+          for (const saved of row.anchors) {
+            const {start, end, missing} = clip.anchors.get(saved.id);
+            missing.checked = saved.missing;
+            start.value = saved.start_ms === null ? '' : saved.start_ms / 1000;
+            end.value = saved.end_ms === null ? '' : saved.end_ms / 1000;
+          }
+        }
+        status.textContent = 'Saved review loaded.';
+      } catch {
+        status.textContent = 'This file does not match the current review packet.';
+      }
+    });
+  </script>
+</body>
+</html>

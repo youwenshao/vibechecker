@@ -49,6 +49,16 @@ All retained intervals were bounded and ordered by start. The exact upload's fir
 
 The Silero development replay used the same Opus, Parakeet weights, ONNX ASR runtime and decoder. With 300 ms of trailing quiet, it submitted 1,637 chunks and completed in 417.95 seconds. All retained intervals were bounded and ordered by start. Timing covered 14,463 of 14,507 normalized hypothesis words (99.70%). The two hypotheses differ by 761 normalized edits. Verified reference windows are needed to establish which differences improve accuracy. [Paired run evidence](speech-detection-development.json) · [Silero reproduction](../../asr/README.md#compare-the-silero-speech-detector-locally)
 
+The 600 ms Silero replay kept the same 300 ms pre-roll and all other settings. It submitted 651 chunks in 420.31 seconds, with bounded and ordered timing for 14,200 of 14,291 normalized words (99.36%). Comparing timed prediction words against the unverified publisher captions between the first and last complete cue boundaries yielded these development counts. [Exact run and cue bounds](speech-detection-development.json)
+
+| Speech detection | Chunks | Local wall time | Early caption edits / words | Late caption edits / words |
+| --- | ---: | ---: | ---: | ---: |
+| WebRTC | 717 | 404.01 s | 103 / 1,641 | 149 / 1,853 |
+| Silero, 300 ms pause | 1,637 | 417.95 s | 118 / 1,641 | 177 / 1,853 |
+| Silero, 600 ms pause | 651 | 420.31 s | 85 / 1,641 | 165 / 1,853 |
+
+An offline review packet includes the two exact 15-minute windows, the publisher's caption draft and 40 word prompts. The time fields begin blank. The packet contains no recognizer output, so a listener can correct the references and mark the actual timing independently. The review export binds labels to the same upload and converts clip-relative times to the full timeline. No human judgments have been submitted. [Listening and label export](../../asr/README.md#nist-handbook-133-technical-lecture-review)
+
 ## Upload preprocessing across Linux and M6
 
 A two-CPU Linux x86-64 container with FFmpeg 5.1.9 and an Apple M6 with FFmpeg 9.0.2 read identical Ogg Opus files through the lecture worker's upload verifier and VAD. Both loaded `httpx` 0.28.1 and `webrtcvad-wheels` 2.0.14.post1 with identical worker audio and ASR adapter source hashes. The short files came from the app's WebCodecs and ffmpeg.wasm encoders in Chromium 159.0.8154.6, using the same AppTek development excerpt. [Prepared audio comparison](preprocessing-comparison.json)
