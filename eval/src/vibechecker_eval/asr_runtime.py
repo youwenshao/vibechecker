@@ -11,6 +11,7 @@ from pathlib import Path
 import httpx
 from vibechecker_media import asr
 from vibechecker_media.asr_runtime import MODELS, Settings, capture
+from vibechecker_media.deepgram import Nova3
 
 from .registry import sha256
 
@@ -37,6 +38,10 @@ def open_recognizer(
         )
     if name == "assemblyai-stt-3.7":
         return asr.AssemblyAsr(client, credentials("ASSEMBLYAI_API_KEY"))
+    if name == "nova-3":
+        if not settings.zero_retention:
+            raise asr.AsrError("unsupported_model_configuration")
+        return Nova3(client, credentials("DEEPGRAM_API_KEY"))
     if model_dir is None:
         raise asr.AsrError("missing_local_model")
     if name == "parakeet-tdt-0.6b-v2":

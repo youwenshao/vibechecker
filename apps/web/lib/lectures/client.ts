@@ -2,7 +2,7 @@ import { TranscriptionEvent, type TranscriptionJobRequest } from "@vibechecker/c
 import { readNdjson } from "../ndjson";
 
 export const lectureApi = "/api/transcriptions";
-export type Processor = "scribe-v3" | "assemblyai-stt-3.7" | "whisper-large-v3";
+export type Processor = "scribe-v3" | "assemblyai-stt-3.7" | "nova-3" | "whisper-large-v3";
 export type Capability = { monthlyAudioSeconds: number; primary: Processor; fallback: Processor };
 export type LectureOptions = TranscriptionJobRequest["options"];
 export type UploadTicket = { jobId: string; objectKey: string; token: string; endpoint: string; apiKey: string; receipt: string };

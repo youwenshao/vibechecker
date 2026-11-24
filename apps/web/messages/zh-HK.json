@@ -207,7 +207,7 @@
     "deleteTitle": "刪除這個講座？",
     "deleteBody": "這將從講座庫移除這個講座，並刪除已儲存的逐字稿、筆記和翻譯。",
     "deleteFailed": "未能刪除講座。請重試。",
-    "processor": { "scribe-v3": "ElevenLabs Scribe v3", "assemblyai-stt-3-7": "AssemblyAI", "whisper-large-v3": "Modal 上的 Whisper" }
+    "processor": { "scribe-v3": "ElevenLabs Scribe v3", "assemblyai-stt-3-7": "AssemblyAI", "nova-3": "Deepgram Nova-3", "whisper-large-v3": "Modal 上的 Whisper" }
   },
   "videos": {
     "title": "溫習短片",

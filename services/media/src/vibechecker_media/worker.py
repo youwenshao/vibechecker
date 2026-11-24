@@ -17,6 +17,7 @@ import httpx
 from .asr import AsrError, AssemblyAsr, Recognition, Recognizer, Scribe, WhisperLargeV3
 from .asr_runtime import Settings, check_installed
 from .audio import AudioChunk, AudioError, verify_lecture
+from .deepgram import Nova3
 from .deepseek import DeepSeek
 from .envelope import open_media
 from .generated_transcription_request import TranscriptionJobRequest
@@ -257,6 +258,8 @@ def configured_worker(
                 )
             if settings.candidate == "assemblyai-stt-3.7":
                 return AssemblyAsr(providers, provider_key("ASSEMBLYAI_API_KEY"))
+            if settings.candidate == "nova-3":
+                return Nova3(providers, provider_key("DEEPGRAM_API_KEY"))
             assert weights is not None
             return CudaWhisper(weights)
 

@@ -72,7 +72,7 @@ The output pairs 16 kHz mono WAVs with the publisher's text and clip boundaries 
 
 ## Record model evidence
 
-`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
+`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
@@ -95,6 +95,19 @@ uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.js
 ```
 
 The command writes aggregate JSON and Markdown. Development, source and held-out statistics use distinct fields. Add `--runtime-config path/to/primary.json path/to/fallback.json` with the original snapshots under `eval/data` when generating release evidence. The report checks their exact digests against the shortlist and embeds the selected pair's snapshots when the release passes. `--enforce` returns a failure status until a passing pair in independent domains has supported, verified runtime configurations and meets the operating gates below.
+
+### Deepgram Nova-3
+
+The English batch adapter pins `nova-3-general` version `2026-11-13.34821` and UUID `24deafc2-0f98-4cbe-96bc-82fa678de7ae`. It checks the returned version and UUID before accepting each chunk. The evaluator records native word timings, sends each glossary entry as its own keyterm in the biased arm, and stops a run if the revision changes. `--zero-retention` is required. The adapter sends `mip_opt_out=true` and `redact_usage=true` and removes the query string from local HTTP request logs. Confirm the project's credit allowance and processor permissions before submitting benchmark audio. [Batch API](https://developers.deepgram.com/reference/speech-to-text/listen-pre-recorded) · [Model metadata](https://developers.deepgram.com/guides/fundamentals/model-metadata) · [Opt-out and usage metadata](https://developers.deepgram.com/trust-security/your-data) · [Usage redaction](https://developers.deepgram.com/docs/redact-usage)
+
+```powershell
+$config = 'eval/data/asr/nova-3-runtime.json'
+uv run python -m vibechecker_eval.asr_runtime --candidate nova-3 --zero-retention --output $config
+$artifact = (Get-FileHash $config).Hash.ToLowerInvariant()
+uv run python -m vibechecker_eval.asr infer --candidate nova-3 --zero-retention --domain deepgram `
+  --runtime-config $config --artifact $artifact --inventory eval/data/asr/frozen.json `
+  --audio-root eval/data/asr --output eval/data/asr/nova-3-dev
+```
 
 ### Compare upload preparation across hosts
 

@@ -6,7 +6,9 @@ from pathlib import Path
 
 from .asr_runtime import Settings, read_snapshot, serving_profile
 
-SUPPORTED_WORKER_MODELS = frozenset({"scribe-v3", "assemblyai-stt-3.7", "whisper-large-v3"})
+SUPPORTED_WORKER_MODELS = frozenset(
+    {"scribe-v3", "assemblyai-stt-3.7", "nova-3", "whisper-large-v3"}
+)
 
 
 @dataclass(frozen=True)

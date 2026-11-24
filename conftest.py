@@ -20,7 +20,7 @@ def asr_release_report(tmp_path, monkeypatch):
                 weights.mkdir(exist_ok=True)
                 for file in asr_runtime._FILES[name]:
                     (weights / file).write_bytes(file.encode())
-            elif name == "scribe-v3":
+            elif name in {"scribe-v3", "nova-3"}:
                 options = {"zero_retention": True}
             with monkeypatch.context() as patch:
                 patch.setattr(asr_runtime, "version", lambda _package: "1.0.0")

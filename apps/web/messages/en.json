@@ -207,7 +207,7 @@
     "deleteTitle": "Delete this lecture?",
     "deleteBody": "This removes the lecture from your library and deletes its saved transcript, notes and translation.",
     "deleteFailed": "Couldn’t delete this lecture. Try again.",
-    "processor": { "scribe-v3": "ElevenLabs Scribe v3", "assemblyai-stt-3-7": "AssemblyAI", "whisper-large-v3": "Whisper on Modal" }
+    "processor": { "scribe-v3": "ElevenLabs Scribe v3", "assemblyai-stt-3-7": "AssemblyAI", "nova-3": "Deepgram Nova-3", "whisper-large-v3": "Whisper on Modal" }
   },
   "videos": {
     "title": "Study videos",

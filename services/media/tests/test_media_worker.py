@@ -329,12 +329,16 @@ def test_release_rejects_a_changed_snapshot_and_a_cpu_whisper_baseline(
         read_release(str(path))
 
 
-@pytest.mark.parametrize("changed", ["retention", "decoder", "runtime", "weights"])
+@pytest.mark.parametrize(
+    "changed", ["retention", "decoder", "runtime", "weights", "provider_revision"]
+)
 def test_worker_matches_frozen_serving_configurations_before_opening_queue(
     tmp_path, monkeypatch, asr_release_report, changed
 ):
     cuda = changed == "weights"
     fallback = "whisper-large-v3" if cuda else "assemblyai-stt-3.7"
+    if changed == "provider_revision":
+        fallback = "nova-3"
     profile = "whisper" if cuda else "hosted"
     report_file = tmp_path / "report.json"
     report_file.write_text(json.dumps(asr_release_report(version=PAIR.version, fallback=fallback)))
@@ -344,6 +348,7 @@ def test_worker_matches_frozen_serving_configurations_before_opening_queue(
         "DEEPSEEK_API_KEY": "fixture",
         "ELEVENLABS_API_KEY": "fixture",
         "ASSEMBLYAI_API_KEY": "fixture",
+        "DEEPGRAM_API_KEY": "fixture",
         "MEDIA_WHISPER_WEIGHTS": str(tmp_path / "weights"),
     }.items():
         monkeypatch.setenv(name, value)
@@ -372,6 +377,14 @@ def test_worker_matches_frozen_serving_configurations_before_opening_queue(
         decoder = "ffmpeg version replacement\n"
     elif changed == "runtime":
         monkeypatch.setattr(asr_runtime, "version", lambda _package: "1.1.0")
+    elif changed == "provider_revision":
+        report = json.loads(report_file.read_text())
+        document = json.loads(report["serving_configurations"][fallback])
+        document["provider_revision"]["version"] = "different"
+        payload = json.dumps(document)
+        report["serving_configurations"][fallback] = payload
+        report["candidates"][fallback]["artifact"] = sha256(payload.encode()).hexdigest()
+        report_file.write_text(json.dumps(report), encoding="utf8")
     else:
         (tmp_path / "weights" / "model.bin").write_bytes(b"changed weights")
     with pytest.raises(media_worker.WorkerConfiguration), media_worker.configured_worker(profile):

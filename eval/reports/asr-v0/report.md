@@ -21,6 +21,8 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | sov-transcribe-1 | — | — | — | Pending measurement |
 | whisper-large-v3 | 30.23% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 
+Nova-3 now has a version-checked adapter in the evaluation runner and lecture worker. The public catalog confirmed the pinned English batch revision. Fixtures exercised both glossary arms and native word timings. The account credential could read its project and received HTTP 403 when checking credits, so the adapter has no live recognition measurements. [Configuration and reproduction](../../asr/README.md#deepgram-nova-3)
+
 ## Development WER by accent
 
 | Candidate | Chinese | Indian | Scottish | Southern US | General American |

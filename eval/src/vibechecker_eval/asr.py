@@ -54,6 +54,7 @@ BUILT_IN = (
     "canary-qwen-2.5b",
     "scribe-v3",
     "assemblyai-stt-3.7",
+    "nova-3",
     "deepseek-asr",
     *LlamaCppSpeech.models,
 )
@@ -154,6 +155,8 @@ def _infer(args):
     validate_splits(rows)
     manifest_hash = sha256(manifest)
     artifact = TypeAdapter(Digest).validate_python(args.artifact)
+    if args.candidate == "nova-3" and args.runtime_config is None:
+        raise ValueError("Nova-3 evaluation requires the frozen runtime configuration")
     if args.runtime_config is not None and read_verified(
         args.runtime_config, artifact, args.model_dir
     ) != Settings.from_args(args):
@@ -213,7 +216,7 @@ def _run_predictions(provider, checked, completed, predictions_path):
                 except (AsrError, AudioError) as error:
                     print(f"{row.id} {arm} {error}", file=sys.stderr)
                     failed += 1
-                    if str(error) == "provider_auth":
+                    if str(error) in {"provider_auth", "provider_model_changed"}:
                         break
                     continue
                 prediction = Prediction.model_validate(

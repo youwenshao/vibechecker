@@ -16,6 +16,7 @@ from vibechecker_media.asr import (
     recognize_recording,
 )
 from vibechecker_media.audio import AudioChunk, audio_chunks
+from vibechecker_media.deepgram import NOVA_3_REVISION, Nova3
 from vibechecker_media.text import guarded_cleanup
 
 
@@ -112,6 +113,78 @@ def test_scribe_requests_native_timing_and_glossary():
         )
     assert len(result.words) == 2
     assert result.words[1].end_ms == 790
+
+
+def test_nova3_requests_frozen_revision_and_keeps_glossary_out_of_logs(caplog):
+    caplog.set_level("INFO", logger="httpx")
+    revision = NOVA_3_REVISION
+    chunk = AudioChunk(0, b"\0" * 32_000)
+
+    def request(req):
+        assert req.method == "POST"
+        assert req.url.host == "api.deepgram.com" and req.url.path == "/v1/listen"
+        assert req.headers["Authorization"] == "Token test-key"
+        assert req.headers["Content-Type"] == "audio/wav" and req.content == chunk.wav()
+        assert req.url.params["model"] == revision["model"]
+        assert req.url.params["version"] == revision["version"]
+        assert req.url.params["language"] == "en"
+        assert req.url.params["mip_opt_out"] == req.url.params["redact_usage"] == "true"
+        assert (
+            req.url.params["filler_words"] == "true" and req.url.params["smart_format"] == "false"
+        )
+        assert req.url.params.get_list("keyterm") == ["private term", "a + b"]
+        return httpx.Response(
+            200,
+            json={
+                "metadata": {
+                    "models": [revision["uuid"]],
+                    "model_info": {
+                        revision["uuid"]: {"version": revision["version"]},
+                    },
+                },
+                "results": {
+                    "channels": [
+                        {
+                            "alternatives": [
+                                {
+                                    "transcript": "Um, basis.",
+                                    "words": [
+                                        {"word": "um", "start": 0.05, "end": 0.15},
+                                        {"word": "basis", "start": 0.25, "end": 0.61},
+                                        {"word": "invalid", "start": -1, "end": 0},
+                                    ],
+                                }
+                            ]
+                        }
+                    ]
+                },
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(request)) as client:
+        assert Nova3(client, "test-key").recognize(chunk, ("private term", "a + b")) == Recognition(
+            "Um, basis.", (Word("um", 50, 150), Word("basis", 250, 610))
+        )
+    assert "https://api.deepgram.com/v1/listen" in caplog.text
+    assert "keyterm" not in caplog.text and "private" not in caplog.text
+    assert "test-key" not in caplog.text and "basis" not in caplog.text
+
+
+def test_nova3_refuses_a_different_model_revision():
+    model_id = NOVA_3_REVISION["uuid"]
+    response = {
+        "metadata": {"models": [model_id], "model_info": {model_id: {"version": "wrong"}}},
+        "results": {
+            "channels": [{"alternatives": [{"transcript": "private contents", "words": []}]}]
+        },
+    }
+    with (
+        httpx.Client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=response))
+        ) as client,
+        pytest.raises(AsrError, match="^provider_model_changed$"),
+    ):
+        Nova3(client, "test-key").recognize(AudioChunk(0, b"\0" * 640), ())
 
 
 def test_llama_cpp_sends_model_specific_requests_to_loopback():

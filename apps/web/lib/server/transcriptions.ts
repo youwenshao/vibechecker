@@ -14,7 +14,7 @@ export const mediaRow = z.object({
 });
 export type MediaRow = z.infer<typeof mediaRow>;
 
-const processor = z.enum(["scribe-v3", "assemblyai-stt-3.7", "whisper-large-v3"]);
+const processor = z.enum(["scribe-v3", "assemblyai-stt-3.7", "nova-3", "whisper-large-v3"]);
 const capability = z.strictObject({
   monthlyAudioSeconds: z.number().int().min(1).max(2 ** 31 - 1),
   primary: processor,

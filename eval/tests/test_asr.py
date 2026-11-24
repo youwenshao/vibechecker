@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
+import httpx
 import pytest
 from vibechecker_eval import asr, asr_sherpa
 from vibechecker_eval.asr import main
@@ -14,7 +16,12 @@ from vibechecker_eval.asr_data import (
 )
 from vibechecker_eval.asr_metrics import long_form, score, wer
 from vibechecker_eval.registry import sha256
+from vibechecker_media import asr as media_asr
+from vibechecker_media import asr_runtime as media_runtime
 from vibechecker_media.asr import AsrError
+from vibechecker_media.asr_runtime import Settings, capture
+from vibechecker_media.audio import AudioChunk
+from vibechecker_media.deepgram import NOVA_3_REVISION
 from vibechecker_media.release import read_release
 
 
@@ -143,6 +150,93 @@ def test_missing_held_out_data_cannot_pass_and_report_does_not_contain_text():
     assert result["passed"] is False
     assert result["missing_predictions"] == {"plain": 1, "glossary": 1}
     assert "private synthetic reference" not in json.dumps(result)
+
+
+def test_nova3_cli_checks_consent_and_stops_a_drifted_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(asr, "PRIVATE", tmp_path)
+    monkeypatch.setenv("DEEPGRAM_API_KEY", "fake")
+    monkeypatch.setattr(
+        media_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    audio = tmp_path / "1.wav"
+    audio.write_bytes(b"fixture")
+    row = recording(1, split="dev", audio_sha256=sha256(audio), reference="basis", terms=["basis"])
+    manifest = tmp_path / "inventory.json"
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    config = tmp_path / "nova.json"
+    config.write_text(
+        json.dumps(capture(Settings(candidate="nova-3", zero_retention=True), None)),
+        encoding="utf8",
+    )
+    monkeypatch.setattr(
+        media_asr, "audio_chunks", lambda *_, **__: iter([AudioChunk(0, b"\0" * 32_000)])
+    )
+
+    arms = []
+    model_id = NOVA_3_REVISION["uuid"]
+    response = {
+        "metadata": {
+            "models": [model_id],
+            "model_info": {model_id: {"version": NOVA_3_REVISION["version"]}},
+        },
+        "results": {
+            "channels": [
+                {
+                    "alternatives": [
+                        {
+                            "transcript": "basis",
+                            "words": [{"word": "basis", "start": 0, "end": 0.5}],
+                        }
+                    ]
+                }
+            ]
+        },
+    }
+
+    def request(req):
+        arms.append(req.url.params.get_list("keyterm"))
+        return httpx.Response(200, json=response)
+
+    client = httpx.Client
+    monkeypatch.setattr(
+        asr.httpx,
+        "Client",
+        lambda **kwargs: client(transport=httpx.MockTransport(request), **kwargs),
+    )
+    args = [
+        "infer",
+        "--candidate",
+        "nova-3",
+        "--zero-retention",
+        "--artifact",
+        sha256(config),
+        "--runtime-config",
+        str(config),
+        "--domain",
+        "deepgram",
+        "--inventory",
+        str(manifest),
+        "--audio-root",
+        str(tmp_path),
+    ]
+    with pytest.raises(SystemExit) as denied:
+        main([*args, "--output", str(tmp_path / "denied")])
+    assert denied.value.code == 2 and arms == []
+
+    row = row.model_copy(update={"allowed_hosted": frozenset({"nova-3"})})
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    accepted = tmp_path / "accepted"
+    assert main([*args, "--output", str(accepted)]) == 0
+    assert arms == [[], ["basis"]]
+    metadata, recorded = asr._inputs(accepted)
+    assert metadata.runtime_verified and metadata.inventory_sha256 == sha256(manifest)
+    assert recorded[row.id, "glossary"].words[0].end_ms == 500
+
+    arms.clear()
+    response["metadata"]["models"] = ["different"]
+    drifted = tmp_path / "drifted"
+    assert main([*args, "--output", str(drifted)]) == 1
+    assert arms == [[]] and asr._inputs(drifted)[1] == {}
 
 
 def test_long_recording_cannot_match_two_anchors_with_one_word():

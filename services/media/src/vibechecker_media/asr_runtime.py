@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from . import asr, audio
+from .deepgram import NOVA_3_REVISION, Nova3
 
 
 def sha256(path: Path) -> str:
@@ -25,6 +26,7 @@ def sha256(path: Path) -> str:
 MODELS = {
     "scribe-v3": asr.Scribe,
     "assemblyai-stt-3.7": asr.AssemblyAsr,
+    "nova-3": Nova3,
     "whisper-large-v3": asr.WhisperLargeV3,
     "parakeet-tdt-0.6b-v2": asr.ParakeetTdtV2,
 }
@@ -49,6 +51,7 @@ _PACKAGES = {
     "parakeet-tdt-0.6b-v2": ("onnx-asr", "onnxruntime", "numpy"),
     "scribe-v3": ("httpx",),
     "assemblyai-stt-3.7": ("httpx",),
+    "nova-3": ("httpx",),
 }
 
 
@@ -56,7 +59,7 @@ class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True, strict=True)
 
     candidate: Literal[
-        "scribe-v3", "assemblyai-stt-3.7", "whisper-large-v3", "parakeet-tdt-0.6b-v2"
+        "scribe-v3", "assemblyai-stt-3.7", "nova-3", "whisper-large-v3", "parakeet-tdt-0.6b-v2"
     ]
     device: Literal["cpu", "cuda"] = "cpu"
     precision: Literal["int8", "float16", "int8_float16"] = "int8"
@@ -80,7 +83,8 @@ def capture(settings: Settings, model_dir: Path | None) -> dict:
     if (
         bool(files) != (model_dir is not None)
         or (name != "whisper-large-v3" and (settings.device, settings.precision) != ("cpu", "int8"))
-        or (settings.zero_retention and name != "scribe-v3")
+        or (settings.zero_retention and name not in {"scribe-v3", "nova-3"})
+        or (name == "nova-3" and not settings.zero_retention)
         or (
             settings.parakeet_threads is not None
             and (name != "parakeet-tdt-0.6b-v2" or settings.parakeet_threads < 1)
@@ -96,16 +100,22 @@ def capture(settings: Settings, model_dir: Path | None) -> dict:
         runtimes = {package: version(package) for package in package_names}
     except (OSError, ImportError, IndexError, subprocess.SubprocessError):
         raise ValueError("ASR decoder or runtime is unavailable") from None
+    adapter_hash = sha256(Path(inspect.getfile(MODELS[name])))
+    if name == "nova-3":
+        # The separate adapter uses ASR parsing helpers in addition to its own source.
+        shared_hash = sha256(Path(inspect.getfile(asr)))
+        adapter_hash = hash_bytes(bytes.fromhex(adapter_hash + shared_hash)).hexdigest()
     return {
         "protocol": "RFC-007",
         "settings": settings.model_dump(mode="json"),
         "implementation": {
-            "recognizer": sha256(Path(inspect.getfile(MODELS[name]))),
+            "recognizer": adapter_hash,
             "audio": sha256(Path(inspect.getfile(audio))),
         },
         "weights": {file: sha256(model_dir / file) for file in files} if model_dir else {},
         "runtime": runtimes,
         "decoder": decoder,
+        **({"provider_revision": NOVA_3_REVISION.copy()} if name == "nova-3" else {}),
     }
 
 
@@ -120,10 +130,10 @@ def serving_profile(settings: Settings) -> str | None:
             if device == ("cuda", "int8_float16") and not settings.zero_retention
             else None
         )
-    if (
-        settings.candidate in {"scribe-v3", "assemblyai-stt-3.7"}
-        and device == ("cpu", "int8")
-        and (settings.candidate == "scribe-v3" or not settings.zero_retention)
+    if device == ("cpu", "int8") and (
+        settings.candidate == "scribe-v3"
+        or (settings.candidate == "assemblyai-stt-3.7" and not settings.zero_retention)
+        or (settings.candidate == "nova-3" and settings.zero_retention)
     ):
         return "hosted"
     return None
@@ -133,15 +143,21 @@ def parse_snapshot(payload: bytes) -> tuple[Settings, dict]:
     document = json.loads(payload)
     if (
         not isinstance(document, dict)
-        or set(document)
-        != {"protocol", "settings", "implementation", "weights", "runtime", "decoder"}
-        or document["protocol"] != "RFC-007"
+        or "settings" not in document
+        or document.get("protocol") != "RFC-007"
     ):
         raise ValueError("invalid ASR runtime configuration")
     settings = Settings.model_validate(document["settings"])
     if settings.model_dump(mode="json") != document["settings"]:
         raise ValueError("incomplete ASR runtime settings")
     name = settings.candidate
+    fields = {"protocol", "settings", "implementation", "weights", "runtime", "decoder"}
+    if name == "nova-3":
+        fields.add("provider_revision")
+        if document.get("provider_revision") != NOVA_3_REVISION or not settings.zero_retention:
+            raise ValueError("Nova-3 revision or retention differs from the frozen configuration")
+    if document.keys() != fields:
+        raise ValueError("invalid ASR runtime configuration")
     for field, keys, pattern in (
         ("implementation", {"recognizer", "audio"}, r"[a-f0-9]{64}"),
         ("weights", set(_FILES.get(name, ())), r"[a-f0-9]{64}"),

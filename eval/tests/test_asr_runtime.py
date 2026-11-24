@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 from vibechecker_eval.registry import sha256
 from vibechecker_media import asr_runtime
+from vibechecker_media.deepgram import NOVA_3_REVISION
 
 
 def test_verified_runtime_checks_the_config_and_each_installed_weight(tmp_path, monkeypatch):
@@ -25,3 +26,21 @@ def test_verified_runtime_checks_the_config_and_each_installed_weight(tmp_path, 
     (model / "encoder-model.int8.onnx").write_bytes(b"replacement")
     with pytest.raises(ValueError, match="weights differ"):
         asr_runtime.read_verified(configuration, artifact, model)
+
+
+def test_nova3_snapshot_requires_revision_and_opt_out(monkeypatch):
+    monkeypatch.setattr(asr_runtime, "version", lambda _package: "test")
+    monkeypatch.setattr(
+        asr_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    settings = asr_runtime.Settings(candidate="nova-3", zero_retention=True)
+    snapshot = asr_runtime.capture(settings, None)
+    assert snapshot["provider_revision"] == NOVA_3_REVISION
+    assert asr_runtime.parse_snapshot(json.dumps(snapshot).encode())[0] == settings
+    assert asr_runtime.serving_profile(settings) == "hosted"
+
+    with pytest.raises(ValueError, match="settings"):
+        asr_runtime.capture(asr_runtime.Settings(candidate="nova-3"), None)
+    snapshot["provider_revision"]["uuid"] = "different"
+    with pytest.raises(ValueError, match="revision or retention"):
+        asr_runtime.parse_snapshot(json.dumps(snapshot).encode())
