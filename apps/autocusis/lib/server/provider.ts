@@ -1,0 +1,69 @@
+import { createClient } from "@supabase/supabase-js";
+import { env } from "@vibechecker/server-kit";
+
+export function plannerOrigin() {
+  return new URL(env("AUTOCUSIS_ORIGIN")).origin;
+}
+export function consentVersion() {
+  return env("AUTOCUSIS_CONSENT_VERSION");
+}
+export function serverFetch(input: RequestInfo | URL, init?: RequestInit) {
+  const timeout = AbortSignal.timeout(8000);
+  const signal = init?.signal ? AbortSignal.any([timeout, init.signal]) : timeout;
+  return fetch(input, { ...init, signal, cache: "no-store", redirect: "error" });
+}
+export function plannerDatabase() {
+  return createClient(env("AUTOCUSIS_SUPABASE_URL"), env("AUTOCUSIS_SUPABASE_SECRET_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: serverFetch },
+  });
+}
+
+function mockOrigin() {
+  const value = process.env.AUTOCUSIS_E2E_MOCK_ORIGIN;
+  if (!value) return;
+  const mock = new URL(value);
+  const app = new URL(plannerOrigin());
+  if (
+    process.env.VERCEL ||
+    process.env.AUTOCUSIS_E2E_BUILD !== "1" ||
+    app.hostname !== "127.0.0.1" ||
+    mock.hostname !== "127.0.0.1" ||
+    app.protocol !== "http:" ||
+    mock.protocol !== "http:" ||
+    mock.origin !== value
+  ) {
+    throw new Error("Invalid local test configuration");
+  }
+  return mock.origin;
+}
+
+export function testModelFetch(): typeof fetch | undefined {
+  const origin = mockOrigin();
+  if (origin) return (_input, init) => fetch(new URL("/deepseek/chat/completions", origin), init);
+}
+
+export async function verifyPlannerChallenge(
+  token: string,
+  action: "autocusis_turn" | "autocusis_auth",
+  signal?: AbortSignal,
+) {
+  const mock = mockOrigin();
+  const response = await serverFetch(
+    mock
+      ? new URL("/siteverify", mock)
+      : "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    {
+      method: "POST",
+      body: new URLSearchParams({ secret: env("AUTOCUSIS_TURNSTILE_SECRET"), response: token }),
+      signal,
+    },
+  );
+  if (!response.ok) throw new Error("Planner verification unavailable");
+  const check = await response.json();
+  return (
+    check.success === true &&
+    check.action === action &&
+    check.hostname === new URL(plannerOrigin()).hostname
+  );
+}

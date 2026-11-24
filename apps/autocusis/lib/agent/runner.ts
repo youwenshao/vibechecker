@@ -1,4 +1,6 @@
 import { APICallError, type LanguageModel, stepCountIs, ToolLoopAgent } from "ai";
+import type { TurnContent } from "../planner-contract.ts";
+import type { HistoryEnvelope } from "../server/envelope.ts";
 import { maxOutputTokens, maxSteps, turnReservation } from "./deepseek.ts";
 import { redact, verifyCourseText } from "./guard.ts";
 import { approvalInput, historyInput, turnInput, uuid } from "./schema.ts";
@@ -58,6 +60,10 @@ export type RunnerDependencies = {
   dailyTokenLimit: number;
   timeoutMs?: number;
   rulesMode?: "production" | "draft";
+  sealHistory?(
+    content: TurnContent,
+    identity: { owner: string; conversation: string; turn: string },
+  ): HistoryEnvelope;
 };
 
 function validUsage(usage: { totalTokens?: number; inputTokens?: number; outputTokens?: number }) {
@@ -205,6 +211,7 @@ export function createTurnRunner(deps: RunnerDependencies) {
     let proposal: Proposal | undefined;
     let checkedText: VerifiedText | undefined;
     let receipt: Receipt | undefined;
+    let encryptedHistory: HistoryEnvelope | undefined;
     let finishedUsage: number | null = 0;
     let aborted = false;
     try {
@@ -220,7 +227,7 @@ export function createTurnRunner(deps: RunnerDependencies) {
         prepareCall: (settings) => ({ ...settings, onError: () => {} }),
         maxOutputTokens,
         maxRetries: 0,
-        instructions: `${instructions}\nThe server's saved planner profile and constraints are ${JSON.stringify(
+        instructions: `${instructions}\nThe workspace language is ${conversation.locale === "zh-HK" ? "Traditional Chinese (Hong Kong)" : "English"}. Reply in that language unless the student requests otherwise.\nThe server's saved planner profile and constraints are ${JSON.stringify(
           {
             profile: claim.profile,
             constraints: claim.constraints,
@@ -280,8 +287,19 @@ export function createTurnRunner(deps: RunnerDependencies) {
         status = failedTool && !checkedText ? "failed" : "complete";
       }
       combined.throwIfAborted();
+      if (deps.sealHistory && (status === "complete" || status === "approval_required")) {
+        encryptedHistory = deps.sealHistory(
+          {
+            user: redact(parsed.data.text, identifiers),
+            reply: checkedText,
+            results: context.results,
+          },
+          { owner: viewer.id, conversation: conversation.id, turn: claim.turnId },
+        );
+      }
     } catch (error) {
       proposal = undefined;
+      encryptedHistory = undefined;
       status =
         aborted || combined.aborted
           ? "cancelled"
@@ -292,24 +310,20 @@ export function createTurnRunner(deps: RunnerDependencies) {
       if (status === "busy") actualTokens = validUsage({ totalTokens: finishedUsage ?? undefined });
     } finally {
       lifetime.abort();
+      const settlement = {
+        turnId: claim.turnId,
+        lease: claim.lease,
+        status,
+        actualTokens,
+        proposal,
+        encryptedHistory,
+      };
       try {
-        receipt = await deps.store.settle({
-          turnId: claim.turnId,
-          lease: claim.lease,
-          status,
-          actualTokens,
-          proposal,
-        });
+        receipt = await deps.store.settle(settlement);
       } catch {
         // Repeating settlement is safe if the first request committed but its receipt was lost.
         try {
-          receipt = await deps.store.settle({
-            turnId: claim.turnId,
-            lease: claim.lease,
-            status,
-            actualTokens,
-            proposal,
-          });
+          receipt = await deps.store.settle(settlement);
         } catch {
           // The lease still expires even if the database is unreachable.
         }

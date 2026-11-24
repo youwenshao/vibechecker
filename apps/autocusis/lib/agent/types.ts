@@ -1,6 +1,7 @@
 import type { Course } from "@vibechecker/cusis-catalog";
 import type { AuditItem, AuditReport, DegreePlan, TermResult } from "@vibechecker/cusis-solver";
 import type { z } from "zod";
+import type { HistoryEnvelope } from "../server/envelope.ts";
 import type { constraints, profile } from "./schema.ts";
 
 export type Profile = z.infer<typeof profile>;
@@ -9,6 +10,7 @@ export type Viewer = { id: string; identifiers?: readonly string[] };
 export type Conversation = {
   id: string;
   request: Request;
+  locale?: "en" | "zh-HK";
   /** Recent messages from the server's conversation history. */
   history?: readonly { role: "user" | "assistant"; content: string }[];
 };
@@ -88,6 +90,7 @@ export interface TurnStore {
     status: Settlement;
     actualTokens: number | null;
     proposal?: Proposal;
+    encryptedHistory?: HistoryEnvelope;
   }): Promise<Receipt>;
   decide(input: {
     owner: string;

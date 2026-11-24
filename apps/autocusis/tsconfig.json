@@ -1,4 +1,11 @@
 {
   "extends": "../../packages/cusis-solver/tsconfig.json",
-  "include": ["lib/**/*.ts"]
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["dom", "dom.iterable", "es2023"],
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", "app/**/*.ts", "app/**/*.tsx", "components/**/*.tsx", "lib/**/*.ts", "i18n/**/*.ts", "next.config.ts", "playwright.config.ts", "e2e/**/*.ts"]
 }

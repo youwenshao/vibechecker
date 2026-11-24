@@ -55,3 +55,19 @@ AI SDK 6.0.336 and the DeepSeek provider 2.0.82 serialized all nine tools with s
 | Repository verification | `pnpm verify`, 18 detector Playwright cases, and the existing detector database checks passed. Ubuntu passed 111 Python tests, including CPU numerical parity, and skipped the Metal case. |
 
 The live evaluation workflow is opt-in and was skipped in this run. Production degree planning and audit remain gated on human review of the Phase C rule sets.
+
+## Phase E · Planner and privacy
+
+The planner uses the repository palette and typography, with a conversation and structured plan side by side on desktop and stacked on narrow screens. Design grounding informed the compact history control, composer, and grouped plan views. [Repository design](../design/DESIGN.md) · [Otter AI screen](https://mobbin.com/screens/aa248857-13e4-4106-ad47-da80950aa7e3) · [Plane screen](https://mobbin.com/screens/4fbfb870-ea90-4187-b74a-ca477ea4b864) · [Inspo archive](https://inspomcp.dev/screens/linear-app) · [21st assistant tabs](https://dev.21st.dev/%40shadcnspace/components/tabs-10)
+
+The English and Hong Kong Traditional Chinese privacy notices disclose mainland China processing and link the current DeepSeek Open Platform policies. The planner stores a versioned consent grant, removes common identifiers before generation, and encrypts history with a dedicated wrapping key. [DeepSeek Open Platform privacy policy](https://cdn.deepseek.com/policies/zh-CN/deepseek-open-platform-privacy-policy.html) · [DeepSeek Open Platform terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html)
+
+| Check | Result |
+| --- | --- |
+| Planner Playwright | Six Chromium cases against Supabase Postgres 17.12 and PostgREST 14.18 with synthetic OAuth, Turnstile, and DeepSeek responses. Covers both languages, signed-in consent, confirmed courses, saved constraints and plans, and deletion. |
+| Accessibility | Nine axe scans across the unauthenticated workspace, consent, plan and approval states, deletion dialog, and bilingual privacy pages. Keyboard navigation and narrow reduced-motion rendering are covered. |
+| Database and encryption | Owner visibility, private RPC permissions, atomic rollback on invalid history, idempotent settlement, quota retention after deletion, and scheduled expiry verified locally. Envelope tests checked ciphertext tampering, the key, and all three record identifiers. |
+| Repository regression | `pnpm verify`, the ten agent database cases, the catalog and detector database tests, all 18 detector Playwright cases, and 111 Python tests passed. The Apple Metal case skipped. |
+| Supabase security advisor | The only warning was the existing `pg_cron` extension in `public`. |
+
+The hosted planner origin, credentials, and production rule review are release prerequisites. [Planner setup and local browser commands](../../apps/autocusis/README.md)

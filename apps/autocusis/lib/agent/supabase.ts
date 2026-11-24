@@ -184,14 +184,17 @@ export function supabasePlanner(client: SupabaseClient): { store: TurnStore; cat
       );
     },
     async settle(input) {
+      const args = {
+        p_turn: input.turnId,
+        p_lease: input.lease,
+        p_status: input.status,
+        p_actual: input.actualTokens,
+        p_proposal: input.proposal ?? null,
+      };
       return value<Receipt>(
-        await db.rpc("consume_tokens", {
-          p_turn: input.turnId,
-          p_lease: input.lease,
-          p_status: input.status,
-          p_actual: input.actualTokens,
-          p_proposal: input.proposal ?? null,
-        }),
+        input.encryptedHistory
+          ? await db.rpc("finish_private_turn", { ...args, p_envelope: input.encryptedHistory })
+          : await db.rpc("consume_tokens", args),
       );
     },
     async decide(input) {
