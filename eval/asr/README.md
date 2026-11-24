@@ -72,7 +72,7 @@ The output pairs 16 kHz mono WAVs with the publisher's text and clip boundaries 
 
 ## Record model evidence
 
-`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `soniox-async-v6`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
+`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `soniox-async-v6`, `speechmatics-enhanced`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
@@ -122,6 +122,21 @@ $artifact = (Get-FileHash $config).Hash.ToLowerInvariant()
 uv run python -m vibechecker_eval.asr infer --candidate soniox-async-v6 --domain soniox `
   --runtime-config $config --artifact $artifact --inventory eval/data/asr/frozen.json `
   --audio-root eval/data/asr --output eval/data/asr/soniox-async-v6-dev
+```
+
+### Speechmatics Enhanced
+
+The evaluator freezes the EU1 batch endpoint, English Enhanced operating point and JSON v2 output. The biased arm sends `additional_vocab` in the request body. Filler words stay in the transcript, and the evaluator retains native word times where valid. Transcript metadata must confirm the English Enhanced configuration. The API does not document a build identifier for the models behind Enhanced, so the runtime snapshot records that revision as unreported. [Batch request settings](https://docs.speechmatics.com/api-ref/batch/create-a-new-job) · [Transcript metadata and timings](https://docs.speechmatics.com/api-ref/batch/get-the-transcript-for-a-transcription-job)
+
+Deletion must be confirmed before accepting a result. After an uncertain create response, the adapter checks the latest jobs for a matching opaque reference and upload filename, attempts to delete the matching job, and stops the run. The usage endpoint reports job usage rather than a remaining credit balance. Live recognition, cleanup recovery and serving eligibility are pending. [List jobs](https://docs.speechmatics.com/api-ref/batch/list-all-jobs) · [Delete associated resources](https://docs.speechmatics.com/api-ref/batch/delete-a-job) · [Usage fields](https://docs.speechmatics.com/api-ref/batch/get-usage-statistics)
+
+```powershell
+$config = 'eval/data/asr/speechmatics-enhanced-runtime.json'
+uv run python -m vibechecker_eval.asr_runtime --candidate speechmatics-enhanced --output $config
+$artifact = (Get-FileHash $config).Hash.ToLowerInvariant()
+uv run python -m vibechecker_eval.asr infer --candidate speechmatics-enhanced --domain speechmatics `
+  --runtime-config $config --artifact $artifact --inventory eval/data/asr/frozen.json `
+  --audio-root eval/data/asr --output eval/data/asr/speechmatics-enhanced-dev
 ```
 
 ### Compare upload preparation across hosts

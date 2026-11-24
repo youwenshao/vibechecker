@@ -6,6 +6,7 @@ from vibechecker_eval.registry import sha256
 from vibechecker_media import asr_runtime
 from vibechecker_media.deepgram import NOVA_3_REVISION
 from vibechecker_media.soniox import SONIOX_REVISION
+from vibechecker_media.speechmatics import SPEECHMATICS_PROFILE
 
 
 def test_verified_runtime_checks_the_config_and_each_installed_weight(tmp_path, monkeypatch):
@@ -59,5 +60,22 @@ def test_soniox_snapshot_preserves_async_storage_and_evaluator_profile(monkeypat
     assert asr_runtime.serving_profile(settings) is None
 
     snapshot["settings"]["zero_retention"] = True
+    with pytest.raises(ValueError, match="revision or retention"):
+        asr_runtime.parse_snapshot(json.dumps(snapshot).encode())
+
+
+def test_speechmatics_snapshot_keeps_unreported_revision_out_of_serving_profiles(monkeypatch):
+    monkeypatch.setattr(asr_runtime, "version", lambda _package: "test")
+    monkeypatch.setattr(
+        asr_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    settings = asr_runtime.Settings(candidate="speechmatics-enhanced")
+    snapshot = asr_runtime.capture(settings, None)
+    assert snapshot["provider_revision"] == SPEECHMATICS_PROFILE
+    assert snapshot["provider_revision"]["model_revision"] == "unreported"
+    assert asr_runtime.parse_snapshot(json.dumps(snapshot).encode())[0] == settings
+    assert asr_runtime.serving_profile(settings) is None
+
+    snapshot["provider_revision"]["operating_point"] = "standard"
     with pytest.raises(ValueError, match="revision or retention"):
         asr_runtime.parse_snapshot(json.dumps(snapshot).encode())

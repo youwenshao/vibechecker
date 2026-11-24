@@ -9,7 +9,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | gemini-3.5-transcribe | — | — | — | Pending measurement |
 | soniox-async-v6 | — | — | — | Pending measurement |
 | nova-3 | — | — | — | Pending measurement |
-| speechmatics-enhanced | — | — | — | Pending measurement |
+| speechmatics-enhanced | — | — | — | Offline adapter verified. Live measurement and model revision pending. |
 | azure-llm-speech-202609 | — | — | — | Pending measurement |
 | deepseek-asr | — | — | — | Pending measurement |
 | nemotron-3.5-transcribe | — | — | — | Pending measurement |
@@ -24,6 +24,8 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 Nova-3 now has a version-checked adapter in the evaluation runner and lecture worker. The public catalog confirmed the pinned English batch revision. Fixtures exercised both glossary arms and native word timings. The account credential could read its project and received HTTP 403 when checking credits, so the adapter has no live recognition measurements. [Configuration and reproduction](../../asr/README.md#deepgram-nova-3)
 
 The Soniox project catalog returned `stt-async-v6` on 24 November 2026. The project key received HTTP 403 when reading the organization balance. The evaluator used local fixtures to verify glossary requests, token timing, and deletion of both resources. No audio was uploaded to Soniox. [Configuration and reproduction](../../asr/README.md#soniox-async-v6)
+
+The Speechmatics key returned HTTP 200 for the EU1 job list and usage statistics. The usage reply contains no remaining credit balance. An offline run used the evaluator and fixed-point Linux decoder on an AppTek development clip with mocked processor permission and API responses. It ran both arms across 11 decoded chunks each and confirmed all 22 fixture deletions. Separate fixtures exercised timed words, filler preservation, a model mismatch, failed deletion and recovery after a lost create response. The adapter made zero live audio submissions. The Enhanced build revision remains unreported. [Evaluation procedure](../../asr/README.md#speechmatics-enhanced) · [Usage fields](https://docs.speechmatics.com/api-ref/batch/get-usage-statistics)
 
 ## Development WER by accent
 

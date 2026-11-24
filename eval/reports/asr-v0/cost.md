@@ -6,6 +6,7 @@ Public list rates checked 24 November 2026. This report uses USD and marks prici
 |---|---:|---:|---|
 | ElevenLabs Scribe v3 | $0.20 | $0.25 | [ElevenLabs API prices](https://elevenlabs.io/pricing/api) |
 | AssemblyAI STT-3.7 | $0.21 | $0.26 | [AssemblyAI prompting and prices](https://www.assemblyai.com/blog/speech-to-text-prompting-assemblyai-universal-3-pro) |
+| Speechmatics Enhanced batch | $0.38 | $0.38 | [Speechmatics self-serve pricing and feature list](https://www.speechmatics.com/pricing) |
 | DeepSeek ASR | $0.116 | Unavailable | [DeepSeek API prices](https://api-docs.deepseek.com/quick_start/pricing/) |
 
 DeepSeek lists a limited-time $0.058 per audio hour. Use $0.116 for steady-state modeling. Provider contracts, plan minimums and included capacity can change effective billed rates.
@@ -14,13 +15,15 @@ The DeepSeek Flash post-processing inputs are $0.30 per million uncached and $0.
 
 ### Hosted variable spend before post-processing
 
-| Monthly submitted hours | Scribe v3 with keyterms | STT-3.7 with keyterms | DeepSeek ASR plain |
-|---|---:|---:|---:|
-| 1,000 | $250 | $260 | $116 |
-| 10,000 | $2,500 | $2,600 | $1,160 |
-| 100,000 | $25,000 | $26,000 | $11,600 |
+| Monthly submitted hours | Scribe v3 with keyterms | STT-3.7 with keyterms | Speechmatics Enhanced with vocabulary | DeepSeek ASR plain |
+|---|---:|---:|---:|---:|
+| 1,000 | $250 | $260 | $380 | $116 |
+| 10,000 | $2,500 | $2,600 | $3,800 | $1,160 |
+| 100,000 | $25,000 | $26,000 | $38,000 | $11,600 |
 
 The table assumes one submitted hour per lecture hour. Effective cost per lecture hour uses the observed ratio of billed recognition seconds to lecture seconds, including failed billable attempts, query rounding, retries and glossary use. Add DeepSeek post-processing, storage, egress and plan fees. The DeepSeek plain column covers cost comparison only since DeepSeek's published ASR endpoint lacks glossary bias and word timing.
+
+Speechmatics lists custom vocabulary as included and bills by the second. The authenticated usage endpoint reports durations and job counts. The account's spendable credit balance was unavailable through that endpoint. No live recognition usage or invoice data was collected. [Pricing and credits](https://www.speechmatics.com/pricing) · [Usage reporting fields](https://docs.speechmatics.com/api-ref/batch/get-usage-statistics)
 
 ### Self-hosted cost and capacity
 

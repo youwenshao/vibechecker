@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict
 from . import asr, audio
 from .deepgram import NOVA_3_REVISION, Nova3
 from .soniox import SONIOX_REVISION, SonioxAsyncV6
+from .speechmatics import SPEECHMATICS_PROFILE, SpeechmaticsEnhanced
 
 
 def sha256(path: Path) -> str:
@@ -29,6 +30,7 @@ MODELS = {
     "assemblyai-stt-3.7": asr.AssemblyAsr,
     "nova-3": Nova3,
     "soniox-async-v6": SonioxAsyncV6,
+    "speechmatics-enhanced": SpeechmaticsEnhanced,
     "whisper-large-v3": asr.WhisperLargeV3,
     "parakeet-tdt-0.6b-v2": asr.ParakeetTdtV2,
 }
@@ -55,8 +57,13 @@ _PACKAGES = {
     "assemblyai-stt-3.7": ("httpx",),
     "nova-3": ("httpx",),
     "soniox-async-v6": ("httpx",),
+    "speechmatics-enhanced": ("httpx",),
 }
-_PROVIDER_REVISIONS = {"nova-3": NOVA_3_REVISION, "soniox-async-v6": SONIOX_REVISION}
+_PROVIDER_REVISIONS = {
+    "nova-3": NOVA_3_REVISION,
+    "soniox-async-v6": SONIOX_REVISION,
+    "speechmatics-enhanced": SPEECHMATICS_PROFILE,
+}
 
 
 class Settings(BaseModel):
@@ -67,6 +74,7 @@ class Settings(BaseModel):
         "assemblyai-stt-3.7",
         "nova-3",
         "soniox-async-v6",
+        "speechmatics-enhanced",
         "whisper-large-v3",
         "parakeet-tdt-0.6b-v2",
     ]

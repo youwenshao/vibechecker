@@ -56,6 +56,7 @@ BUILT_IN = (
     "assemblyai-stt-3.7",
     "nova-3",
     "soniox-async-v6",
+    "speechmatics-enhanced",
     "deepseek-asr",
     *LlamaCppSpeech.models,
 )
@@ -156,7 +157,10 @@ def _infer(args):
     validate_splits(rows)
     manifest_hash = sha256(manifest)
     artifact = TypeAdapter(Digest).validate_python(args.artifact)
-    if args.candidate in {"nova-3", "soniox-async-v6"} and args.runtime_config is None:
+    if (
+        args.candidate in {"nova-3", "soniox-async-v6", "speechmatics-enhanced"}
+        and args.runtime_config is None
+    ):
         raise ValueError("this provider requires the frozen runtime configuration")
     if args.runtime_config is not None and read_verified(
         args.runtime_config, artifact, args.model_dir

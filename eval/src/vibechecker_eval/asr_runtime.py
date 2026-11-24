@@ -13,6 +13,7 @@ from vibechecker_media import asr
 from vibechecker_media.asr_runtime import MODELS, Settings, capture
 from vibechecker_media.deepgram import Nova3
 from vibechecker_media.soniox import SonioxAsyncV6
+from vibechecker_media.speechmatics import SpeechmaticsEnhanced
 
 from .registry import sha256
 
@@ -45,6 +46,8 @@ def open_recognizer(
         return Nova3(client, credentials("DEEPGRAM_API_KEY"))
     if name == "soniox-async-v6":
         return SonioxAsyncV6(client, credentials("SONIOX_API_KEY"))
+    if name == "speechmatics-enhanced":
+        return SpeechmaticsEnhanced(client, credentials("SPEECHMATICS_API_KEY"))
     if model_dir is None:
         raise asr.AsrError("missing_local_model")
     if name == "parakeet-tdt-0.6b-v2":
