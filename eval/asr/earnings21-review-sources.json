@@ -1,0 +1,76 @@
+{
+  "revision": "c05ab6fd8b4b627d123c922a22a39e993dd37635",
+  "excluded_development_recording": "4341191",
+  "recordings": [
+    "4359732",
+    "4346923"
+  ],
+  "paths": {
+    "earnings21-file-metadata.csv": {
+      "publisher_path": "earnings21-file-metadata.csv",
+      "git_blob": "a708d40f1602a2b20639471116f18fdca50457c3",
+      "bytes": 2906,
+      "sha256": "248efde3dbfb0ed7d69ff1ccbd820f4368d099be845d6436eb5caa75e4c443ba"
+    },
+    "speaker-metadata.csv": {
+      "publisher_path": "speaker-metadata.csv",
+      "git_blob": "f465c20e522ae518c74669fb41d47e0d6fea037f",
+      "bytes": 10925,
+      "sha256": "8e52e20ed3d5badbeb30042713e8fca9ef5fc627accc5b2442b3fbf567572589"
+    },
+    "LICENSE.md": {
+      "publisher_path": "LICENSE.md",
+      "git_blob": "ee1ac25ffcc456761d35ac4abcb4c8f361a2fcc1",
+      "bytes": 249,
+      "sha256": "f68574aae5b4abc00aedc10c6843142b0d7162c74bd13c24752a7f16a44a09b7"
+    },
+    "4359732/audio.mp3": {
+      "publisher_path": "media/4359732.mp3",
+      "git_blob": "f397dcdc27ea228fe7f1a0c1af9994088d5a9984",
+      "bytes": 78192684,
+      "sha256": "960cff28bcf6e237137d832870b9fce906a82800ec2c54ae0ad827c1a78f5bcb"
+    },
+    "4359732/reference.nlp": {
+      "publisher_path": "transcripts/nlp_references/4359732.nlp",
+      "git_blob": "2d82b55903b2b39fe029cc9a2f9da1744516e805",
+      "bytes": 274679,
+      "sha256": "cdbfef2738578bb4710f8556d408a88685b7d8fed6ee03e95ed1fe792a389138"
+    },
+    "4359732/rev.ctm": {
+      "publisher_path": "output/rev/kaldi/ctm/4359732.ctm",
+      "git_blob": "cdfc8c14cd2840cb824cfe653072aaa604a4e14a",
+      "bytes": 403649,
+      "sha256": "c02263b2e5c975546603a29a1199d8d474fea4c8c0ef448d07dcc203630c862e"
+    },
+    "4359732/kaldi.ctm": {
+      "publisher_path": "output/kaldi_org/librispeech/ctm/4359732.ctm",
+      "git_blob": "d3a275e4a23a17342d6fba7b0d205ee03bb33028",
+      "bytes": 426185,
+      "sha256": "034b16be3a5c275630139a4b5162b224a2b0cccdb20ade16b82f08e0f867484a"
+    },
+    "4346923/audio.mp3": {
+      "publisher_path": "media/4346923.mp3",
+      "git_blob": "98f3684538616139146c6622e0ba694ffb4deb45",
+      "bytes": 14129410,
+      "sha256": "407a2e8522cb73be948af28cee646bd670980a0cf15fa0139c75ec14c380204c"
+    },
+    "4346923/reference.nlp": {
+      "publisher_path": "transcripts/nlp_references/4346923.nlp",
+      "git_blob": "b194200a21b68de7c99054e810788a59e02738ed",
+      "bytes": 233124,
+      "sha256": "7288fe3173997eb0e0ed85ffe5065e2555ac1a27748c63b6419beb944947b085"
+    },
+    "4346923/rev.ctm": {
+      "publisher_path": "output/rev/kaldi/ctm/4346923.ctm",
+      "git_blob": "3cebe132d1b5d9d44a62ae2b4e8cd6bb338db71e",
+      "bytes": 200797,
+      "sha256": "b2c1caab4e3c87ffbf0c9610ee8c944c2903ddd25ff70dd1e65119a24d3f2c05"
+    },
+    "4346923/kaldi.ctm": {
+      "publisher_path": "output/kaldi_org/librispeech/ctm/4346923.ctm",
+      "git_blob": "f55e56dd3f8701885a12b655606bf6a6b6eadcd0",
+      "bytes": 362867,
+      "sha256": "7a3a800459451b1c5c0044b865ec922b716044c3b52c7c151c4dc483cb842583"
+    }
+  }
+}

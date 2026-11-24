@@ -20,8 +20,8 @@
 </head>
 <body>
   <h1>NIST lecture reference review</h1>
-  <p>Listen to each full window and correct the caption draft to match the speech. Include fillers and audible words at the edges of each window. Remove caption-only descriptions.</p>
-  <p>For each prompt, listen near the suggested cue and mark the first and last audible instants of the word. Times are relative to the selected 15-minute clip. Choose “Missing or unclear” when you cannot locate the word.</p>
+  <p id="draft-help">Listen to each full window and correct the caption draft to match the speech. Include fillers and audible words at the edges of each window. Remove caption-only descriptions.</p>
+  <p id="prompt-help">For each prompt, listen near the suggested cue and mark the first and last audible instants of the word. Times are relative to the selected 15-minute clip. Choose “Missing or unclear” when you cannot locate the word.</p>
   <div class="toolbar">
     <label>Reviewer ID <input id="reviewer" autocomplete="off" maxlength="80"></label>
     <label>Window <select id="window"></select></label>
@@ -33,6 +33,14 @@
   <script id="packet" type="application/json">__PACKET_DATA__</script>
   <script>
     const packet = JSON.parse(document.querySelector('#packet').textContent);
+    if (packet.title) {
+      document.title = packet.title;
+      document.querySelector('h1').textContent = packet.title;
+    }
+    if (packet.use_search_bands) {
+      document.querySelector('#draft-help').textContent = 'Listen to each full window and correct the transcript draft to match the speech. Include fillers and audible words at the edges of each window. Remove transcript markers that are not spoken.';
+      document.querySelector('#prompt-help').textContent = 'Listen within each suggested search band and mark the first and last audible instants of the word. Times are relative to the selected clip. Choose “Missing or unclear” if you cannot locate the word.';
+    }
     const select = document.querySelector('#window');
     const status = document.querySelector('#status');
     const clips = new Map();
@@ -75,18 +83,21 @@
       const anchors = new Map();
       for (const prompt of window.prompts) {
         const item = element('fieldset', '', section);
-        element('legend', `${prompt.word} near ${(prompt.cue_start_ms / 1000).toFixed(2)} s`, item);
+        const startSeconds = prompt.cue_start_ms / 1000;
+        const endSeconds = prompt.cue_end_ms / 1000;
+        const location = packet.use_search_bands ? `${startSeconds}–${endSeconds} s` : `near ${startSeconds.toFixed(2)} s`;
+        element('legend', `${prompt.word} ${location}`, item);
         const row = element('div', '', item);
         row.className = 'timing';
-        button('Play near cue', row, () => {
-          audio.currentTime = Math.max(0, prompt.cue_start_ms / 1000 - 1);
+        button(packet.use_search_bands ? 'Play from band start' : 'Play near cue', row, () => {
+          audio.currentTime = Math.max(0, startSeconds - (packet.use_search_bands ? 0 : 1));
           audio.play().catch(() => { status.textContent = 'Use the audio player to resume playback.'; });
         });
         const start = field('Start (s)', 'number', row);
         const end = field('End (s)', 'number', row);
         for (const input of [start, end]) {
-          input.min = '0';
-          input.max = '900';
+          input.min = packet.use_search_bands ? String(startSeconds) : '0';
+          input.max = packet.use_search_bands ? String(endSeconds) : '900';
           input.step = '0.001';
         }
         const missing = field('Missing or unclear', 'checkbox', row);
@@ -131,7 +142,7 @@
       const url = URL.createObjectURL(blob);
       const link = element('a');
       link.href = url;
-      link.download = 'nist-lecture-review.json';
+      link.download = packet.review_filename ?? 'nist-lecture-review.json';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       status.textContent = 'Review downloaded. You can reload it to continue editing.';
@@ -146,7 +157,8 @@
             || !Array.isArray(review.windows) || review.windows.length !== clips.size) throw Error();
         for (const [id, clip] of clips) {
           const row = review.windows.find(item => item.id === id);
-          if (!row || row.audio_sha256 !== clip.window.sha256 || typeof row.reference !== 'string'
+          if (!row || row.audio_sha256 !== clip.window.sha256 || row.source_start_ms !== clip.window.source_start_ms
+              || typeof row.reference !== 'string'
               || typeof row.verified !== 'boolean' || !Array.isArray(row.anchors)
               || row.anchors.length !== clip.anchors.size
               || new Set(row.anchors.map(anchor => anchor.id)).size !== clip.anchors.size) throw Error();

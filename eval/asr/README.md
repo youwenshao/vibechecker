@@ -353,6 +353,27 @@ uv run --with 'tokenizers==0.23.3' --with 'jinja2==3.1.6' python ops/media/asr_p
 
 The replay verifies Opus with FFmpeg and FFprobe and checks that the encrypted transcript preserves the archived word timings. Choose a fresh output filename on each run. Compare the resulting counts against the tracked development aggregate. Use live API usage and timings for the release budget. [Request replay results](../reports/asr-v0/cost.md#deepseek-request-replay)
 
+### Earnings21 window review
+
+The pinned catalog links calls through exact normalized names and companies before selecting review recordings. The two longest calls in separate groups outside the earlier development group are `4359732` and `4346923`. Save the [pinned source files](earnings21-review-sources.json) under `eval/data/asr-earnings21-review`, preserving the keys in `paths` as relative filenames. The intake checks every pinned file it uses and verifies both WAV windows contain exactly 14,400,000 samples at 16 kHz. [Publisher repository and revision](https://github.com/revdotcom/speech-datasets/tree/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings21)
+
+```powershell
+$earningsReview = 'eval/data/asr-earnings21-review'
+$pinned = Get-Content -Raw eval/asr/earnings21-review-sources.json | ConvertFrom-Json
+$base = 'https://raw.githubusercontent.com/revdotcom/speech-datasets/' + $pinned.revision + '/earnings21/'
+foreach ($entry in $pinned.paths.PSObject.Properties) {
+  $destination = Join-Path $earningsReview $entry.Name
+  New-Item -ItemType Directory (Split-Path -Parent $destination) -Force | Out-Null
+  if (!(Test-Path -LiteralPath $destination)) {
+    Invoke-WebRequest -Uri ($base + $entry.Value.publisher_path) -OutFile $destination
+  }
+}
+uv run python -m ops.media.earnings21_review $earningsReview 4359732 "$earningsReview/listening-4359732"
+uv run python -m ops.media.earnings21_review $earningsReview 4346923 "$earningsReview/listening-4346923"
+```
+
+Open each offline `listen.html` with its WAVs alongside it. Correct the human transcript draft against both full windows. The prompt only shows a 45-second search band, and each timing field starts blank. Save the browser's review JSON under `eval/data` and pass it to the same command with `--review` and a fresh output JSON filename. The export binds the corrected references and absolute word times to the call and packet hashes. Confirm audio rights, speaker links and formal held-out membership before scoring. The two-hour latency run requires its own continuous recording. [Technical evidence](../reports/asr-v0/earnings21-window-review.json)
+
 ### Earnings22 window review
 
 The ignored `eval/data/asr-earnings22-review` folder contains the publisher MP3, original human reference, separate machine alignment and two WAV windows. `review.json` records the exact source and window digests. Decode the pinned MP3 as contiguous signed 16-bit mono PCM at 16 kHz and use the first and last 14,400,000 samples to reproduce the windows. The timeline starts at sample 0 and ends at sample 118,512,745 exclusive. The JSON timings in each window are relative to its first sample. Correct the text and the boundary tokens against the audio, then record independently checked anchors on the full-recording timeline. [Source, license and coverage](LICENSES.md#earnings22-two-hour-review-intake)

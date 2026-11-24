@@ -1,0 +1,73 @@
+{
+  "source": "Earnings21",
+  "publisher_revision": "c05ab6fd8b4b627d123c922a22a39e993dd37635",
+  "source_manifest_sha256": "f0f18ae8bb9e46b646cbb0ee8f8e6e990cecedfc938f72ffbb4cd995e9bdf6f5",
+  "catalog_link_rule": "connected components through exact normalized multiword speaker names or company",
+  "previous_development_recording": "4341191",
+  "longest_other_call_excluded_by_transitive_link": "4363614",
+  "recordings": [
+    {
+      "catalog_calls": 44,
+      "calls_linked_to_development": 24,
+      "calls_linked_to_this_recording": 1,
+      "published_duration_seconds": 4887.498,
+      "recording_id": "4359732",
+      "decoded_seconds": 4887.001875,
+      "decoded_frames": 78192030,
+      "window_checks": {
+        "first": {
+          "start_sample": 0,
+          "end_sample_exclusive": 14400000,
+          "audio_sha256": "1ecd5ca59ef1e1da5634a38ab346a2c9af4a4601b18a20a9fb8025202dd895a0",
+          "draft_words": 2003,
+          "prompts": 20
+        },
+        "last": {
+          "start_sample": 63792030,
+          "end_sample_exclusive": 78192030,
+          "audio_sha256": "c82bfc4bbcebb130779eafcc37e5f4187f4d3119791872f6d4d775762d40611b",
+          "draft_words": 2360,
+          "prompts": 20
+        }
+      },
+      "recording_sha256": "960cff28bcf6e237137d832870b9fce906a82800ec2c54ae0ad827c1a78f5bcb",
+      "packet_sha256": "731b75298dcc5df85923c0bd1d84bc810f35f9a49484935ed204a722e928f69a"
+    },
+    {
+      "catalog_calls": 44,
+      "calls_linked_to_development": 24,
+      "calls_linked_to_this_recording": 1,
+      "published_duration_seconds": 4709.418,
+      "recording_id": "4346923",
+      "decoded_seconds": 4709.376,
+      "decoded_frames": 75350016,
+      "window_checks": {
+        "first": {
+          "start_sample": 0,
+          "end_sample_exclusive": 14400000,
+          "audio_sha256": "e76466b58ee6bd2747b23b9f3cea60b01db2d4be33f48d8978341267923aa854",
+          "draft_words": 2127,
+          "prompts": 20
+        },
+        "last": {
+          "start_sample": 60950016,
+          "end_sample_exclusive": 75350016,
+          "audio_sha256": "c6a3a58506b58158c821999e8417bc2f0a5b56f325578eb235aeb5dfd63ac27c",
+          "draft_words": 1960,
+          "prompts": 17
+        }
+      },
+      "recording_sha256": "407a2e8522cb73be948af28cee646bd670980a0cf15fa0139c75ec14c380204c",
+      "packet_sha256": "6713f6bf0e748bc82f65680678ac6a5fb84358805f82d75b90560735eaea9021"
+    }
+  ],
+  "review_method": "publisher human transcript drafts and common 45-second search bands from two published legacy CTMs",
+  "decoder": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "window_seconds": 900,
+  "anchor_prompts": 77,
+  "human_labeled_anchors": 0,
+  "human_verified_windows": 0,
+  "frozen_release_inventory": false,
+  "candidate_recognition_runs": 0,
+  "hosted_processors": []
+}
