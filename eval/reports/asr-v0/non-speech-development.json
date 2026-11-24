@@ -1,0 +1,148 @@
+{
+  "protocol": "RFC-007",
+  "date": "2026-11-24",
+  "split": "dev",
+  "measurement": "synthetic_non_speech_insertions",
+  "inventory_sha256": "4dd86c3c40aeacf00cd853f179c9bacca6cbba60a84247103b28e6472e674405",
+  "generator": {
+    "seed": 20261124,
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "samples_per_clip": 480000,
+    "condition_seconds": 300,
+    "total_seconds": 1200,
+    "bypassed_external_vad": true
+  },
+  "compute": {
+    "platform": "network-isolated Linux CPU containers",
+    "cpu_limit_per_container": 2,
+    "jobs_per_container": 1,
+    "host_shared": true
+  },
+  "candidates": {
+    "parakeet-tdt-0.6b-v2": {
+      "completed_clips": 40,
+      "runtime_artifact_sha256": "89d632f2072e4626d8caaf32ee6ecf3953d32203337d511065a8a3bbe08f2828",
+      "runtime_settings": {
+        "candidate": "parakeet-tdt-0.6b-v2",
+        "device": "cpu",
+        "precision": "int8",
+        "parakeet_threads": 2,
+        "zero_retention": false
+      },
+      "runtime_versions": {
+        "onnx-asr": "0.12.0",
+        "onnxruntime": "1.32.0",
+        "numpy": "2.5.5",
+        "webrtcvad-wheels": "2.0.14.post1"
+      },
+      "runtime_verified": true,
+      "prediction_sha256": "62339b42685c6afd0d5a1e7e9b1cbafaa2128d7ae899fd9b9d2542c9244b460d",
+      "decode_and_recognition_wall_seconds": 65.974,
+      "overall": {
+        "seconds": 1200.0,
+        "words": 0,
+        "words_per_minute": 0.0
+      },
+      "conditions": {
+        "hiss": {
+          "seconds": 300.0,
+          "words": 0,
+          "words_per_minute": 0.0
+        },
+        "hum-50hz": {
+          "seconds": 300.0,
+          "words": 0,
+          "words_per_minute": 0.0
+        },
+        "hum-60hz": {
+          "seconds": 300.0,
+          "words": 0,
+          "words_per_minute": 0.0
+        },
+        "ventilation": {
+          "seconds": 300.0,
+          "words": 0,
+          "words_per_minute": 0.0
+        }
+      }
+    },
+    "whisper-large-v3": {
+      "completed_clips": 40,
+      "runtime_artifact_sha256": "4110ae3554f42029e7c7407330734db21981913057875e555162424a68f2de3d",
+      "runtime_settings": {
+        "candidate": "whisper-large-v3",
+        "device": "cpu",
+        "precision": "int8",
+        "parakeet_threads": null,
+        "zero_retention": false
+      },
+      "runtime_versions": {
+        "faster-whisper": "1.2.1",
+        "ctranslate2": "4.9.1",
+        "numpy": "2.5.5",
+        "tokenizers": "0.23.3",
+        "webrtcvad-wheels": "2.0.14.post1"
+      },
+      "runtime_verified": true,
+      "prediction_sha256": "b1be8a4f1e65aaa93c32a3b225078c9470199d1e5d2fa0c15a0cc960e25fb006",
+      "decode_and_recognition_wall_seconds": 471.696,
+      "overall": {
+        "seconds": 1200.0,
+        "words": 55,
+        "words_per_minute": 2.75
+      },
+      "conditions": {
+        "hiss": {
+          "seconds": 300.0,
+          "words": 20,
+          "words_per_minute": 4.0
+        },
+        "hum-50hz": {
+          "seconds": 300.0,
+          "words": 10,
+          "words_per_minute": 2.0
+        },
+        "hum-60hz": {
+          "seconds": 300.0,
+          "words": 5,
+          "words_per_minute": 1.0
+        },
+        "ventilation": {
+          "seconds": 300.0,
+          "words": 20,
+          "words_per_minute": 4.0
+        }
+      }
+    }
+  },
+  "worker_vad_forwarding_diagnostic": {
+    "chunks": 121,
+    "forwarded_ms": 148000,
+    "conditions": {
+      "hiss": {
+        "clips": 10,
+        "chunks": 10,
+        "forwarded_ms": 3800
+      },
+      "hum-50hz": {
+        "clips": 10,
+        "chunks": 9,
+        "forwarded_ms": 3600
+      },
+      "hum-60hz": {
+        "clips": 10,
+        "chunks": 10,
+        "forwarded_ms": 3980
+      },
+      "ventilation": {
+        "clips": 10,
+        "chunks": 92,
+        "forwarded_ms": 136620
+      }
+    }
+  }
+}

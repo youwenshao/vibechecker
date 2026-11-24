@@ -57,6 +57,20 @@ Canary-Qwen 2.5B Q8_0 returned text for all five AppTek clips. It made 125 word 
 
 The paired glossary diagnostic measured recall and extra term matches for Granite and Whisper on 24 authored synthetic clips. The held-out glossary column remains pending. [Glossary diagnostic results](glossary-development.md)
 
+## Non-speech development diagnostic · 24 November 2026
+
+Parakeet INT8 and Whisper large-v3 CPU INT8 each completed the same 40 nonzero, 30-second clips. Both ran in network-isolated Linux containers capped at two CPUs. The evaluator passed every sample directly to each recognizer with VAD bypassed and recorded the exact runtime and inventory digests. Signal generation used NumPy 2.5.5 and SciPy 1.18.1. [Reproduction](../../asr/README.md#local-non-speech-diagnostic) · [Aggregates and runtime hashes](non-speech-development.json)
+
+| Condition | Audio minutes | Parakeet inserted words | Whisper inserted words | Default worker VAD forwarded (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Shaped hiss | 5 | 0 | 20 | 3.80 |
+| 50 Hz hum | 5 | 0 | 10 | 3.60 |
+| 60 Hz hum | 5 | 0 | 5 | 3.98 |
+| Ventilation-like noise | 5 | 0 | 20 | 136.62 |
+| Total | 20 | 0 | 55 | 148.00 |
+
+Parakeet returned 0 inserted words per minute. Whisper returned 2.75, above the 0.5 threshold in RFC-007. The VAD column is a separate chunking measurement on the same bank. These results describe generated development audio and the named CPU configurations. The release runs still need the frozen evidence and serving runtimes.
+
 ## Additional accent sources under review
 
 The Scottish VCTK intake contains 875 private WAVs totaling 6,149 prompt words across 19 adult speakers. The material is staged for verbatim reference review. In the CORAAL Atlanta, Princeville and Valdosta transcripts, 40 primary speakers each have at least 320 words in candidate single-speaker windows. CORAAL product-evaluation rights and clip-level checks are pending. Neither source has entered the frozen scorecard. [Scottish review intake](../../asr/README.md#scottish-reference-review) · [CORAAL source audit](../../asr/LICENSES.md#coraal-metadata-and-transcript-audit)
@@ -66,6 +80,8 @@ The DASS2019 review intake staged 791 Southern US clips from 32 historical inter
 The NPTEL2020 Pure Set archive spans 970 technical-lecture video IDs and contains 1,000 corrected excerpts. A historical per-video attribution license label is present on 235 excerpts. Those excerpts require source-specific rights and lecturer identity checks before use. [NPTEL2020 source audit](../../asr/LICENSES.md#nptel2020-pure-set-audit)
 
 A 107.5-minute NIST technical webinar and both published 15-minute caption windows are staged locally for long-recording reference review. Its 2,176 timed captions provide a starting point for alignment. The release drift gate still requires verified verbatim references and word anchors. No ASR runs used these windows. [Public long-recording sources](../../asr/LICENSES.md#public-long-recordings-with-publisher-transcripts)
+
+The Earnings22 intake adds one continuous 123-minute reference-review candidate. Both 15-minute windows have been cut from the same decoded PCM clock and checked for exact duration. The human reference and the separate machine alignment are staged for listening review. Audio rights, reviewed word anchors and release runtime measurements remain pending. [Earnings22 source audit](../../asr/LICENSES.md#earnings22-two-hour-review-intake)
 
 ## Checkpoint requirements for the remaining large models
 

@@ -139,3 +139,18 @@ uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/medi
 The command requires FFmpeg and FFprobe. The [local CPU image](../../ops/media/tts-eval.Dockerfile) also provides these and the pinned runtime. Mount services/media/src at `/media`, the input directories and script read-only, and write results under `eval/data` in the container working directory. Run with `--network none` and record the CPU allotment and the reported artifacts. The command verifies the actual decoded Opus duration, then measures decoding and local recognition with the worker's routines. Omit `--reserved-seconds` for the publisher's WAV file. For the digital silence control, generate 1,200 seconds of 16 kHz mono PCM with FFmpeg's `anullsrc` and pass `--no-vad` so every sample reaches the recognizer. Observations contain transcripts and stay under ignored `eval/data`.
 
 Parakeet v2 uses the first token offset as the word start. It estimates word ends from the last token and one 80 ms encoder frame, bounded by the chunk. Score word timing coverage separately from accuracy against independently verified anchors. The CPU diagnostic measures model initialization, Opus verification and recognition. The release latency gate also needs serving hardware, worker overhead and DeepSeek post-processing.
+
+### Earnings22 window review
+
+The ignored `eval/data/asr-earnings22-review` folder contains the publisher MP3, original human reference, separate machine alignment and two WAV windows. `review.json` records the exact source and window digests. Decode the pinned MP3 as contiguous signed 16-bit mono PCM at 16 kHz and use the first and last 14,400,000 samples to reproduce the windows. The timeline starts at sample 0 and ends at sample 118,512,745 exclusive. The JSON timings in each window are relative to its first sample. Correct the text and the boundary tokens against the audio, then record independently checked anchors on the full-recording timeline. [Source, license and coverage](LICENSES.md#earnings22-two-hour-review-intake)
+
+## Local non-speech diagnostic
+
+Generate and freeze the forty WAVs with the workspace's NumPy and SciPy versions before running recognition. The bank covers equal lengths of shaped hiss, 50 Hz hum, 60 Hz hum and slowly varying ventilation-like noise.
+
+```powershell
+uv run python ops/media/asr_noise_dev.py eval/data/asr-synthetic-nonspeech
+uv run python -m vibechecker_eval.asr freeze eval/data/asr-synthetic-nonspeech/inventory.json eval/data/asr-synthetic-nonspeech/frozen.json
+```
+
+Use the local runtime capture and `infer` commands with this inventory. The silence record type sends each 30-second clip directly to the recognizer with VAD bypassed. Summarize normalized words with `asr_metrics.silence` and count input seconds only for completed observations. Keep the development manifest and all predictions under ignored `eval/data`.
