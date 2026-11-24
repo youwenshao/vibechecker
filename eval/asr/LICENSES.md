@@ -37,6 +37,10 @@ The pinned [Earnings21 inventory](https://huggingface.co/datasets/Revai/earnings
 
 The United States Supreme Court publishes the unbroken 149-minute recording for docket 24-656 and invites public downloads. The first two hours supply an operational development fixture for testing verification, decoding and recognition locally. It is oral argument. Neither the audio nor the accompanying reporter transcript was submitted to hosted providers or included in a release split. [Court recording](https://www.supremecourt.gov/oral_arguments/audio/2024/24-656) · [Download availability](https://www.supremecourt.gov/oral_arguments/availabilityoforalargumenttranscripts.aspx)
 
+## Recorded non-speech review source
+
+The pinned Hush-Bench `clips.csv` contains 240 recorded noise clips with empty references and no publisher flag, totaling 62.20 minutes across 214 original source URLs. This count selects the `commons` and `fsd50k` recordings and excludes generated noise. All 240 clip hashes are distinct. The manifest lists 123 clips as public domain and 117 as CC0. The publisher used automated screening without listening review. Confirm individual source rights, listen for speech and distinguish room tone from other noise before admission to the 20-minute release gate. This metadata audit acquired no audio and assigned no clips to a frozen split. [Pinned manifest](https://huggingface.co/datasets/udgamlabs/hush-bench/blob/1a9f28d6a3e65497dad0f4e6b5fcc24bd4bf7122/clips.csv) · [Publisher screening method](https://huggingface.co/datasets/udgamlabs/hush-bench/blob/1a9f28d6a3e65497dad0f4e6b5fcc24bd4bf7122/README.md)
+
 ## AppTek coverage audit
 
 On 24 November 2026, all five accent metadata files were loaded from the pinned diarization release. Linking both speakers in each call and connecting calls with a reused speaker ID yielded these counts before audio download. The coverage projection applies the RFC-007 seed and split after assigning groups linked to either prior AppTek run to development. Every slice needs at least eight groups, even when it has enough words.
