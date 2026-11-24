@@ -9,7 +9,7 @@ import unicodedata
 from contextlib import closing
 from dataclasses import dataclass
 from importlib.metadata import version
-from itertools import chain, groupby, islice, product
+from itertools import accumulate, chain, groupby, islice, pairwise, product
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -102,11 +102,29 @@ class Alignment:
     words: tuple[Word, ...]
     timings: tuple[tuple[int, int] | None, ...]
 
-    def recover(self, recognized: list[RecognizedWord], duration: int) -> Alignment:
+    def recover(
+        self,
+        recognized: list[RecognizedWord],
+        duration: int,
+        *,
+        whole_tokens: bool = False,
+        max_boundary_trim_ms: int = 0,
+    ) -> Alignment:
         if not recognized or all(interval is not None for interval in self.timings):
             return self
-        reading, _ = _best_reading(self.words, "|".join(word.text for word in recognized))
-        timings = _recover_exact_words(reading, recognized, self.timings, duration)
+        observed = "|".join(word.text.replace(" ", "|") for word in recognized)
+        reading, _ = _best_reading(self.words, observed)
+        if whole_tokens:
+            matches = _whole_token_matches(reading, recognized)
+            timings = _fill_timings(self.timings, matches, duration)
+        else:
+            timings = _recover_exact_words(
+                reading,
+                recognized,
+                self.timings,
+                duration,
+                max_boundary_trim_ms=max_boundary_trim_ms,
+            )
         return Alignment(self.words, timings)
 
     def span(self, start: int, end: int) -> tuple[int, int] | None:
@@ -290,6 +308,8 @@ def _recover_exact_words(
     recognized: list[RecognizedWord],
     timings: tuple[tuple[int, int] | None, ...],
     duration: int,
+    *,
+    max_boundary_trim_ms: int = 0,
 ) -> tuple[tuple[int, int] | None, ...]:
     parts = [word.split() for word in reading]
     expected = [part for word in parts for part in word]
@@ -299,6 +319,52 @@ def _recover_exact_words(
             for offset in range(op.src_end - op.src_start):
                 matching[op.src_start + offset] = op.dest_start + offset
 
+    candidates = []
+    offset = 0
+    for word in parts:
+        mapped = [matching.get(position) for position in range(offset, offset + len(word))]
+        first = mapped[0]
+        if first is not None and mapped == list(range(first, first + len(word))):
+            candidates.append((recognized[first].start_ms, recognized[mapped[-1]].end_ms))
+        else:
+            candidates.append(None)
+        offset += len(word)
+    return _fill_timings(timings, candidates, duration, max_boundary_trim_ms=max_boundary_trim_ms)
+
+
+def _whole_token_matches(
+    reading: tuple[str, ...], recognized: list[RecognizedWord]
+) -> list[tuple[int, int] | None]:
+    # Compare exact characters, but require both boundaries of each match to be timed.
+    expected = [word.replace(" ", "") for word in reading]
+    observed = [word.text.replace(" ", "") for word in recognized]
+    edges = {
+        offset: index for index, offset in enumerate(accumulate(map(len, observed), initial=0))
+    }
+    equal = [
+        op for op in Levenshtein.opcodes("".join(expected), "".join(observed)) if op.tag == "equal"
+    ]
+    matched = []
+    for start, end in pairwise(accumulate(map(len, expected), initial=0)):
+        interval = None
+        for block in equal:
+            if block.src_start <= start < end <= block.src_end:
+                shift = block.dest_start - block.src_start
+                first, stop = edges.get(start + shift), edges.get(end + shift)
+                if first is not None and stop is not None:
+                    interval = (recognized[first].start_ms, recognized[stop - 1].end_ms)
+                break
+        matched.append(interval)
+    return matched
+
+
+def _fill_timings(
+    timings: tuple[tuple[int, int] | None, ...],
+    candidates: list[tuple[int, int] | None],
+    duration: int,
+    *,
+    max_boundary_trim_ms: int = 0,
+) -> tuple[tuple[int, int] | None, ...]:
     right_bounds = [duration] * len(timings)
     next_start = duration
     for index in range(len(timings) - 1, -1, -1):
@@ -307,33 +373,35 @@ def _recover_exact_words(
             next_start = interval[0]
 
     result = []
-    offset = previous_end = 0
-    for index, (word, interval) in enumerate(zip(parts, timings, strict=True)):
-        if interval is None:
-            mapped = [matching.get(position) for position in range(offset, offset + len(word))]
-            first = mapped[0]
-            if first is not None and mapped == list(range(first, first + len(word))):
-                start = recognized[first].start_ms
-                end = min(recognized[mapped[-1]].end_ms, duration)
-                if previous_end <= start < end <= right_bounds[index]:
-                    interval = (start, end)
+    previous_end = 0
+    for interval, candidate, right in zip(timings, candidates, right_bounds, strict=True):
+        if interval is None and candidate is not None:
+            start, end = candidate
+            end = min(end, duration)
+            clipped_start, clipped_end = max(previous_end, start), min(right, end)
+            if (
+                clipped_start < clipped_end
+                and clipped_start - start + end - clipped_end <= max_boundary_trim_ms
+            ):
+                interval = (clipped_start, clipped_end)
         if interval is not None:
             previous_end = interval[-1]
         result.append(interval)
-        offset += len(word)
     return tuple(result)
 
 
-def timed_recognized_words(recognition: Recognition) -> list[RecognizedWord]:
+def timed_recognized_words(
+    recognition: Recognition, *, preserve_groups: bool = False
+) -> list[RecognizedWord]:
     result = []
     for word in recognition.words:
         parts = normalized_words(word.text)
-        if len(parts) != 1:
+        if not parts or (not preserve_groups and len(parts) != 1):
             continue
-        text = parts[0].upper()
+        text = " ".join(parts).upper()
         if text.isascii() and text.isdecimal() and len(text) <= 3:
             text = _cardinal(int(text))
-        if " " not in text:
+        if preserve_groups or " " not in text:
             result.append(RecognizedWord(text, word.start_ms, word.end_ms))
     return result
 

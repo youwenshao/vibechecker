@@ -34,6 +34,7 @@ from vibechecker_media.narration import NarrationError
 
 CANDIDATES = ("magpie-nemo-f16", "qwen3-tts-ryan-q8", "voxcpm2-q8", "eleven_v4")
 ABSENT = "purple giraffes"
+PARAKEET_FRAME_MS = 80
 PARAKEET_FILES = {
     "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
     "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
@@ -64,20 +65,25 @@ def _phrases(script: dict) -> list[str]:
     return phrases
 
 
-def _mismatch_controls(align, text, spans, unrelated, words, duration) -> tuple[bool, bool]:
+def _mismatch_controls(align, recover, text, spans, unrelated) -> tuple[bool, bool]:
     try:
-        other = align(unrelated).recover(words, duration)
+        other = recover(align(unrelated))
         rejects_other = other.captions(unrelated) is None
     except NarrationError:
         rejects_other = True
     start, stop = spans[0]
     substituted = text[:start] + ABSENT + text[stop:]
     try:
-        changed = align(substituted).recover(words, duration)
+        changed = recover(align(substituted))
         rejects_absent = changed.span(start, start + len(ABSENT)) is None
     except NarrationError:
         rejects_absent = True
     return rejects_other, rejects_absent
+
+
+def _recover_timing(alignment, words, grouped, duration, boundary_trim_ms):
+    aligned = alignment.recover(words, duration, max_boundary_trim_ms=boundary_trim_ms)
+    return aligned.recover(grouped, duration, whole_tokens=True) if grouped else aligned
 
 
 def measure_candidate(
@@ -89,6 +95,8 @@ def measure_candidate(
     native: bool,
     greedy_recovery: bool,
     parakeet: ParakeetTdtV2 | None,
+    whole_token_recovery: bool = False,
+    boundary_trim_ms: int = 0,
 ):
     counts = Counter()
     failures = Counter()
@@ -116,20 +124,33 @@ def measure_candidate(
         except NarrationError as error:
             failures[str(error)] += 1
             result = None
-        words = []
+        words, grouped = [], []
         if parakeet is not None:
             recognized = recognize_recording(parakeet, output, vad=False)
             words = timed_recognized_words(recognized)
-            if result:
-                before = sum(interval is not None for interval in result.timings)
-                result = result.recover(words, duration)
-                counts["words_recovered_by_parakeet"] += (
-                    sum(interval is not None for interval in result.timings) - before
-                )
+            if whole_token_recovery:
+                grouped = timed_recognized_words(recognized, preserve_groups=True)
+
+        recover = partial(
+            _recover_timing,
+            words=words,
+            grouped=grouped,
+            duration=duration,
+            boundary_trim_ms=boundary_trim_ms,
+        )
+        if result:
+            before = sum(interval is not None for interval in result.timings)
+            result = recover(result)
+            counts["words_recovered_by_parakeet"] += (
+                sum(interval is not None for interval in result.timings) - before
+            )
+            counts["words_without_timing"] += result.timings.count(None)
 
         captions = result.captions(text) if result else None
         if captions:
             counts["scripts_with_complete_captions"] += 1
+        elif result and None not in result.timings:
+            counts["caption_boundary_failures"] += 1
         fitted = [result.span(*span) if result else None for span in spans]
         timing.append(perf_counter() - start)
         counts["valid_spans"] += sum(interval is not None for interval in fitted)
@@ -141,7 +162,7 @@ def measure_candidate(
                     deltas_start.append(abs(got[0] - reference[0]))
                     deltas_end.append(abs(got[1] - reference[1]))
         wrong, absent = _mismatch_controls(
-            forced, text, spans, scripts[(index + 1) % len(scripts)]["text"], words, duration
+            forced, recover, text, spans, scripts[(index + 1) % len(scripts)]["text"]
         )
         counts["other_script_rejected"] += wrong
         counts["substituted_phrase_rejected"] += absent
@@ -153,6 +174,8 @@ def measure_candidate(
         "other_script_rejected": counts["other_script_rejected"],
         "substituted_phrase_rejected": counts["substituted_phrase_rejected"],
         "alignment_failures": dict(failures),
+        "words_without_timing": counts["words_without_timing"],
+        "caption_boundary_failures": counts["caption_boundary_failures"],
         "audio_seconds": round(audio_seconds, 3),
         "alignment_wall_seconds": _latency(timing),
         "wall_seconds_per_narrated_minute": 60 * sum(timing) / audio_seconds,
@@ -184,7 +207,11 @@ def run(
     *,
     greedy_recovery: bool,
     parakeet_assets: Path | None,
+    whole_token_recovery: bool = False,
+    boundary_trim_ms: int = 0,
 ) -> None:
+    if (whole_token_recovery or boundary_trim_ms) and parakeet_assets is None:
+        raise EvaluationError("the recovery variant requires Parakeet")
     scripts = read_bank(bank)
     started = perf_counter()
     aligner = Wav2Vec2Alignment(assets)
@@ -222,6 +249,8 @@ def run(
                 native=candidate == "eleven_v4",
                 greedy_recovery=greedy_recovery,
                 parakeet=parakeet,
+                whole_token_recovery=whole_token_recovery,
+                boundary_trim_ms=boundary_trim_ms,
             )
             print(
                 f"{candidate}: measured {result[candidate]['scripts']} development clips",
@@ -240,6 +269,8 @@ def run(
                 "assets": PARAKEET_FILES,
                 "cpu_threads": 2,
                 "onnx-asr": "0.12.0",
+                "whole_token_recovery": whole_token_recovery,
+                "max_boundary_trim_ms": boundary_trim_ms,
             }
             if parakeet
             else None,
@@ -259,6 +290,9 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--no-greedy-recovery", action="store_true")
     parser.add_argument("--parakeet-assets", type=Path)
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--whole-token-recovery", action="store_true")
+    variants.add_argument("--parakeet-boundary-trim", action="store_true")
     args = parser.parse_args()
     try:
         run(
@@ -268,6 +302,8 @@ def main() -> None:
             args.output,
             greedy_recovery=not args.no_greedy_recovery,
             parakeet_assets=args.parakeet_assets,
+            whole_token_recovery=args.whole_token_recovery,
+            boundary_trim_ms=PARAKEET_FRAME_MS if args.parakeet_boundary_trim else 0,
         )
     except (EvaluationError, NarrationError, AsrError, KeyError, TypeError, ValueError, OSError):
         parser.exit(1, "Could not measure the development caption alignment.\n")

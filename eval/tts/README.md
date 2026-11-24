@@ -39,9 +39,15 @@ $alignmentOutput = 'eval/data/tts-v0/alignment-development'
 uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --no-greedy-recovery --output "$alignmentOutput/forced.json"
 uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --output "$alignmentOutput/exact-greedy.json"
 uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --parakeet-assets artifacts/asr/parakeet-tdt-0.6b-v2-int8 --output "$alignmentOutput/parakeet-recovery.json"
+uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --parakeet-assets artifacts/asr/parakeet-tdt-0.6b-v2-int8 --whole-token-recovery --output "$alignmentOutput/whole-token-recovery.json"
+uv run python ops/media/tts_alignment_dev.py --assets $alignmentAssets --parakeet-assets artifacts/asr/parakeet-tdt-0.6b-v2-int8 --parakeet-boundary-trim --output "$alignmentOutput/boundary-trim.json"
 ```
 
 Exact-word recovery uses a recognizable word interval only when its spelling matches the expected spoken text and the interval fits between verified neighboring words. The diagnostic keeps uncertain phrase estimates missing. Native provider boundaries help compare methods on matched audio. Human timing remains the reference for held-out scoring.
+
+The optional second pass preserves whole timed recognizer groups such as a spoken number. A match must cover all the script token's normalized characters, with both edges at observed token boundaries. The same neighboring-time checks apply. Compare complete captions, missing word timings, anchors and mismatch controls against the Parakeet-assisted baseline.
+
+The separate boundary-trim experiment uses exact whole-word matches. It can shorten a missing word's estimated interval by up to a total of 80 ms to fit the accepted times on either side. The remainder must have positive duration. Use the same decoder build for all comparison runs.
 
 ## Local Kokoro serving check
 

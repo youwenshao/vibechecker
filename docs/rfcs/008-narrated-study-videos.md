@@ -30,6 +30,10 @@ Publish aggregate results and the cost model in [eval/reports/tts-v0](../../eval
 
 The English Kokoro serving configuration uses the pinned v1.0 INT8 checkpoint, the `af_heart` stock voice and kokoro-onnx 0.6.1 with two ONNX CPU threads. Caption edges use the native phoneme timings. The aligner requires the complete spoken phoneme sequence to agree with the supplied text, then matches each text boundary to an exact prefix or suffix. It refuses inconsistent or ambiguous timing. Use the serving configuration for the held-out audio, caption and cost comparisons.
 
+For the offline forced-alignment diagnostic, compare the existing exact-word recovery with a second pass that retains whole timed groups from Parakeet. Keep the same 48 development recordings, CTC confidence and script-matching checks. The second pass may recover a missing interval only when the script characters agree and both edges coincide with timed recognition token boundaries inside the adjacent verified intervals. Report complete captions, anchor coverage, runtime and the existing silence, wrong-script and absent-phrase controls for both runs. This diagnostic uses development material. The held-out shortlist and human timing procedure still use the original protocol.
+
+After diagnosing overlaps in that comparison, evaluate a separate development arm for exact-word matches. For a missing word, trim only the portion of its Parakeet interval that overlaps an accepted neighboring interval. Require a positive remainder and a total trim of at most 80 ms, one encoder frame in the pinned Parakeet adapter. Use the same baseline, inputs, controls and human-review requirements as the first comparison. Keep this arm outside serving configuration.
+
 ## Voice and background rights
 
 Only stock voices with documented use rights, original fictional voices designed with a permitted service, or original characters licensed in writing by consenting voice actors are eligible. Users cannot submit a voice, request an imitation of a real person or copyrighted character, or upload a voiceprint. Record each voice's source, provider, consent or stock terms, allowed use and lifecycle.
