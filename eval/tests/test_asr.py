@@ -23,6 +23,7 @@ from vibechecker_media.asr_runtime import Settings, capture
 from vibechecker_media.audio import AudioChunk
 from vibechecker_media.azure_speech import AZURE_CANDIDATE
 from vibechecker_media.deepgram import NOVA_3_REVISION
+from vibechecker_media.gemini_transcribe import GEMINI_CANDIDATE
 from vibechecker_media.release import read_release
 
 from ops.media import asr_whisper_parity as parity
@@ -304,6 +305,47 @@ def test_azure_cli_requires_processor_permission_matching_region_and_development
         main([*args, "--azure-region", "eastus", "--split", "test"])
     assert unverified_release.value.code == 2
     assert not (tmp_path / "run").exists()
+
+
+def test_gemini_cli_requires_processor_permission_and_development_split(tmp_path, monkeypatch):
+    monkeypatch.setattr(asr, "PRIVATE", tmp_path)
+    monkeypatch.setattr(
+        media_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    monkeypatch.setattr(asr.httpx, "Client", lambda **_: pytest.fail("unexpected HTTP client"))
+    row = recording(1, split="dev")
+    manifest = tmp_path / "inventory.json"
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    config = tmp_path / "gemini.json"
+    config.write_text(
+        json.dumps(capture(Settings(candidate=GEMINI_CANDIDATE), None)), encoding="utf8"
+    )
+    output = tmp_path / "run"
+    arguments = [
+        "infer",
+        "--candidate",
+        GEMINI_CANDIDATE,
+        "--domain",
+        "google",
+        "--artifact",
+        sha256(config),
+        "--runtime-config",
+        str(config),
+        "--inventory",
+        str(manifest),
+        "--audio-root",
+        str(tmp_path),
+        "--output",
+        str(output),
+    ]
+    with pytest.raises(SystemExit, match="2"):
+        main(arguments)
+
+    row = row.model_copy(update={"split": "test", "allowed_hosted": frozenset({GEMINI_CANDIDATE})})
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    with pytest.raises(SystemExit, match="2"):
+        main([*arguments, "--split", "test"])
+    assert not output.exists()
 
 
 def test_nova3_cli_checks_consent_and_stops_a_drifted_run(tmp_path, monkeypatch):

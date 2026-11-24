@@ -20,6 +20,7 @@ from vibechecker_media.asr import (
 from vibechecker_media.asr_runtime import parse_snapshot, read_verified, serving_profile
 from vibechecker_media.audio import AudioError
 from vibechecker_media.azure_speech import AZURE_CANDIDATE
+from vibechecker_media.gemini_transcribe import GEMINI_CANDIDATE
 
 from .asr_data import (
     CANDIDATES,
@@ -55,6 +56,7 @@ BUILT_IN = (
     "canary-qwen-2.5b",
     "scribe-v3",
     "assemblyai-stt-3.7",
+    GEMINI_CANDIDATE,
     "nova-3",
     "soniox-async-v6",
     "speechmatics-enhanced",
@@ -160,12 +162,15 @@ def _infer(args):
     manifest_hash = sha256(manifest)
     artifact = TypeAdapter(Digest).validate_python(args.artifact)
     if (
-        args.candidate in {"nova-3", "soniox-async-v6", "speechmatics-enhanced", AZURE_CANDIDATE}
+        args.candidate
+        in {"nova-3", "soniox-async-v6", "speechmatics-enhanced", AZURE_CANDIDATE, GEMINI_CANDIDATE}
         and args.runtime_config is None
     ):
         raise ValueError("this provider requires the frozen runtime configuration")
     if args.candidate == AZURE_CANDIDATE and args.split != "dev":
         raise AsrError("unverified_azure_model_release")
+    if args.candidate == GEMINI_CANDIDATE and args.split != "dev":
+        raise AsrError("gemini_development_only")
     settings = settings_from_args(args) if args.candidate in MODELS else None
     if (
         args.runtime_config is not None

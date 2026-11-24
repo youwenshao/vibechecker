@@ -72,7 +72,7 @@ The output pairs 16 kHz mono WAVs with the publisher's text and clip boundaries 
 
 ## Record model evidence
 
-`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `soniox-async-v6`, `speechmatics-enhanced`, `azure-llm-speech-202609`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
+`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `gemini-3.5-transcribe`, `nova-3`, `soniox-async-v6`, `speechmatics-enhanced`, `azure-llm-speech-202609`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
@@ -95,6 +95,21 @@ uv run python -m vibechecker_eval.asr report --inventory eval/data/asr/frozen.js
 ```
 
 The command writes aggregate JSON and Markdown. Development, source and held-out statistics use distinct fields. Add `--runtime-config path/to/primary.json path/to/fallback.json` with the original snapshots under `eval/data` when generating release evidence. The report checks their exact digests against the shortlist and embeds the selected pair's snapshots when the release passes. `--enforce` returns a failure status until a passing pair in independent domains has supported, verified runtime configurations and meets the operating gates below.
+
+### Gemini 3.5 Transcribe
+
+The development profile sends shared VAD chunks as inline WAV with `store: false` through Interactions v1beta. Both arms use verbatim mode and the same English language hints. Plain recognition requests native word timestamps. Glossary recognition requests custom vocabulary and returns text because Google makes the two features mutually exclusive. The provider-side build identifier is unreported. Free-tier terms permit product improvement use. Use an approved synthetic input and an evaluation project whose billing and data terms permit the run. [Request and annotation schema](https://aistudio.google.com/docs/transcribe#configuration-reference) · [Interaction storage](https://aistudio.google.com/docs/interactions-overview#data-storage-retention) · [Pricing and data terms](https://aistudio.google.com/docs/models/gemini-3.5-transcribe#pricing)
+
+With the fixed-point decoder on `PATH`, capture the runtime and pass its digest to `infer --split dev`. Use an inventory that permits `gemini-3.5-transcribe` for each selected recording. The evaluator reads `GEMINI_API_KEY` from the environment or `.env.local`. The snapshot has no serving profile.
+
+```powershell
+$geminiRuntime = 'eval/data/asr-gemini-dev/runtime.json'
+uv run python -m vibechecker_eval.asr_runtime --candidate gemini-3.5-transcribe --output $geminiRuntime
+$geminiDigest = (Get-FileHash $geminiRuntime).Hash.ToLowerInvariant()
+uv run python -m vibechecker_eval.asr infer --split dev --candidate gemini-3.5-transcribe --domain google `
+  --artifact $geminiDigest --runtime-config $geminiRuntime --inventory eval/data/asr-gemini-dev/frozen.json `
+  --audio-root eval/data/asr-gemini-dev --output eval/data/asr-gemini-dev/results
+```
 
 ### Deepgram Nova-3
 

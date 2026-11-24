@@ -13,6 +13,7 @@ from vibechecker_media import asr
 from vibechecker_media.asr_runtime import MODELS, Settings, capture
 from vibechecker_media.azure_speech import AZURE_CANDIDATE, AzureLlmSpeech
 from vibechecker_media.deepgram import Nova3
+from vibechecker_media.gemini_transcribe import GEMINI_CANDIDATE, GeminiTranscribe
 from vibechecker_media.soniox import SonioxAsyncV6
 from vibechecker_media.speechmatics import SpeechmaticsEnhanced
 
@@ -41,6 +42,8 @@ def open_recognizer(
         )
     if name == "assemblyai-stt-3.7":
         return asr.AssemblyAsr(client, credentials("ASSEMBLYAI_API_KEY"))
+    if name == GEMINI_CANDIDATE:
+        return GeminiTranscribe(client, credentials("GEMINI_API_KEY"))
     if name == "nova-3":
         if not settings.zero_retention:
             raise asr.AsrError("unsupported_model_configuration")

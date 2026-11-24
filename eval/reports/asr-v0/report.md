@@ -6,7 +6,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 |---|---:|---:|---:|---|
 | scribe-v3 | — | — | — | Pending measurement |
 | assemblyai-stt-3.7 | — | — | — | Pending measurement |
-| gemini-3.5-transcribe | — | — | — | Pending measurement |
+| gemini-3.5-transcribe | — | — | — | Offline adapter verified. Live measurement pending. |
 | soniox-async-v6 | — | — | — | Pending measurement |
 | nova-3 | — | — | — | Pending measurement |
 | speechmatics-enhanced | — | — | — | Offline adapter verified. Live measurement and model revision pending. |
@@ -22,6 +22,8 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | whisper-large-v3 | 30.23% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
 
 Nova-3 now has a version-checked adapter in the evaluation runner and lecture worker. The public catalog confirmed the pinned English batch revision. Fixtures exercised both glossary arms and native word timings. The account credential could read its project and received HTTP 403 when checking credits, so the adapter has no live recognition measurements. [Configuration and reproduction](../../asr/README.md#deepgram-nova-3)
+
+Gemini 3.5 Transcribe's offline checks covered inline audio, stateless requests, native word times in the plain arm and custom vocabulary in the glossary arm. The fixed-point Linux decoder and evaluator processed one synthetic recording through two mock calls in each arm. The provider documents that vocabulary bias and word timing cannot be requested together. The evaluator limits this profile to development. No key was configured in the workstation environment or either local repository, and no audio was sent to Google. [Configuration and reproduction](../../asr/README.md#gemini-35-transcribe) · [Model limitations](https://aistudio.google.com/docs/models/gemini-3.5-transcribe#feature-support-and-limitations)
 
 The Soniox project catalog returned `stt-async-v6` on 24 November 2026. The project key received HTTP 403 when reading the organization balance. The evaluator used local fixtures to verify glossary requests, token timing, and deletion of both resources. No audio was uploaded to Soniox. [Configuration and reproduction](../../asr/README.md#soniox-async-v6)
 

@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_valid
 from . import asr, audio
 from .azure_speech import AZURE_CANDIDATE, AZURE_PROFILE, AZURE_REGION, AzureLlmSpeech
 from .deepgram import NOVA_3_REVISION, Nova3
+from .gemini_transcribe import GEMINI_CANDIDATE, GEMINI_PROFILE, GeminiTranscribe
 from .soniox import SONIOX_REVISION, SonioxAsyncV6
 from .speechmatics import SPEECHMATICS_PROFILE, SpeechmaticsEnhanced
 
@@ -29,6 +30,7 @@ def sha256(path: Path) -> str:
 MODELS = {
     "scribe-v3": asr.Scribe,
     "assemblyai-stt-3.7": asr.AssemblyAsr,
+    GEMINI_CANDIDATE: GeminiTranscribe,
     "nova-3": Nova3,
     "soniox-async-v6": SonioxAsyncV6,
     "speechmatics-enhanced": SpeechmaticsEnhanced,
@@ -57,12 +59,14 @@ _PACKAGES = {
     "parakeet-tdt-0.6b-v2": ("onnx-asr", "onnxruntime", "numpy"),
     "scribe-v3": ("httpx",),
     "assemblyai-stt-3.7": ("httpx",),
+    GEMINI_CANDIDATE: ("httpx",),
     "nova-3": ("httpx",),
     "soniox-async-v6": ("httpx",),
     "speechmatics-enhanced": ("httpx",),
     AZURE_CANDIDATE: ("httpx",),
 }
 _PROVIDER_REVISIONS = {
+    GEMINI_CANDIDATE: GEMINI_PROFILE,
     "nova-3": NOVA_3_REVISION,
     "soniox-async-v6": SONIOX_REVISION,
     "speechmatics-enhanced": SPEECHMATICS_PROFILE,
@@ -76,6 +80,7 @@ class Settings(BaseModel):
     candidate: Literal[
         "scribe-v3",
         "assemblyai-stt-3.7",
+        "gemini-3.5-transcribe",
         "nova-3",
         "soniox-async-v6",
         "speechmatics-enhanced",
