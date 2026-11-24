@@ -7,7 +7,6 @@ import os
 import tempfile
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
-from functools import partial
 from pathlib import Path
 from threading import Event, Thread
 
@@ -21,7 +20,7 @@ from .kokoro_narration import KOKORO_MODEL, KokoroNarration
 from .narration import ElevenLabsNarration, NarrationError, TimedSpeech
 from .queue import Id, QueueUnavailable
 from .study_backgrounds import load_backgrounds
-from .study_credentials import sign_study_video
+from .study_credentials import study_video_signer
 from .study_release import StudyRelease, read_study_release
 from .study_video import (
     Background,
@@ -282,11 +281,11 @@ def configured_study_worker() -> Iterator[StudyWorker]:
             key = base64.b64decode(os.environ["MEDIA_KEK"], validate=True)
             if len(key) != 32:
                 raise ValueError
-            sign = partial(
-                sign_study_video,
+            sign = study_video_signer(
                 key_pem=os.environ["STUDY_C2PA_KEY_PEM"].encode(),
                 cert_chain_pem=os.environ["STUDY_C2PA_CERT_CHAIN_PEM"],
                 timestamp_url=os.getenv("STUDY_C2PA_TIMESTAMP_URL") or None,
+                trust_anchors_pem=os.getenv("STUDY_C2PA_TRUST_ANCHORS_PEM") or None,
             )
             backgrounds = load_backgrounds(Path(os.environ["STUDY_BACKGROUND_CATALOG"]))
             if release.model == KOKORO_MODEL:

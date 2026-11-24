@@ -32,6 +32,8 @@ Each range covers one replay per candidate. The 12 successful outputs total 494.
 
 At these observed sizes, 1,000 retained standard exports would occupy 2.435–2.563 GB if their file sizes stay within the measured range. One full download of each would transfer the same number of bytes. Production storage and egress charges depend on retained volume, download frequency and the project's billing terms.
 
+A second network-isolated replay used a private test trust anchor and verified every embedded credential before upload. The 12 successful jobs rendered the same 494.434 video seconds. The signing stage, including the new verification, took 0.073–0.256 seconds per successful job. A render with an untrusted test chain consumed 5.204 worker seconds and saved no file. The missing-caption control also stopped before upload. Other local tests shared the host during the replay. These measurements leave production signing, timestamping, and worker charges open. [Credential verification measurements](render-credential-verification.json)
+
 ## Monthly allowances
 
 Measure draft and render workloads separately. For renders, record concurrency, successful video duration and total wall time across attempts. Sum recurring charges for every attempt, including retries and billable failures. Record the worker, storage, signing and download charges attributable to the workload and any allocated recurring fixed costs. Report introductory or promotional credits separately from recurring cost.

@@ -7,14 +7,12 @@ import json
 import resource
 import subprocess
 from datetime import UTC, datetime
-from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-import c2pa
 from vibechecker_eval.tts_dev import EvaluationError, read_bank, write_json
 from vibechecker_eval.tts_holdout import _read_shortlist
 from vibechecker_eval.tts_metrics import _read_observation
@@ -23,7 +21,7 @@ from vibechecker_eval.tts_roundtrip import read_comparison
 from vibechecker_media.envelope import seal_media
 from vibechecker_media.narration import TimedSpeech
 from vibechecker_media.study_backgrounds import load_backgrounds, prepare_backgrounds
-from vibechecker_media.study_credentials import sign_study_video
+from vibechecker_media.study_credentials import study_video_signer, verify_study_video
 from vibechecker_media.study_release import StudyRelease
 from vibechecker_media.study_video import Caption
 from vibechecker_media.study_worker import Claim, StudyWorker
@@ -140,7 +138,7 @@ def _cpu_seconds() -> float:
     return sum(item.ru_utime + item.ru_stime for item in usage)
 
 
-def _check_video(path: Path) -> None:
+def _check_video(path: Path, trust_anchors: str) -> None:
     metadata = json.loads(
         subprocess.check_output(
             [
@@ -160,18 +158,19 @@ def _check_video(path: Path) -> None:
     video = {"codec_name": "h264", "width": 1080, "height": 1920}
     if video not in metadata["streams"] or {"codec_name": "aac"} not in metadata["streams"]:
         raise EvaluationError("render did not match the expected video and audio formats")
-    with c2pa.Reader(path) as reader:
-        successes = {
-            row["code"] for row in reader.get_validation_results()["activeManifest"]["success"]
-        }
-        if (
-            not reader.is_embedded()
-            or not {"claimSignature.validated", "assertion.bmffHash.match"} <= successes
-        ):
-            raise EvaluationError("render signature or MP4 hash did not validate")
+    verify_study_video(path, trust_anchors_pem=trust_anchors)
 
 
-def _measure(model: str, storyboard: dict, replay: NarrationReplay, backgrounds, signer) -> dict:
+def _measure(
+    model: str,
+    storyboard: dict,
+    replay: NarrationReplay,
+    backgrounds,
+    signer,
+    trust_anchors: str,
+    *,
+    expected_error: str | None = None,
+) -> dict:
     request = json.dumps({"ownerId": OWNER, "jobId": JOB, "storyboard": storyboard}).encode()
     claim = Claim(
         message_id=1,
@@ -204,14 +203,19 @@ def _measure(model: str, storyboard: dict, replay: NarrationReplay, backgrounds,
             "output_ms": queue.result.get("duration"),
             "output_bytes": output.stat().st_size if output.is_file() else 0,
         }
-        if status == "finished" and tuple(queue.stage_times) == STAGES:
-            _check_video(output)
+        if expected_error is None:
+            if status != "finished" or tuple(queue.stage_times) != STAGES:
+                raise EvaluationError("worker did not complete the expected replay")
+            _check_video(output, trust_anchors)
         elif (
             status != "failed"
-            or queue.result.get("error") != "caption_timing_unavailable"
+            or queue.result.get("error") != expected_error
+            or "saving" in queue.stage_times
             or output.exists()
         ):
-            raise EvaluationError("worker did not complete the expected replay")
+            raise EvaluationError("worker did not stop before saving an invalid render")
+        else:
+            row["error"] = expected_error
         return row
 
 
@@ -219,11 +223,13 @@ def run(args) -> dict:
     identity, tracks = _replay_tracks(args.workspace, args.bank)
     shortlist = _read_shortlist(args.workspace)
     scripts = {row["id"]: row["text"] for row in read_bank(args.bank, "held_out")}
-    signer = partial(
-        sign_study_video,
-        key_pem=args.test_key.read_bytes(),
-        cert_chain_pem=args.test_cert.read_text(encoding="utf-8"),
-    )
+    trust_anchors = args.test_anchor.read_text(encoding="utf-8")
+    signing_material = {
+        "key_pem": args.test_key.read_bytes(),
+        "cert_chain_pem": args.test_cert.read_text(encoding="utf-8"),
+    }
+    signer = study_video_signer(**signing_material, trust_anchors_pem=trust_anchors)
+    untrusted_signer = study_video_signer(**signing_material)
     with TemporaryDirectory(prefix="study-bench-backgrounds-") as background_dir:
         backgrounds = load_backgrounds(prepare_backgrounds(Path(background_dir)))
         attempts = []
@@ -241,12 +247,28 @@ def run(args) -> dict:
             names = sorted(tracks)
             for model in names[index:] + names[:index]:
                 row = _measure(
-                    model, storyboard, NarrationReplay(tracks[model]), backgrounds, signer
+                    model,
+                    storyboard,
+                    NarrationReplay(tracks[model]),
+                    backgrounds,
+                    signer,
+                    trust_anchors,
                 )
-                if row["status"] != "finished":
-                    raise EvaluationError("a complete-caption trial failed")
                 attempts.append({"model": model, "workload": name, **row})
                 print(f"{name} {model}: {row['wall_seconds']} seconds", flush=True)
+            if name == "short":
+                untrusted = _measure(
+                    "kokoro-onnx-int8",
+                    storyboard,
+                    NarrationReplay(tracks["kokoro-onnx-int8"]),
+                    backgrounds,
+                    untrusted_signer,
+                    trust_anchors,
+                    expected_error="signing_failed",
+                )
+                print(
+                    f"untrusted credential control: {untrusted['wall_seconds']} seconds", flush=True
+                )
             if name == "standard":
                 model = "kokoro-onnx-int8"
                 incomplete = tracks[model].copy()
@@ -254,10 +276,14 @@ def run(args) -> dict:
                 complete = incomplete[last]
                 incomplete[last] = TimedSpeech(complete.audio, (), None, complete.format)
                 failure = _measure(
-                    model, storyboard, NarrationReplay(incomplete), backgrounds, signer
+                    model,
+                    storyboard,
+                    NarrationReplay(incomplete),
+                    backgrounds,
+                    signer,
+                    trust_anchors,
+                    expected_error="caption_timing_unavailable",
                 )
-                if failure["status"] != "failed":
-                    raise EvaluationError("missing-caption control was unexpectedly published")
                 print(f"missing-caption control: {failure['wall_seconds']} seconds", flush=True)
     return {
         "protocol": "RFC-008",
@@ -283,6 +309,7 @@ def run(args) -> dict:
         },
         "attempts": attempts,
         "missing_caption_control": failure,
+        "untrusted_credential_control": untrusted,
     }
 
 
@@ -292,6 +319,7 @@ def main() -> None:
     parser.add_argument("--bank", type=Path, required=True)
     parser.add_argument("--test-key", type=Path, required=True)
     parser.add_argument("--test-cert", type=Path, required=True)
+    parser.add_argument("--test-anchor", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():

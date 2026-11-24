@@ -104,16 +104,17 @@ The command rechecks the locked comparison and WAV hashes and verifies that the 
 
 ### Measure local render workload
 
-Run [study_render_bench.py](../../ops/media/study_render_bench.py) in the Linux render image with the repository's media and eval Python sources and PyYAML 6.0.3 available. Cap the container at two CPUs and 4 GiB. Mount the prepared comparison and the C2PA SDK test key and certificate read-only. Disable external networking for the benchmark.
+Run [study_render_bench.py](../../ops/media/study_render_bench.py) in the Linux render image with the repository's media and eval Python sources and PyYAML 6.0.3 available. Cap the container at two CPUs and 4 GiB. Mount the comparison, C2PA SDK test key and certificate chain, and the intended test CA certificate read-only. The intermediate CA at the end of the SDK's ES256 test chain can serve as the private anchor for this benchmark. Disable external networking. [SDK test fixtures](https://github.com/contentauth/c2pa-python/tree/v0.39.0/tests/fixtures)
 
 ```bash
 PYTHONPATH=services/media/src:eval/src python ops/media/study_render_bench.py \
   --workspace eval/data/tts-v0/held-out-study --bank eval/tts/scripts.json \
   --test-key /fixtures/es256_private.key --test-cert /fixtures/es256_certs.pem \
+  --test-anchor /fixtures/test-ca.pem \
   --output eval/data/tts-v0/local-render-replay.json
 ```
 
-The runner checks the original audio and captions against the locked comparison before replaying them. Each candidate renders one short, one standard and one long fixture. The worker uses its usual lease, encryption, composition and signing code with local queue and storage doubles. The report measures worker wall time, CPU time and output bytes. A missing-caption control measures how much work an unsuccessful attempt can consume. Use live billing and capacity measurements for the release `operations.json`. [CPU and storage measurements](../reports/tts-v0/cost.md#local-render-replay)
+The runner checks the original audio and captions against the locked comparison before replaying them. Each candidate renders one short, one standard and one long fixture. The worker uses its usual lease, encryption, composition and signing code with local queue and storage doubles. The report measures worker wall time, CPU time and output bytes. The missing-caption and untrusted-credential controls verify that both attempts fail before saving. Use live billing and capacity measurements for the release `operations.json`. [CPU and storage measurements](../reports/tts-v0/cost.md#local-render-replay)
 
 ## Held-out caption anchors
 
