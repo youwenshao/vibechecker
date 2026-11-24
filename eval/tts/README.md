@@ -70,6 +70,8 @@ uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval prepare
 
 Preparation verifies the complete locked set before publishing the review directory. It decodes and loudness-normalizes the audio once, then copies the same PCM files into the listening and caption kits. Share `review/listening/listener` with listeners and `review/captions/annotator` with time annotators. The latter contains opaque clip filenames and a prompt list. The candidate mapping, raw observations, estimated anchor timings and comparison hashes stay in the private workspace. The scorecard counts a missing or ambiguous native estimate as missing. Magpie, Qwen3 and VoxCPM2 need a declared aligner to add timing evidence.
 
+The four-arm comparison is prepared under ignored `eval/data/tts-v0/held-out-study`. Rotate its six forms across consented listeners and keep the accompanying WAVs next to the HTML files. The timing kit contains `prompts.json` and 48 WAVs. Keep the frozen workspace for scoring and assign participant codes separately from the review files. [Held-out synthesis measurements](../reports/tts-v0/report.md#held-out-synthesis-and-review-preparation--24-november-2026)
+
 Use the same rating scorer with `review/listening/private-map.json`, then run the caption scorer with `review/captions/clip-map.json` and `review/captions/estimates.csv`. The aggregates carry the shortlist and comparison hashes. The Phase 3 recognizer must be locked before measuring release round-trip recall. The verified WAVs for that run are in `review/playback`, with checksums in `review/observations.json`.
 
 ### Technical-term and number round trip

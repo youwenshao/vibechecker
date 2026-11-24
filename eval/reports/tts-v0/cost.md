@@ -12,6 +12,8 @@ The illustrations use published rates in USD and the normalized audio duration. 
 
 The local runs used an existing Intel Core Ultra 7 258V host with a four-CPU cap per container. They incurred zero vendor charges. Kokoro loaded once before its timed calls. Magpie, Qwen3 and VoxCPM2 started a new local process per script, including model load. The Qwen3 and VoxCPM2 runs overlapped on the same host and loaded their weights from Windows-mounted paths. Converting the elapsed times into recurring cost still requires steady-state concurrency, utilization, warm-start and billed worker or electricity measurements. [Latency observations](report.md)
 
+The held-out run submitted 1,482 characters per hosted arm. The REST responses reported 592 credits for Eleven v4 and 298 for Eleven Flash. The Turbo stream supplied no per-request credit count. All 36 hosted calls completed on their first attempt within the existing allowance. Kokoro synthesized the same scripts on the existing CPU host without network access. [Held-out observations](report.md#held-out-synthesis-and-review-preparation--24-november-2026)
+
 The quota calculation also needs storyboard generation and repair, billable narration failures and retries, forced alignment where required, CPU rendering and cold starts, credential signing, private storage and download egress. Use the [eligible voice](../../../docs/rfcs/008-narrated-study-videos.md) and representative workload measurements to set that budget.
 
 ## Monthly allowances

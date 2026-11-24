@@ -1,8 +1,23 @@
 # Narration evaluation · tts-v0
 
-**Release eligibility is closed.** Seven of the eleven configurations completed the development comparison. Held-out synthesis, student preference, human timing labels and the locked Phase 3 recognizer are pending. Production voice and quota remain unset. [RFC-008 protocol](../../../docs/rfcs/008-narrated-study-videos.md) · [All candidate configurations and access](candidates.md)
+**Release eligibility is closed.** Seven configurations completed development and four completed held-out synthesis. Student preference, human timing labels, the locked Phase 3 recognizer and recurring workload costs are pending. Production voice and quota remain unset. [RFC-008 protocol](../../../docs/rfcs/008-narrated-study-videos.md) · [Candidate status and frozen shortlist](candidates.md)
 
 The [frozen English script bank](../../tts/README.md) contains 12 development and 12 held-out scripts with accepted technical-term and number spellings.
+
+## Held-out synthesis and review preparation · 24 November 2026
+
+All 48 first attempts completed. Each of the four frozen configurations produced renderer-valid captions for its 12 scripts and ordered estimates for all 48 caption anchors. Timing accuracy requires comparison with independent human labels. The comparison digest is `10b970a4eebb14aa5d6ccd141ba05ea53ade4e66023d03bd686f8e5d5f0e436a`. [Verified synthesis aggregate](report.json) · [Held-out procedure](../../tts/README.md#held-out-synthesis-and-review)
+
+| Configuration | Narrated audio | Median synthesis | p95 synthesis | Synthesis seconds per narrated minute | Credits in responses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eleven v4 | 104.480 s | 2.453 s | 3.603 s | 17.47 | 592 |
+| Eleven v4 Turbo | 105.430 s | 1.481 s | 1.733 s | 10.31 | Unavailable |
+| Eleven Flash v2.5 | 97.526 s | 0.466 s | 0.860 s | 3.79 | 298 |
+| Kokoro INT8 | 101.373 s | 1.894 s | 2.333 s | 13.22 | Local CPU |
+
+The hosted arms submitted 1,482 authored characters each at concurrency one, using included credits with overages disabled. The responses provided no exact hosted model revision. Median time to first audio on Turbo was 0.604 s. Kokoro ran offline with the pinned two-thread serving runtime and a two-CPU container cap. Synthesis times cover first attempts through caption processing. The p95 is the maximum of 12 observations. Worker time and recurring cost per rendered video minute still need measurement. [Cost model](cost.md)
+
+Six blinded forms cover 72 script and candidate-pair combinations, with six appearances in each A/B position per matchup. The annotator kit holds 48 opaque WAVs and their anchor prompts. Every reviewer copy matched its normalized master. Chromium loaded all 144 listening WAV entries offline and exported a temporary test CSV. The study has received zero student ratings and zero human timing judgments. [Review kits and scoring](../../tts/README.md#held-out-synthesis-and-review)
 
 ## Development comparison · 24 November 2026
 
@@ -20,7 +35,7 @@ We synthesized each of the 12 original English development scripts per configura
 
 Each configuration processed one script at a time. The p95 is the nearest-rank observation, which is the maximum at this sample size. Turbo returned first audio in a median 0.592 seconds. Kokoro loaded once before its timed calls. Magpie, Qwen3 and VoxCPM2 included model load in each call. Qwen3 and VoxCPM2 overlapped in separate four-CPU containers on the same host and loaded weights from Windows-mounted paths. The timings cover synthesis on the short scripts under those observed conditions. [Aggregate data](report.json) · [Cost and scope](cost.md)
 
-All three ElevenLabs configurations passed the caption parser and aligned all 1,214 alphanumeric source characters across 12 scripts. The unsynchronized Turbo diagnostic returned 12 audio responses with zero native alignment frames. The synchronized run used the provider's alignment option and joined chunk-relative timings. Kokoro supplied 1,685 positive-duration phoneme timings and a zero-duration punctuation marker at the end of each script. The Magpie, Qwen3 and VoxCPM2 CLIs returned audio without native timings and need separate caption alignment. The held-out timing benchmark has 48 frozen phrases across 12 scripts. Human labels and held-out synthesis remain pending. [Voice provenance](voices.md) · [Turbo synchronization](https://elevenlabs.io/docs/eleven-api/guides/how-to/websockets/realtime-tdd) · [Timing measurement](../../tts/README.md#held-out-caption-anchors)
+All three ElevenLabs configurations passed the caption parser and aligned all 1,214 alphanumeric source characters across 12 scripts. The unsynchronized Turbo diagnostic returned 12 audio responses with zero native alignment frames. The synchronized run used the provider's alignment option and joined chunk-relative timings. Kokoro supplied 1,685 positive-duration phoneme timings and a zero-duration punctuation marker at the end of each script. The Magpie, Qwen3 and VoxCPM2 CLIs returned audio without native timings and need separate caption alignment. [Voice provenance](voices.md) · [Turbo synchronization](https://elevenlabs.io/docs/eleven-api/guides/how-to/websockets/realtime-tdd) · [Timing measurement](../../tts/README.md#held-out-caption-anchors)
 
 A local development replay verified the new preparation workflow with 12 Kokoro worker outputs and 12 archived Eleven v4 samples. Each model yielded 40 valid native intervals for the development phrases. The runner checked the normalized audio hashes and built one blind form with 12 comparisons. The study still needs consented ratings and independent timing labels. This replay used the local CPU and incurred no provider charges. [Held-out workflow and commands](../../tts/README.md#held-out-synthesis-and-review)
 
