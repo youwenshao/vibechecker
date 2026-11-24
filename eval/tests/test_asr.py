@@ -16,7 +16,7 @@ from vibechecker_eval.asr_data import (
     assign_splits,
     validate_splits,
 )
-from vibechecker_eval.asr_metrics import long_form, score, wer
+from vibechecker_eval.asr_metrics import long_form, reference_coverage, score, wer
 from vibechecker_eval.registry import sha256
 from vibechecker_media import asr as media_asr
 from vibechecker_media import asr_runtime as media_runtime
@@ -681,6 +681,67 @@ def test_silence_split_preserves_group_count_and_uses_feasible_duration():
         for row in assign_splits(
             list(reversed(public + [second_take, exposure])), development_exposures=(exposure,)
         )
+    }
+
+
+def long_recording(index, source, seconds, **options):
+    return recording(
+        index,
+        source=source,
+        kind="long",
+        accent=None,
+        seconds=seconds,
+        first_reference="first words",
+        last_reference="last words",
+        anchors=[{"text": "first", "start_ms": 10, "end_ms": 60}],
+        **options,
+    )
+
+
+def test_long_form_split_covers_both_sources_without_a_two_hour_recording():
+    rows = [
+        long_recording(1, "nptel", 3240.8526875),
+        long_recording(2, "earnings21", 4887.001875),
+        long_recording(3, "earnings21", 4709.376),
+    ]
+    result = assign_splits(rows)
+    assert {row.id for row in result if row.split == "test"} == {"record-1", "record-2"}
+    coverage = reference_coverage(result, validate_splits(result))
+    assert coverage["sufficient"]["long_form"]
+    assert not coverage["sufficient"]["two_hour_recording"]
+
+
+def test_long_form_split_uses_the_fewest_additional_unexposed_groups():
+    rows = [
+        long_recording(1, "nptel", 3240),
+        long_recording(2, "nptel", 3260, session="shared-technical-training"),
+        long_recording(3, "earnings21", 7200, session="shared-technical-training"),
+        long_recording(4, "earnings21", 4887),
+        long_recording(5, "apptek", 3680),
+        long_recording(6, "nptel", 7600),
+        recording(7, speaker="speaker-6", session="exposed-session"),
+        long_recording(8, "nptel", 7300, development_only=True),
+    ]
+    prior = recording(9, session="exposed-session", split="dev")
+    result = assign_splits(rows, development_exposures=(prior,))
+    assert {row.id for row in result if row.split == "test"} == {
+        "record-2",
+        "record-3",
+        "record-5",
+    }
+    assert {row.id for row in result if row.development_only} == {
+        "record-6",
+        "record-7",
+        "record-8",
+    }
+    groups = validate_splits(result)
+    assert groups["record-2"] == groups["record-3"]
+    coverage = reference_coverage(result, groups)
+    assert coverage["sufficient"]["long_form"]
+    assert coverage["long_form"]["two_hour_recordings"] == 1
+    assert {row.id: row.split for row in result} == {
+        row.id: row.split
+        for row in assign_splits(list(reversed(rows)), development_exposures=(prior,))
     }
 
 

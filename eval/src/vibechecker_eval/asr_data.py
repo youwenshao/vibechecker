@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -14,6 +15,7 @@ from pydantic import (
     field_serializer,
     model_validator,
 )
+from vibechecker_media.text import normalized_words
 
 from .registry import sha256
 
@@ -255,6 +257,41 @@ def _cover_silence(members: list[int], splits: dict[int, Split], seconds: Counte
             return
 
 
+def _cover_long_form(
+    members: list[int], grouped: dict[int, list[Recording]], splits: dict[int, Split]
+) -> None:
+    """Add the fewest eligible groups that cover the available long-form evidence."""
+    evidence = defaultdict(set)
+    for group in members:
+        for row in grouped[group]:
+            if row.kind != "long" or not (
+                normalized_words(row.first_reference) and normalized_words(row.last_reference)
+            ):
+                continue
+            if row.source in LONG_FORM_SOURCES:
+                evidence[group].add(row.source)
+            if row.seconds >= TWO_HOUR_SECONDS:
+                evidence[group].add("two-hour")
+
+    covered = set().union(
+        *(labels for group, labels in evidence.items() if splits[group] == "test")
+    )
+    representatives = {}
+    for group, labels in evidence.items():
+        missing = frozenset(labels - covered)
+        if missing:
+            representatives.setdefault(missing, group)
+
+    target = set().union(*representatives)
+    # There are at most seven distinct combinations of the three requirements.
+    for count in range(1, len(target) + 1):
+        for choice in combinations(representatives, count):
+            if set().union(*choice) == target:
+                for labels in choice:
+                    splits[representatives[labels]] = "test"
+                return
+
+
 def assign_splits(
     rows: list[Recording], *, development_exposures: tuple[Recording, ...] = ()
 ) -> list[Recording]:
@@ -283,7 +320,8 @@ def assign_splits(
             stratum = min(counts, key=lambda key: (-counts[key], key))
             strata[stratum].append(group)
     rng = random.Random(SEED)
-    for _, members in sorted(strata.items()):
+    seeded_strata = [members for _, members in sorted(strata.items())]
+    for members in seeded_strata:
         rng.shuffle(members)
         cutoff = max(1, round(len(members) * 0.3)) if len(members) > 1 else 0
         for index, group in enumerate(members):
@@ -293,6 +331,7 @@ def assign_splits(
         if row.kind == "silence":
             silence_seconds[groups[row.id]] += row.seconds
     _cover_silence(strata.get("silence", []), splits, silence_seconds)
+    _cover_long_form([group for members in seeded_strata for group in members], grouped, splits)
     return [
         row.model_copy(
             update={"split": splits[groups[row.id]], "development_only": groups[row.id] in exposed}
