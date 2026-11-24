@@ -1,0 +1,61 @@
+{
+  "source": "Iuda/sescape-library",
+  "revision": "82d5b9052846efd60fbb0c869e9905839d5ed6d4",
+  "catalog_sha256": "c203f83985ca943ef0082c520b49d033e1c0ccbd8b80c2fe38be6a3d651d4d89",
+  "codec": "aac",
+  "sample_rate_hz": 44100,
+  "channels": 2,
+  "review_manifest_sha256": "d007a664ed08e61065ea0c84402ec6d939e20238f24c2ff813a8d5cb6b47c66d",
+  "candidate_seconds": 850.5799999999999,
+  "human_reviewed_seconds": 0,
+  "recordings": [
+    {
+      "id": "466123",
+      "source_page": "https://freesound.org/people/franciscopcoutinho/sounds/466123/",
+      "uploader": "franciscopcoutinho",
+      "licence": "CC0-1.0",
+      "room": "bedroom at night",
+      "preview_url": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/82d5b9052846efd60fbb0c869e9905839d5ed6d4/previews/freesound-originals/cd/core_cc0/466123.m4a",
+      "audio_bytes": 1841388,
+      "audio_sha256": "baf57c0276427c221a8db2dcd318e0141dfb11ea265c1d36ef145acf2fc9b188",
+      "catalog_seconds": 180.4,
+      "preview_seconds": 180.352993
+    },
+    {
+      "id": "513568",
+      "source_page": "https://freesound.org/people/vovere/sounds/513568/",
+      "uploader": "vovere",
+      "licence": "CC0-1.0",
+      "room": "windowless kitchen",
+      "preview_url": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/82d5b9052846efd60fbb0c869e9905839d5ed6d4/previews/freesound-originals/a9/core_cc0/513568.m4a",
+      "audio_bytes": 1895862,
+      "audio_sha256": "6cb41e26b96e0c06cfdf1a44de65425be918b36365cd5e4fbc8e53a7c2c13d22",
+      "catalog_seconds": 185.7,
+      "preview_seconds": 185.666009
+    },
+    {
+      "id": "708021",
+      "source_page": "https://freesound.org/people/Soup_UnderScore/sounds/708021/",
+      "uploader": "Soup_UnderScore",
+      "licence": "CC0-1.0",
+      "room": "empty office",
+      "preview_url": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/82d5b9052846efd60fbb0c869e9905839d5ed6d4/previews/freesound-originals/86/core_cc0/708021.m4a",
+      "audio_bytes": 1306781,
+      "audio_sha256": "d2ac8a9998a2836b167afd513a64c16a04b646c3662b0fb3b395462d2ecf930c",
+      "catalog_seconds": 128.0,
+      "preview_seconds": 128.0
+    },
+    {
+      "id": "780515",
+      "source_page": "https://freesound.org/people/pryanic/sounds/780515/",
+      "uploader": "pryanic",
+      "licence": "CC0-1.0",
+      "room": "empty home kitchen",
+      "preview_url": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/82d5b9052846efd60fbb0c869e9905839d5ed6d4/previews/freesound-originals/34/core_cc0/780515.m4a",
+      "audio_bytes": 3644366,
+      "audio_sha256": "fa53d31b7b1544a89545aeee41559ce567960b2bc6e5685e0f0aca22f9e46ac5",
+      "catalog_seconds": 356.6,
+      "preview_seconds": 356.560998
+    }
+  ]
+}

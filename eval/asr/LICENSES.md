@@ -49,6 +49,10 @@ Brno University of Technology publishes the BUT ReverbDB room-background recordi
 
 The VOiCES authors report one hour of background recording after each session, including sessions with no distractor playback, under CC BY 4.0. Its separately listed `recording_data.tar.gz` contains two metadata CSVs. A 128 MiB prefix of the larger devkit exposed room-response captures and the start of a room-four television recording. The ambient-only WAVs remain in the larger archive. [Publisher directory layout](https://iqtlabs.github.io/voices/Lab41-SRI-VOiCES_README/) · [Archive and license](https://registry.opendata.aws/lab41-sri-voices/)
 
+### Additional rooms from the Sescape catalog
+
+The pinned Sescape catalog led to four recorded environments with CC0 grants on their original upload pages. The four verified Hub objects are AAC browsing editions totaling 850.58 seconds. Their provenance covers a bedroom, two different kitchens and an empty office. One additional catalog match was excluded because its uploader reports voices in the recording. The four browsing files are staged for listening. Scoring still needs reviewed source audio, explicit split membership and the frozen duration check. [Pinned catalog](https://huggingface.co/datasets/Iuda/sescape-library/tree/82d5b9052846efd60fbb0c869e9905839d5ed6d4) · [Object hashes and original sources](../reports/asr-v0/sescape-room-tone-review.json) · [Excluded recording](https://freesound.org/people/felix.blume/sounds/639332/)
+
 ## AppTek coverage audit
 
 On 24 November 2026, all five accent metadata files were loaded from the pinned diarization release. Linking both speakers in each call and connecting calls with a reused speaker ID yielded these counts before audio download. The coverage projection applies the RFC-007 seed and split after assigning groups linked to either prior AppTek run to development. Every slice needs at least eight groups, even when it has enough words.
