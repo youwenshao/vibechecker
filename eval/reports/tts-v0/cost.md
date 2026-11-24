@@ -16,6 +16,22 @@ The held-out run submitted 1,482 characters per hosted arm. The REST responses r
 
 The quota calculation also needs storyboard generation and repair, billable narration failures and retries, forced alignment where required, CPU rendering and cold starts, credential signing, private storage and download egress. Use the [eligible voice](../../../docs/rfcs/008-narrated-study-videos.md) and representative workload measurements to set that budget.
 
+## Local render replay
+
+The 24 November 2026 batch replays checksum-verified original narration and captions from the four held-out candidates. It runs the encrypted-job worker, Manim, FFmpeg and C2PA signing on the same Intel Core Ultra 7 258V host, capped at two CPUs and 4 GiB with one job in flight. The three fixtures span one, three and six scenes and cover all nine visual primitives. Queue and storage operations run against local doubles. Video signatures and asset hashes are checked after timing. [Reproduction](../../tts/README.md#measure-local-render-workload)
+
+Modal listed CPU at $0.0000131 per physical core-second and memory at $0.00000222 per GiB-second on 24 November 2026. Applying the configured request of two cores and 4 GiB to local worker wall time gives an active-compute illustration at $0.00003508 per second. Modal bills the higher of requested and actual resource use and includes startup and container scale-down time. The illustration covers the render worker's active CPU and memory component. Live hosted synthesis, queue and upload latency, startup, idle retention, usage charges and billed failure rates remain separate inputs. [Modal price list](https://modal.com/pricing) · [Resource billing](https://modal.com/docs/guide/resources)
+
+| Fixture | Output length (s) | Worker wall time (s) | CPU time (s) | Output (MB) | Active compute at median wall time (USD) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Short, one scene | 8.934–9.900 | 3.825–5.955 | 7.322–9.928 | 0.713–0.934 | $0.000144 |
+| Standard, three scenes | 30.000 | 13.314–13.429 | 25.211–25.433 | 2.435–2.563 | $0.000469 |
+| Long, six scenes | 84.000 | 35.952–36.330 | 70.296–71.101 | 6.350–6.670 | $0.001268 |
+
+Each range covers one replay per candidate. The 12 successful outputs total 494.434 seconds and 39,266,689 bytes. The missing-caption control stopped during animation after 3.161 seconds of wall time and 5.519 seconds of CPU time, with no upload. Counting that attempt, the batch used 219.249 worker seconds, or 26.6 worker seconds per rendered minute. At the illustrated rates, that is about $0.00093 of active compute per rendered minute for this batch. [Raw measurements](render-replay.json)
+
+At these observed sizes, 1,000 retained standard exports would occupy 2.435–2.563 GB if their file sizes stay within the measured range. One full download of each would transfer the same number of bytes. Production storage and egress charges depend on retained volume, download frequency and the project's billing terms.
+
 ## Monthly allowances
 
 Measure draft and render workloads separately. For renders, record concurrency, successful video duration and total wall time across attempts. Sum recurring charges for every attempt, including retries and billable failures. Record the worker, storage, signing and download charges attributable to the workload and any allocated recurring fixed costs. Report introductory or promotional credits separately from recurring cost.

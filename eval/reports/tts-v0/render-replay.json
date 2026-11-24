@@ -1,0 +1,239 @@
+{
+  "protocol": "RFC-008",
+  "measurement": "local_render_replay",
+  "date": "2026-11-24",
+  "shortlist_sha256": "536b9ffd719a14ebffcde48415f9507a5396241814f89e07820f13b1ce56621c",
+  "comparison_sha256": "10b970a4eebb14aa5d6ccd141ba05ea53ade4e66023d03bd686f8e5d5f0e436a",
+  "concurrency": 1,
+  "container_cpu_limit": "200000 100000",
+  "versions": {
+    "manim": "0.22.1",
+    "c2pa-python": "0.39.0",
+    "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+  },
+  "configuration_sha256": {
+    "eleven_flash_v2_5": "bcda4741a7e475cfed24dc6b0467a085a19b549badb8ea09b401e6f10404aaae",
+    "eleven_v4": "df8b905a22eee9e523db48766067ce5fb7de630085358686520b50f67e2dcbc2",
+    "eleven_v4_turbo": "cd2987863479e707c5ace4de41462e4f90838f3513f422a930a672294732ee62",
+    "kokoro-onnx-int8": "88601847e4b0941ecc0b86b9f19223bb81711656dd5d9bfb971d3007d6fcad1a"
+  },
+  "workloads": {
+    "short": {
+      "scenes": 1,
+      "planned_seconds": 6
+    },
+    "standard": {
+      "scenes": 3,
+      "planned_seconds": 30
+    },
+    "long": {
+      "scenes": 6,
+      "planned_seconds": 84
+    }
+  },
+  "attempts": [
+    {
+      "model": "eleven_flash_v2_5",
+      "workload": "short",
+      "status": "finished",
+      "wall_seconds": 5.955,
+      "cpu_seconds": 9.928,
+      "stage_wall_seconds": {
+        "narrating": 1.595,
+        "animating": 1.525,
+        "composing": 2.756,
+        "signing": 0.077,
+        "saving": 0.001
+      },
+      "output_ms": 9800,
+      "output_bytes": 800137
+    },
+    {
+      "model": "eleven_v4",
+      "workload": "short",
+      "status": "finished",
+      "wall_seconds": 4.029,
+      "cpu_seconds": 7.722,
+      "stage_wall_seconds": {
+        "narrating": 0.045,
+        "animating": 1.251,
+        "composing": 2.675,
+        "signing": 0.057,
+        "saving": 0.001
+      },
+      "output_ms": 9800,
+      "output_bytes": 798346
+    },
+    {
+      "model": "eleven_v4_turbo",
+      "workload": "short",
+      "status": "finished",
+      "wall_seconds": 4.206,
+      "cpu_seconds": 8.077,
+      "stage_wall_seconds": {
+        "narrating": 0.043,
+        "animating": 1.268,
+        "composing": 2.837,
+        "signing": 0.056,
+        "saving": 0.001
+      },
+      "output_ms": 9900,
+      "output_bytes": 934003
+    },
+    {
+      "model": "kokoro-onnx-int8",
+      "workload": "short",
+      "status": "finished",
+      "wall_seconds": 3.825,
+      "cpu_seconds": 7.322,
+      "stage_wall_seconds": {
+        "narrating": 0.049,
+        "animating": 1.126,
+        "composing": 2.59,
+        "signing": 0.059,
+        "saving": 0.001
+      },
+      "output_ms": 8934,
+      "output_bytes": 712895
+    },
+    {
+      "model": "eleven_v4",
+      "workload": "standard",
+      "status": "finished",
+      "wall_seconds": 13.38,
+      "cpu_seconds": 25.349,
+      "stage_wall_seconds": {
+        "narrating": 0.132,
+        "animating": 4.436,
+        "composing": 8.749,
+        "signing": 0.06,
+        "saving": 0.001
+      },
+      "output_ms": 30000,
+      "output_bytes": 2562802
+    },
+    {
+      "model": "eleven_v4_turbo",
+      "workload": "standard",
+      "status": "finished",
+      "wall_seconds": 13.314,
+      "cpu_seconds": 25.211,
+      "stage_wall_seconds": {
+        "narrating": 0.137,
+        "animating": 4.495,
+        "composing": 8.62,
+        "signing": 0.06,
+        "saving": 0.001
+      },
+      "output_ms": 30000,
+      "output_bytes": 2436988
+    },
+    {
+      "model": "kokoro-onnx-int8",
+      "workload": "standard",
+      "status": "finished",
+      "wall_seconds": 13.429,
+      "cpu_seconds": 25.433,
+      "stage_wall_seconds": {
+        "narrating": 0.143,
+        "animating": 4.415,
+        "composing": 8.812,
+        "signing": 0.058,
+        "saving": 0.001
+      },
+      "output_ms": 30000,
+      "output_bytes": 2441198
+    },
+    {
+      "model": "eleven_flash_v2_5",
+      "workload": "standard",
+      "status": "finished",
+      "wall_seconds": 13.363,
+      "cpu_seconds": 25.348,
+      "stage_wall_seconds": {
+        "narrating": 0.136,
+        "animating": 4.438,
+        "composing": 8.728,
+        "signing": 0.058,
+        "saving": 0.001
+      },
+      "output_ms": 30000,
+      "output_bytes": 2435476
+    },
+    {
+      "model": "eleven_v4_turbo",
+      "workload": "long",
+      "status": "finished",
+      "wall_seconds": 36.33,
+      "cpu_seconds": 70.985,
+      "stage_wall_seconds": {
+        "narrating": 0.269,
+        "animating": 11.074,
+        "composing": 24.905,
+        "signing": 0.077,
+        "saving": 0.003
+      },
+      "output_ms": 84000,
+      "output_bytes": 6524652
+    },
+    {
+      "model": "kokoro-onnx-int8",
+      "workload": "long",
+      "status": "finished",
+      "wall_seconds": 35.952,
+      "cpu_seconds": 70.296,
+      "stage_wall_seconds": {
+        "narrating": 0.289,
+        "animating": 10.741,
+        "composing": 24.852,
+        "signing": 0.066,
+        "saving": 0.003
+      },
+      "output_ms": 84000,
+      "output_bytes": 6670372
+    },
+    {
+      "model": "eleven_flash_v2_5",
+      "workload": "long",
+      "status": "finished",
+      "wall_seconds": 35.987,
+      "cpu_seconds": 70.388,
+      "stage_wall_seconds": {
+        "narrating": 0.269,
+        "animating": 10.846,
+        "composing": 24.798,
+        "signing": 0.07,
+        "saving": 0.003
+      },
+      "output_ms": 84000,
+      "output_bytes": 6350129
+    },
+    {
+      "model": "eleven_v4",
+      "workload": "long",
+      "status": "finished",
+      "wall_seconds": 36.318,
+      "cpu_seconds": 71.101,
+      "stage_wall_seconds": {
+        "narrating": 0.267,
+        "animating": 11.179,
+        "composing": 24.8,
+        "signing": 0.068,
+        "saving": 0.003
+      },
+      "output_ms": 84000,
+      "output_bytes": 6599691
+    }
+  ],
+  "missing_caption_control": {
+    "status": "failed",
+    "wall_seconds": 3.161,
+    "cpu_seconds": 5.519,
+    "stage_wall_seconds": {
+      "narrating": 0.145,
+      "animating": 3.015
+    },
+    "output_ms": null,
+    "output_bytes": 0
+  }
+}

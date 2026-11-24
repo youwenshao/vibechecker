@@ -102,6 +102,19 @@ uv run python -m vibechecker_eval.tts_release_report --workspace $studyEval --as
 
 The command rechecks the locked comparison and WAV hashes and verifies that the scorers used the prepared listening map, caption map and caption estimates. It records the evidence digests and candidate eligibility. With `--enforce`, an ineligible report exits with status 1 and has no selected voice or quotas. Invalid or mismatched evidence exits with status 2. A passing report carries the exact Phase 3 release and runtime identity required by study admission.
 
+### Measure local render workload
+
+Run [study_render_bench.py](../../ops/media/study_render_bench.py) in the Linux render image with the repository's media and eval Python sources and PyYAML 6.0.3 available. Cap the container at two CPUs and 4 GiB. Mount the prepared comparison and the C2PA SDK test key and certificate read-only. Disable external networking for the benchmark.
+
+```bash
+PYTHONPATH=services/media/src:eval/src python ops/media/study_render_bench.py \
+  --workspace eval/data/tts-v0/held-out-study --bank eval/tts/scripts.json \
+  --test-key /fixtures/es256_private.key --test-cert /fixtures/es256_certs.pem \
+  --output eval/data/tts-v0/local-render-replay.json
+```
+
+The runner checks the original audio and captions against the locked comparison before replaying them. Each candidate renders one short, one standard and one long fixture. The worker uses its usual lease, encryption, composition and signing code with local queue and storage doubles. The report measures worker wall time, CPU time and output bytes. A missing-caption control measures how much work an unsuccessful attempt can consume. Use live billing and capacity measurements for the release `operations.json`. [CPU and storage measurements](../reports/tts-v0/cost.md#local-render-replay)
+
 ## Held-out caption anchors
 
 [held-out-anchors.json](held-out-anchors.json) freezes four ordered phrases on each of the 12 held-out scripts, including technical terms and spoken numbers. It was frozen before any held-out samples were synthesized. Its UTF-8 SHA-256 with LF line endings is `1b5ff8ef5dcdca5645f1123f333e51d140eacfb5124caf244d6d5a03858e6569`.
