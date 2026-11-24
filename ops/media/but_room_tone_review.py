@@ -148,7 +148,7 @@ def stage(prefix: Path, output: Path) -> dict:
     return summary
 
 
-def reviewed_recordings(sheet: Path, audio_root: Path) -> list[Recording]:
+def read_pinned_review(sheet: Path, expected_sha256: str) -> list[dict]:
     review = json.loads(sheet.read_bytes())
     if not isinstance(review, dict) or not isinstance(review.get("recordings"), list):
         raise TypeError("invalid listening sheet")
@@ -162,20 +162,24 @@ def reviewed_recordings(sheet: Path, audio_root: Path) -> list[Recording]:
     canonical = json.dumps(
         baseline, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
     ).encode("utf-8")
-    if hash_bytes(canonical).hexdigest() != REVIEW_CONTENT_SHA256:
+    if hash_bytes(canonical).hexdigest() != expected_sha256:
         raise ValueError("the listening sheet differs from the pinned review outside the decisions")
+    return rows
 
+
+def approved_rows(rows: list[dict]):
+    for row in rows:
+        if row.get("room_tone_confirmed") is True and row.get("contains_speech_or_music") is False:
+            reviewer = row.get("reviewer")
+            if not isinstance(reviewer, str) or not reviewer.strip():
+                raise ValueError("a confirmed clip is missing its reviewer")
+            yield row
+
+
+def reviewed_recordings(sheet: Path, audio_root: Path) -> list[Recording]:
     recordings = []
     room = f"but-reverbdb-{ROOM.lower()}"
-    for row in rows:
-        if (
-            row.get("room_tone_confirmed") is not True
-            or row.get("contains_speech_or_music") is not False
-        ):
-            continue
-        reviewer = row.get("reviewer")
-        if not isinstance(reviewer, str) or not reviewer.strip():
-            raise ValueError("a confirmed clip is missing its reviewer")
+    for row in approved_rows(read_pinned_review(sheet, REVIEW_CONTENT_SHA256)):
         filename = Path(row["audio"])
         path = (sheet.parent / filename).resolve()
         recording = Recording(

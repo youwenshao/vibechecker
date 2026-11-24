@@ -40,6 +40,10 @@ Recorded before held-out inference. Admit the pinned BUT ReverbDB room tone clip
 
 Record a curator-reviewed grant for each prospective recording before freezing the comparison. Bind the exact audio, human-verified reference, approved processors and validity dates to the frozen inventory. Recheck the current private consent register before using any prospective audio or predictions. Removing a grant, changing its scope or passing its last approved date prevents the cohort from being scored again. The report publishes only the date the cohort finished acquisition as consent metadata. [Intake and withdrawal procedure](../../eval/asr/README.md#prospective-lecture-intake)
 
+### Revision 4 · Additional indoor room tone
+
+Screen DEMAND's DKITCHEN, DLIVING, DWASHING and OOFFICE recordings using channel 01 of the publisher's 16 kHz edition. Review fixed one-minute windows from the first 300 seconds of each original. Admit only the windows a human reviewer confirms contain room background without speech or music. Link every window from the same environment in one group and apply the existing seeded split to the combined eligible inventory. Keep this intake local until the intended processor's use is approved. [Publisher methods and license](https://zenodo.org/records/1227121/files/DEMAND.pdf?download=1) · [Intake procedure](../../eval/asr/README.md#demand-indoor-room-tone-review)
+
 ## Metrics and release gates
 
 The local glossary diagnostic uses six authored technical passages and six topical foils. It renders every script with the same two eSpeak NG voice presets. Each passage contains all five supplied terms once and its foil contains none. Supply the same glossary to both scripts in the biased arm. Freeze the generated audio and inventory before decoding. Report exact term recall, extra term matches and raw WER for both arms. These synthetic recordings stay in development and use no hosted processors.

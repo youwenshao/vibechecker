@@ -423,6 +423,23 @@ uv run python -m ops.media.but_room_tone_review --admit-reviewed `
   eval/data/asr-but-reverb-review/room-tone/review.json eval/data/asr-but-reverb-review/inventory.json
 ```
 
+Generate an offline listening page beside the staged sheet. Open `listen.html` locally, listen to each recording and save the downloaded JSON beside the original sheet. Pass the downloaded file to `--admit-reviewed`. To continue a saved review, generate a page from its JSON with `--output` pointing to a fresh HTML filename in the same directory.
+
+```powershell
+uv run python -m ops.media.room_tone_listen eval/data/asr-but-reverb-review/room-tone/review.json
+```
+
+## DEMAND indoor room tone review
+
+Download `DKITCHEN_16k.zip`, `DLIVING_16k.zip`, `DWASHING_16k.zip` and `OOFFICE_16k.zip` from the publisher and save them under `eval/data/asr-corpora/demand`. The stage verifies the archive checksums and prepares exactly five one-minute clips per environment from channel 01 with no level changes. Use the listening page as above and export from the saved sheet. Only approved clips enter the inventory. Use `eval/data` as the audio root and merge reviewed inventories before freezing. Check the real test split for at least 20 minutes of accepted silence. [Publisher downloads](https://zenodo.org/records/1227121) · [Protocol revision](../../docs/rfcs/007-speech-recognition.md#revision-4--additional-indoor-room-tone)
+
+```powershell
+uv run python -m ops.media.demand_room_tone_review eval/data/asr-corpora/demand eval/data/asr-demand-room-tone-review
+uv run python -m ops.media.room_tone_listen eval/data/asr-demand-room-tone-review/review.json
+uv run python -m ops.media.demand_room_tone_review --admit-reviewed `
+  eval/data/asr-demand-room-tone-review/room-tone-reviewed.json eval/data/asr-demand-room-tone-review/inventory.json
+```
+
 ## Whisper large-v3 on Apple Metal
 
 On Apple Silicon, install FFmpeg and download `config.json` and `weights.npz` at the revision in the configuration. The script verifies both asset hashes and the original AppTek inventory or court Opus hash. It uses the lecture worker's decoder and VAD, greedy English recognition, FP16 and native word timestamps. Keep the model and inputs in ignored directories. [Pinned configuration](whisper-mlx.json) · [MLX Whisper implementation](https://github.com/ml-explore/mlx-examples/tree/main/whisper)

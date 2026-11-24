@@ -68,6 +68,8 @@ The room-tone export binds listening decisions to the pinned review and WAV hash
 
 Source review added four CC0 browsing files from the pinned Sescape catalog across 14.18 minutes. They are staged privately for listening. `pnpm verify` passed, Python passed 225 tests with one skip, and M6 Metal passed 35 engine tests. Playwright passed all 22 tests with one worker after a two-worker run hit a timeout and a canceled download. [Source evidence](../../eval/reports/asr-v0/sescape-room-tone-review.json)
 
+The DEMAND intake verified the four publisher archives and staged 20 one-minute clips from four independent indoor environments. Repeating the intake reproduced the same review manifest. Chromium loaded and played all 46 clips across the DEMAND and BUT ReverbDB listening pages. Saved test decisions round-tripped through the admission tools, and the actual sheets still have zero human decisions. A silence-only dry run assuming every clip in those two sources passed listening put 10 minutes in test under the current seed. The minimum is 20 minutes in the actual frozen test split. [Aggregate intake and split probe](../../eval/reports/asr-v0/demand-room-tone-review.json)
+
 The pinned Nemotron IQ4_NL CPU checkpoint passed checksum verification. NeMo-Speech.cpp was killed after hitting the isolated container's 11 GiB memory limit. The synthetic preflight produced no transcript or timing result and incurred no hosted charges. [CPU observation](../../eval/reports/asr-v0/nemotron-gguf-cpu-preflight.json)
 
 ## Backend rollout prerequisites

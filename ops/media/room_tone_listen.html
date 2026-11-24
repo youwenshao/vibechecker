@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room tone listening review</title>
+<style>
+  :root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; }
+  body { margin: 2rem auto; max-width: 38rem; padding: 0 1rem; }
+  audio, input, select { display: block; width: 100%; box-sizing: border-box; }
+  input, select, button { font: inherit; padding: .45rem; }
+  audio, label, button { margin-top: .8rem; }
+  label { display: block; }
+  fieldset { margin: 1rem 0; }
+  nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+  [role="status"] { min-height: 1.55em; }
+</style>
+<main>
+  <h1>Room tone listening review</h1>
+  <p>Listen to the entire recording. Keep a clip only if it contains room background with no speech or music. Leave uncertain clips pending.</p>
+  <label>Reviewer ID <input id="reviewer" autocomplete="off" maxlength="80"></label>
+  <label>Recording <select id="recording"></select></label>
+  <audio id="audio" controls preload="metadata"></audio>
+  <fieldset>
+    <legend>Decision</legend>
+    <button id="keep" type="button">Keep room tone</button>
+    <button id="speech" type="button">Exclude speech or music</button>
+    <button id="other" type="button">Exclude other sound</button>
+    <button id="pending" type="button">Mark pending</button>
+  </fieldset>
+  <nav aria-label="Review actions">
+    <button id="advance" type="button">Next pending</button>
+    <button id="save" type="button">Download review JSON</button>
+  </nav>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script id="payload" type="application/json">__ROOM_TONE_REVIEW__</script>
+<script>
+  const { review, urls } = JSON.parse(document.querySelector('#payload').textContent);
+  const rows = review.recordings;
+  const recording = document.querySelector('#recording');
+  const player = document.querySelector('#audio');
+  const reviewer = document.querySelector('#reviewer');
+  const status = document.querySelector('#status');
+
+  function decision(row) {
+    if (row.contains_speech_or_music === true) return 'Excluded for speech or music';
+    if (row.room_tone_confirmed === true && row.contains_speech_or_music === false) return 'Kept';
+    if (row.room_tone_confirmed === false) return 'Excluded for other sound';
+    return 'Pending';
+  }
+
+  function refresh() {
+    for (const [index, row] of rows.entries()) {
+      recording.options[index].textContent = `${index + 1} of ${rows.length} · ${decision(row)}`;
+    }
+    const reviewed = rows.filter(row => decision(row) !== 'Pending').length;
+    status.textContent = `${reviewed} of ${rows.length} recordings reviewed.`;
+  }
+
+  function select(index) {
+    recording.selectedIndex = index;
+    player.src = urls[index];
+    refresh();
+  }
+
+  function record(confirmed, hasSpeechOrMusic) {
+    const id = reviewer.value.trim();
+    if (confirmed !== null && !id) {
+      status.textContent = 'Enter your reviewer ID before marking a decision.';
+      reviewer.focus();
+      return;
+    }
+    const row = rows[recording.selectedIndex];
+    row.room_tone_confirmed = confirmed;
+    row.contains_speech_or_music = hasSpeechOrMusic;
+    row.reviewer = confirmed === null ? null : id;
+    refresh();
+  }
+
+  for (const row of rows) recording.add(new Option());
+  recording.addEventListener('change', () => select(recording.selectedIndex));
+  document.querySelector('#keep').onclick = () => record(true, false);
+  document.querySelector('#speech').onclick = () => record(false, true);
+  document.querySelector('#other').onclick = () => record(false, null);
+  document.querySelector('#pending').onclick = () => record(null, null);
+  document.querySelector('#advance').onclick = () => {
+    const start = recording.selectedIndex;
+    for (let step = 1; step <= rows.length; step++) {
+      const index = (start + step) % rows.length;
+      if (decision(rows[index]) === 'Pending') {
+        select(index);
+        return;
+      }
+    }
+    status.textContent = 'Every recording has a decision.';
+  };
+  document.querySelector('#save').onclick = () => {
+    const blob = new Blob([JSON.stringify(review, null, 2) + '\n'], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'room-tone-reviewed.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  select(0);
+</script>
+</html>
