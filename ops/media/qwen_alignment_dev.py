@@ -96,7 +96,7 @@ def checked_timings(text: str, items, duration: float) -> dict:
     }
 
 
-def run(workspace: Path, model: Path) -> dict:
+def load_aligner(model: Path):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -110,13 +110,17 @@ def run(workspace: Path, model: Path) -> dict:
         path = model / name
         if path.stat().st_size != entry["bytes"] or digest(path) != entry["sha256"]:
             raise ValueError("the alignment checkpoint differs from its pins")
-    candidate, samples = frozen_inputs(workspace)
     torch.set_num_threads(THREADS)
     started = perf_counter()
     aligner = Qwen3ForcedAligner.from_pretrained(
         str(model), dtype=torch.float32, device_map="cpu", local_files_only=True
     )
-    setup_seconds = perf_counter() - started
+    return aligner, pins, perf_counter() - started
+
+
+def run(workspace: Path, model: Path) -> dict:
+    candidate, samples = frozen_inputs(workspace)
+    aligner, pins, setup_seconds = load_aligner(model)
     arms = {}
     for arm in ("plain", "glossary"):
         counts = Counter()

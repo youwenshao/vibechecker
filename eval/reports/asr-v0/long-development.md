@@ -59,6 +59,21 @@ The 600 ms Silero replay kept the same 300 ms pre-roll and all other settings. I
 
 An offline review packet includes the two exact 15-minute windows, the publisher's caption draft and 40 word prompts. The time fields begin blank. The packet contains no recognizer output, so a listener can correct the references and mark the actual timing independently. The review export binds labels to the same upload and converts clip-relative times to the full timeline. No human judgments have been submitted. [Listening and label export](../../asr/README.md#nist-handbook-133-technical-lecture-review)
 
+### Word timing agreement with publisher cues
+
+Twelve fixed 30-second clips from the first and last 15 minutes used the exact same Parakeet INT8 words for native timing and for Qwen3-ForcedAligner-0.6B. Of 657 words in complete publisher cues, 644 matched the Parakeet hypothesis in sequence. The comparison considers both endpoints inside the matching cue with a 250 ms allowance. [Protocol](../../../docs/rfcs/007-speech-recognition.md#revision-10--word-timing-on-a-technical-lecture) · [Aggregate evidence](nist-handbook-133-qwen-cue-development.json)
+
+| Measure | Native Parakeet | Qwen3 alignment |
+| --- | ---: | ---: |
+| Positive timing intervals among the 644 caption matches | 630 | 611 |
+| Within the publisher cue among the 611 words timed by both | 611 | 607 |
+
+Qwen3 moved four paired intervals outside their cues and moved zero inside. It produced 26 zero-width intervals and retained the complete normalized hypothesis on seven clips. The saved native intervals determined which words were assigned to each clip. The original NIST publisher cues span several words and still need listening review. The comparison measures cue agreement, and independent word-boundary accuracy remains pending.
+
+Both runs agreed on the decoded clips and measured counts. The second run finished after the test processes had stopped. On two Windows CPU threads in FP32, model initialization took 2.16 seconds and aligning the six minutes took 108.21 seconds. The run processed 3.33 seconds of audio per second of alignment and made zero hosted requests. [Run details](nist-handbook-133-qwen-cue-development.json)
+
+FA-Bench reports 20 ms boundary F1 of 0.39 on both clean TIMIT and clean Buckeye for its Qwen3-ASR and Qwen3 forced alignment cascade. The same paper reports 50 ms boundary F1 of 0.82 on clean TIMIT and 0.84 on clean Buckeye when giving the aligner the reference transcript. Both use hand-marked boundaries. Nyra Labs reports a 39.4 ms mean absolute boundary error on its Buckeye setup when supplying reference text. The corpora and input protocols differ from this lecture replay. [FA-Bench paper and methods](https://arxiv.org/html/2609.32396v1#S3) · [Nyra Labs benchmark](https://nyra-labs.com/research/nyra-speech-timing-benchmark)
+
 ### Two-hour lecture worker replay
 
 The lecture worker processed the exact NIST Opus upload in **394.512 seconds** on Windows 11 with an Intel Core Ultra 7 258V. Parakeet INT8 started cold with two ONNX CPU threads and one active job. The worker entered transcription at 9.945 seconds, cleanup at 394.320 seconds and saving at 394.492 seconds. It returned a validated encrypted result with 651 segments and 14,273 normalized timed words, matching the timed word count from the earlier direct run. [Aggregate replay evidence](nist-handbook-133-worker-replay.json)

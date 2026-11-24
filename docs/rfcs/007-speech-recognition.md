@@ -66,6 +66,12 @@ Before scoring, freeze the Qwen3-ASR 1.7B Q8_0 weights, audio projector and llam
 
 For the timing follow-up, use those same 48 recognition results with the separately pinned Qwen3-ForcedAligner-0.6B on two CPU threads in FP32. Hold the recognized text fixed. Count a word as timed only when it matches the normalized recognized text in sequence and has a positive interval within an ordered, bounded timeline. Record zero-length intervals, clip-level text agreement and alignment latency for both arms. This measures estimated coverage. Absolute timing accuracy still requires independent reference anchors. [Pinned aligner assets](../../eval/asr/qwen3-forced-aligner.json)
 
+### Revision 10 · Word timing on a technical lecture
+
+Use the pinned two-hour NIST Handbook 133 Opus upload and its saved Parakeet development result. Take six 30-second clips in each of the first and last 15-minute windows, at 60, 210, 360, 510, 660 and 810 seconds into each window. Select words whose saved Parakeet intervals fit entirely inside each clip. Use that same text as the Qwen3-ForcedAligner input and the native Parakeet baseline. Decode the original upload without VAD for the fixed clips. Neither method receives publisher caption text.
+
+Match normalized hypothesis words to caption words in sequence per clip. Use only matches whose cue is fully inside the clip. For each positive interval, count whether both ends fit inside the matching cue with a 250 ms allowance. Report matching and interval coverage, both rates on paired timed words, directional changes and alignment wall time. The allowance is defined at the caption cue scale. Publisher caption timing and authorship are unverified, and the native timing was used to select the input text. This trial is development evidence about cue agreement and alignment cost. The independent human word timing gate remains in force.
+
 ## Metrics and release gates
 
 The local glossary diagnostic uses six authored technical passages and six topical foils. It renders every script with the same two eSpeak NG voice presets. Each passage contains all five supplied terms once and its foil contains none. Supply the same glossary to both scripts in the biased arm. Freeze the generated audio and inventory before decoding. Report exact term recall, extra term matches and raw WER for both arms. These synthetic recordings stay in development and use no hosted processors.

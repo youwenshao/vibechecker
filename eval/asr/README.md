@@ -458,6 +458,19 @@ uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/medi
   --reserved-seconds 7200 --threads 2
 ```
 
+The cue comparison uses that run's exact `observation.json`, the original Opus bytes and the pinned review bundle. Use the FFmpeg 9.0.2 Gyan build from the native run and cache the Python dependencies for the offline command. The runner checks the hashes, decodes the upload with VAD disabled and writes word counts, cue agreement and elapsed alignment time. [Fixed selection and scoring](../../docs/rfcs/007-speech-recognition.md#revision-10--word-timing-on-a-technical-lecture)
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path 'services/media/src').Path
+uv run --offline --no-project --python 3.12 --index https://download.pytorch.org/whl/cpu `
+  --with qwen-asr==0.0.6 --with torch==2.9.1 --with webrtcvad-wheels==2.0.14.post1 `
+  python -m ops.media.qwen_nist_cues_dev `
+  --source eval/data/asr-nist-handbook-133-upload-review `
+  --observation eval/data/asr-nist-handbook-133-parakeet-dev/observation.json `
+  --model-dir artifacts/asr/qwen3-forced-aligner-0.6b `
+  --output eval/data/asr-nist-handbook-133-upload-review/qwen-cue-agreement.json
+```
+
 Run that same pinned fixture through the lecture worker to measure local decoding, recognition, request construction and encrypted result handling together. HTTP doubles handle the queue, Storage and post-processing. The replay checks the lease identity, ordered stages, saved transcript and deletion request, then writes aggregate development timings. [Pinned DeepSeek tokenizer files](../reports/asr-v0/cost.md#deepseek-request-replay)
 
 ```powershell

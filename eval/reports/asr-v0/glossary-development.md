@@ -15,4 +15,6 @@ Qwen3 used the same chat endpoint and audio bytes in both arms. The glossary arm
 
 Qwen3-ForcedAligner-0.6B processed all 48 saved transcripts locally on two Windows CPU threads in FP32. Positive intervals matched 489 of 512 normalized words in the plain arm (95.51%) and 504 of 510 in the glossary arm (98.82%). All 48 timelines were ordered and bounded. Alignment took 67.58 seconds for the plain arm and 71.32 seconds for the glossary arm after 1.96 seconds of setup. These are estimated intervals. Independent anchor accuracy and a measured serving run are still pending. [Alignment pins](../../asr/qwen3-forced-aligner.json) · [Aggregate coverage and latency](glossary-development.json)
 
+A follow-up held the recognizer words fixed and measured cue agreement on twelve technical lecture clips. [NIST cue comparison](long-development.md#word-timing-agreement-with-publisher-cues)
+
 The two scripted voice presets provide a functional check of both glossary paths. The release gate requires at least 100 term occurrences in its eligible held-out audio. The enforced report rejected release for this inventory. [RFC 007](../../../docs/rfcs/007-speech-recognition.md#metrics-and-release-gates)
