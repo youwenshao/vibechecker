@@ -21,6 +21,8 @@ Six blinded forms cover 72 script and candidate-pair combinations, with six appe
 
 A routing check used the frozen form and task map to verify that one completed form from each of six distinct listeners covers all 12 scripts and gives six listener codes in every matchup. Local concurrent render trials also verified all four held-out audio configurations through signed MP4 export. The cost report records wall time, overlapping attempts and the current dispatch ceiling. [Concurrent render evidence](cost.md#concurrent-local-render-workers)
 
+Six offline ZIPs contain listening forms and audio verified against the frozen task map and normalized audio. Scoring from the roster accepted all 72 browser-generated test rows and excluded one listener's 12 rows after withdrawing their test enrollment. The real roster is empty. [Roster and packet workflow](../../tts/README.md#held-out-synthesis-and-review)
+
 The caption review page covers all 192 frozen prompts and plays the 48 checksum-verified WAVs with opaque clip IDs. Chromium played every file offline and exported a test CSV with an interval and an explicit absence. The scorer recorded those two decisions and left 190 prompts unreviewed. The caption test used temporary data. Human timing submissions are still pending. [Caption review workflow](../../tts/README.md#held-out-caption-anchors)
 
 ## Development comparison · 24 November 2026

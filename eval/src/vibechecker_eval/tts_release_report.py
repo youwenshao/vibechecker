@@ -24,6 +24,7 @@ from .asr_data import Digest, Record
 from .tts_anchors import read_anchors
 from .tts_dev import EvaluationError, read_bank, write_json
 from .tts_holdout import PRIVATE, _candidate_configuration, _read_shortlist
+from .tts_listening import score_ratings
 from .tts_metrics import term_counts
 from .tts_roundtrip import ROUND_TRIP_METRIC, Clip, phase3_binding, read_comparison
 
@@ -348,7 +349,16 @@ def assemble(args) -> dict:
     anchor_count = sum(map(len, read_anchors(args.bank, args.anchors).values()))
     evidence = report["evidence_sha256"] = {}
 
-    ratings = _document(args.listening, identity, evidence, "listening")
+    if args.listening_roster is not None:
+        roster = args.listening_roster.resolve()
+        if not roster.is_relative_to(args.workspace.resolve()):
+            raise EvaluationError("the active listening roster belongs in the study workspace")
+        private_map = args.workspace / "review" / "listening" / "private-map.json"
+        ratings = score_ratings(private_map, [], roster=roster)
+        _check_identity(ratings, identity)
+        evidence["listening"] = configuration_digest(ratings)
+    else:
+        ratings = _document(args.listening, identity, evidence, "listening")
     timing = _document(args.timing, identity, evidence, "caption_timing")
     round_trip = _document(args.workspace / "round-trip.json", identity, evidence, "round_trip")
     reviewed = _document(args.operations, identity, evidence, "operations")
@@ -406,7 +416,11 @@ def assemble(args) -> dict:
         voice = _voice(model, settings, operations.rights.get(model) if operations else None)
         measured = _measured_limits(operations, model, runtime_sha)
         listen = (
-            preference.get(model) if operations and operations.consented_student_study else None
+            preference.get(model)
+            if args.listening_roster is not None
+            and operations
+            and operations.consented_student_study
+            else None
         )
         recognition = recognition_stats.get(model, {})
         recall = _term_recall(recognition, n, term_total, number_total)
@@ -462,7 +476,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--asr-report", required=True, type=Path)
-    parser.add_argument("--listening", type=Path)
+    listening = parser.add_mutually_exclusive_group()
+    listening.add_argument("--listening", type=Path)
+    listening.add_argument("--listening-roster", type=Path)
     parser.add_argument("--timing", type=Path)
     parser.add_argument("--operations", type=Path)
     parser.add_argument("--bank", type=Path, default=Path("eval/tts/scripts.json"))

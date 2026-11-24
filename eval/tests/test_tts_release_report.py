@@ -5,8 +5,9 @@ from types import SimpleNamespace
 import pytest
 from vibechecker_eval import tts_release_report as release_report
 from vibechecker_eval.tts_anchors import ANCHOR_HASH
-from vibechecker_eval.tts_dev import BANK_HASH, EvaluationError, read_bank, write_json
+from vibechecker_eval.tts_dev import BANK_HASH, EvaluationError, digest, read_bank, write_json
 from vibechecker_eval.tts_holdout import _read_shortlist, freeze
+from vibechecker_eval.tts_listening import score_ratings
 from vibechecker_eval.tts_metrics import term_counts
 from vibechecker_eval.tts_roundtrip import ROUND_TRIP_METRIC, Clip, phase3_binding
 from vibechecker_media.narration import _caption_break
@@ -50,8 +51,15 @@ def assembled_inputs(tmp_path, monkeypatch, asr_release_report):
         "shortlist_sha256": shortlist.sha256,
         "comparison_sha256": "c" * 64,
     }
+    private_map = review / "listening" / "private-map.json"
+    private_map.parent.mkdir()
+    tasks = {
+        f"{index:024x}": {"form": 1, "script": script["id"], "a": ELEVEN, "b": KOKORO}
+        for index, script in enumerate(scripts)
+    }
+    write_json(private_map, {**identity, "tasks": tasks})
     review_inputs = {
-        "listening_map_sha256": "5" * 64,
+        "listening_map_sha256": digest(private_map),
         "caption_map_sha256": "6" * 64,
         "caption_estimates_sha256": "7" * 64,
     }
@@ -97,30 +105,25 @@ def assembled_inputs(tmp_path, monkeypatch, asr_release_report):
         },
     )
     listening = tmp_path / "listening.json"
-    votes = {
-        "first": ELEVEN,
-        "second": KOKORO,
-        "ratings": 12,
-        "listeners": 3,
-        "scripts": 12,
-        "wins": 3,
-        "ties": 2,
-        "losses": 7,
-        "tie_weighted_preference": 4 / 12,
-        "interval95_listener_script": [0.1, 0.7],
-        "mean_clarity_first": 4.0,
-        "mean_clarity_second": 4.0,
-        "planned_tasks": 12,
-        "rated_tasks": 12,
-    }
+    roster = workspace / "roster.json"
+    participants = {}
+    for index, vote in enumerate(("A", "B", "B")):
+        code = f"test-{index}"
+        filename = f"{code}.csv"
+        (workspace / filename).write_text(
+            "listener,task,preference,clarity_a,clarity_b\n"
+            + "".join(f"{code},{task},{vote},4,4\n" for task in tasks),
+            encoding="utf-8",
+        )
+        participants[code] = {"form": 1, "ratings": filename}
     write_json(
-        listening,
+        roster,
         {
-            **identity,
             "listening_map_sha256": review_inputs["listening_map_sha256"],
-            "comparisons": [votes],
+            "participants": participants,
         },
     )
+    write_json(listening, score_ratings(private_map, [], roster=roster))
     timing = tmp_path / "timing.json"
     error = {"median_absolute_ms": 40, "p95_absolute_ms": 90}
     caption = {
@@ -209,7 +212,9 @@ def assembled_inputs(tmp_path, monkeypatch, asr_release_report):
     return SimpleNamespace(
         workspace=workspace,
         asr_report=asr,
-        listening=listening,
+        listening=None,
+        listening_roster=roster,
+        legacy_listening=listening,
         timing=timing,
         operations=operations,
         bank=BANK,
@@ -225,14 +230,38 @@ def test_release_ranks_preference_then_recall_and_sets_budget_limits(assembled_i
     assert report["monthly_drafts"] == 120 and report["monthly_renders"] == 8
     assert report["candidates"][KOKORO]["cost"]["render_usd_micros_per_success"] == 3000
     assert report["listening_comparisons"][0]["listeners"] == 3
+    assert "test-0" not in json.dumps(report)
     output = tmp_path / "release.json"
     write_json(output, report)
     assert read_study_release(str(output), str(args.asr_report)).model == KOKORO
 
-    ratings = json.loads(args.listening.read_bytes())
-    ratings["comparisons"][0].update(wins=6, ties=0, losses=6, tie_weighted_preference=0.5)
-    write_json(args.listening, ratings)
+    votes = args.workspace / "test-2.csv"
+    votes.write_text(
+        votes.read_text(encoding="utf-8").replace(",B,4,4", ",tie,4,4"), encoding="utf-8"
+    )
     assert release_report.assemble(args)["selected_voice"]["model"] == ELEVEN
+
+
+def test_release_rechecks_eligible_listeners_with_the_current_roster(assembled_inputs):
+    args = assembled_inputs
+    roster = args.listening_roster
+    assert release_report.assemble(args)["release_ready"]
+    current = json.loads(roster.read_bytes())
+    current["participants"].pop("test-1")
+    current["participants"].pop("test-2")
+    write_json(roster, current)
+    report = release_report.assemble(args)
+    assert not report["release_ready"]
+    assert report["listening_comparisons"][0]["listeners"] == 1
+    assert "student_listener_preferences" in report["missing_evidence"]
+
+    args.listening_roster = None
+    args.listening = args.legacy_listening
+    report = release_report.assemble(args)
+    assert report["listening_comparisons"][0]["listeners"] == 3
+    assert (
+        not report["release_ready"] and "student_listener_preferences" in report["missing_evidence"]
+    )
 
 
 def test_release_blocks_missing_evidence_and_rejects_mismatched_comparisons(assembled_inputs):

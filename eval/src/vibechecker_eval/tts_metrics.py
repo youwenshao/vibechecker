@@ -353,7 +353,9 @@ def main(argv=None):
     deck.add_argument("--output", type=Path, required=True)
     ratings = commands.add_parser("score-listening")
     ratings.add_argument("--private-map", type=Path, required=True)
-    ratings.add_argument("--ratings", type=Path, nargs="+", required=True)
+    sources = ratings.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--ratings", type=Path, nargs="+")
+    sources.add_argument("--listening-roster", type=Path)
     ratings.add_argument("--output", type=Path, required=True)
     for command in (measure, deck):
         command.add_argument(
@@ -366,8 +368,11 @@ def main(argv=None):
         elif args.action == "prepare-listening":
             prepare_listening(args.bank, args.input, args.candidates, args.output)
         else:
-            write_json(args.output, score_ratings(args.private_map, args.ratings))
-    except (EvaluationError, AsrError, OSError):
+            write_json(
+                args.output,
+                score_ratings(args.private_map, args.ratings or [], roster=args.listening_roster),
+            )
+    except (EvaluationError, AsrError, OSError, TypeError, KeyError, ValueError):
         parser.exit(1, "Could not process the narration measurements.\n")
 
 

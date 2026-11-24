@@ -93,11 +93,19 @@ uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval synthesize 
 uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval prepare
 ```
 
-Preparation verifies the complete locked set before publishing the review directory. It decodes and loudness-normalizes the audio once, then copies the same PCM files into the listening and caption kits. Share `review/listening/listener` with listeners and `review/captions/annotator` with time annotators. The latter contains opaque clip filenames and a prompt list. The candidate mapping, raw observations, estimated anchor timings and comparison hashes stay in the private workspace. The scorecard counts a missing or ambiguous native estimate as missing. Magpie, Qwen3 and VoxCPM2 need a declared aligner to add timing evidence.
+Preparation verifies the complete locked set before publishing the review directory. It decodes and loudness-normalizes the audio once, then copies the same PCM files into the listening and caption kits. The caption kit under `review/captions/annotator` contains opaque clip filenames and a prompt list. The candidate mapping, raw observations, estimated anchor timings and comparison hashes stay in the private workspace. The scorecard counts a missing or ambiguous native estimate as missing. Magpie, Qwen3 and VoxCPM2 need a declared aligner to add timing evidence.
 
-The four-arm comparison is prepared under ignored `eval/data/tts-v0/held-out-study`. A complete first pass assigns each of the six forms to a different consented listener. The six returned CSVs cover 72 tasks, with all 12 scripts and six listener codes in every model matchup. Keep the WAVs next to the HTML files and assign participant codes separately from the review files. The timing kit contains `review.html`, `prompts.json` and 48 WAVs. Keep the frozen workspace for scoring. [Held-out synthesis measurements](../reports/tts-v0/report.md#held-out-synthesis-and-review-preparation--24-november-2026)
+The four-arm comparison is prepared under ignored `eval/data/tts-v0/held-out-study`. Create one verified ZIP per form in `listener-packets` with the following command. Each ZIP contains the HTML and its own opaque WAVs. The packet builder checks all assignments and WAV hashes against the frozen comparison.
 
-Use the same rating scorer with `review/listening/private-map.json`, then run the caption scorer with `review/captions/clip-map.json` and `review/captions/estimates.csv`. The aggregates carry the shortlist and comparison hashes. The Phase 3 recognizer must be locked before measuring release round-trip recall. The verified WAVs for that run are in `review/playback`, with checksums in `review/observations.json`.
+```powershell
+uv run python -m vibechecker_eval.tts_holdout --workspace $studyEval prepare-listener-packets
+```
+
+A complete first pass assigns one ZIP to each of six consented students. The six returned CSVs cover 72 tasks, with all 12 scripts and six listener codes in every model matchup. Give each student their assigned code separately and have them extract the ZIP before opening the HTML. Keep the returned CSVs in the private study workspace. The timing kit contains `review.html`, `prompts.json` and 48 WAVs. [Held-out synthesis measurements](../reports/tts-v0/report.md#held-out-synthesis-and-review-preparation--24-november-2026)
+
+Save `listening-roster.json` under the study workspace. Set `listening_map_sha256` to the digest of `review/listening/private-map.json`, then add only consented students to `participants` using their assigned code as the key. Each entry records the integer `form` and a `ratings` path relative to the roster. Use `null` while waiting for a CSV. For example, one entry can read `"example-code": {"form": 1, "ratings": "incoming/example-code.csv"}`. Keep consent records separate. Remove an entry when a student withdraws.
+
+Preview aggregate preferences by running `score-listening` with `--private-map "$studyEval/review/listening/private-map.json"`, `--listening-roster "$studyEval/listening-roster.json"` and the desired `--output` path. Run the caption scorer with `review/captions/clip-map.json` and `review/captions/estimates.csv`. The aggregates carry the shortlist and comparison hashes. The Phase 3 recognizer must be locked before measuring release round-trip recall. The verified WAVs for that run are in `review/playback`, with checksums in `review/observations.json`.
 
 ### Technical-term and number round trip
 
@@ -111,7 +119,7 @@ The example assumes the eligible report selected that Whisper configuration. For
 
 ### Assemble a release report
 
-Save the held-out listening and timing aggregates alongside the locked round trip. Prepare an operations JSON with the same `split`, `script_bank`, `shortlist_sha256` and `comparison_sha256` values as `review/observations.json`. Record `consented_student_study`, `pricing_as_of` as an ISO date, `members_covered`, and the approved `draft_budget_usd_micros` and `render_budget_usd_micros`. One USD is one million micros. Keep the source study material and workload receipts in the private workspace.
+Save the timing aggregate alongside the locked round trip. The release assembler re-scores the current roster's CSVs directly. Prepare an operations JSON with the same `split`, `script_bank`, `shortlist_sha256` and `comparison_sha256` values as `review/observations.json`. Record `consented_student_study`, `pricing_as_of` as an ISO date, `members_covered`, and the approved `draft_budget_usd_micros` and `render_budget_usd_micros`. One USD is one million micros. Keep the source study material and workload receipts in the private workspace.
 
 | Operations field | Required measurements |
 | --- | --- |
@@ -122,10 +130,10 @@ Save the held-out listening and timing aggregates alongside the locked round tri
 The assembler reports each candidate's configuration SHA-256 even when operations evidence is missing. Use that digest to tie cost and latency measurements to the same serving configuration as the evaluated clips. Record explicit zeroes for cost categories that incurred no recurring expense. [Quota calculation](../reports/tts-v0/cost.md#monthly-allowances)
 
 ```powershell
-uv run python -m vibechecker_eval.tts_release_report --workspace $studyEval --asr-report eval/reports/asr-v0/report.json --listening "$studyEval/listening-aggregate.json" --timing "$studyEval/timing-aggregate.json" --operations "$studyEval/operations.json" --output "$studyEval/release.json" --enforce
+uv run python -m vibechecker_eval.tts_release_report --workspace $studyEval --asr-report eval/reports/asr-v0/report.json --listening-roster "$studyEval/listening-roster.json" --timing "$studyEval/timing-aggregate.json" --operations "$studyEval/operations.json" --output "$studyEval/release.json" --enforce
 ```
 
-The command rechecks the locked comparison and WAV hashes and verifies that the scorers used the prepared listening map, caption map and caption estimates. It records the evidence digests and candidate eligibility. With `--enforce`, an ineligible report exits with status 1 and has no selected voice or quotas. Invalid or mismatched evidence exits with status 2. A passing report carries the exact Phase 3 release and runtime identity required by study admission.
+The command rechecks the locked comparison and WAV hashes and verifies that the scorers used the prepared listening map, caption map and caption estimates. Each CSV must match the code and form recorded in the roster. Use the earlier `--listening` aggregate option for diagnostic reporting. It records the evidence digests and candidate eligibility. With `--enforce`, an ineligible report exits with status 1 and has no selected voice or quotas. Invalid or mismatched evidence exits with status 2. A passing report carries the exact Phase 3 release and runtime identity required by study admission.
 
 ### Measure local render workload
 

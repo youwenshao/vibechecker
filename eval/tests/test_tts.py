@@ -6,6 +6,7 @@ import wave
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
+from zipfile import ZipFile
 
 import pytest
 from vibechecker_eval import tts_holdout, tts_roundtrip
@@ -105,6 +106,48 @@ def test_ratings_score_ties_reverse_positions_and_reject_duplicate_rows(tmp_path
     data.write_text(csv + "id-1,01,A,5,1\n", encoding="utf-8")
     with pytest.raises(EvaluationError, match="duplicate"):
         score_ratings(mapping, [data])
+
+
+def test_held_out_ratings_are_bound_to_the_participant_and_assigned_form(tmp_path):
+    mapping = tmp_path / "key.json"
+    mapping.write_text(
+        json.dumps(
+            {
+                "script_bank": BANK_HASH,
+                "split": "held_out",
+                "shortlist_sha256": "1" * 64,
+                "comparison_sha256": "2" * 64,
+                "tasks": {
+                    "01": {"a": "model-a", "b": "model-b", "script": "one", "form": 1},
+                    "02": {"a": "model-b", "b": "model-a", "script": "two", "form": 2},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    roster = tmp_path / "roster.json"
+    roster.write_text(
+        json.dumps(
+            {
+                "listening_map_sha256": digest(mapping),
+                "participants": {
+                    "code-1": {"form": 1, "ratings": "rating.csv"},
+                    "code-2": {"form": 2, "ratings": None},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    ratings = tmp_path / "rating.csv"
+    header = "listener,task,preference,clarity_a,clarity_b\n"
+    ratings.write_text(header + "code-1,01,A,4,4\n", encoding="utf-8")
+    [pair] = score_ratings(mapping, [], roster=roster)["comparisons"]
+    assert pair["ratings"] == pair["rated_tasks"] == 1
+
+    for line in ("code-1,02,A,4,4\n", "code-2,01,A,4,4\n"):
+        ratings.write_text(header + line, encoding="utf-8")
+        with pytest.raises(EvaluationError, match="invalid or duplicate rating"):
+            score_ratings(mapping, [], roster=roster)
 
 
 def test_held_out_timings_count_absent_and_invalid_anchors_separately(tmp_path):
@@ -234,6 +277,32 @@ def test_held_out_bundle_binds_blind_ratings_and_timing_to_verified_audio(
     for manifest in (key, clips, observations):
         assert manifest["shortlist_sha256"] == shortlist
         assert manifest["comparison_sha256"] == observations["comparison_sha256"]
+
+    listener = review / "listening" / "listener"
+    listener_form = listener / "form-1.html"
+    form_payload = (
+        listener_form.read_text(encoding="utf-8")
+        .split('<script id="data" type="application/json">', 1)[1]
+        .split("</script>", 1)[0]
+    )
+    rows = json.loads(form_payload)
+    track = listener / rows[0]["a"]
+    original_track = track.read_bytes()
+    track.write_bytes(b"changed listening copy")
+    with pytest.raises(EvaluationError, match="listening audio differs"):
+        tts_holdout.prepare_listening_packets(BANK, root)
+    assert not (root / "listener-packets").exists()
+    track.write_bytes(original_track)
+    with listener_form.open("a", encoding="utf-8") as page:
+        page.write("<!-- only in the source form -->")
+    assert tts_holdout.prepare_listening_packets(BANK, root) == 1
+    with ZipFile(root / "listener-packets" / "form-1.zip") as packet:
+        assert set(packet.namelist()) == {
+            "form-1.html",
+            *(row[arm] for row in rows for arm in "ab"),
+        }
+        assert packet.read(track.name) == original_track and packet.testzip() is None
+        assert b"only in the source form" not in packet.read("form-1.html")
 
     annotator = review / "captions" / "annotator"
     for clip, row in clips["clips"].items():

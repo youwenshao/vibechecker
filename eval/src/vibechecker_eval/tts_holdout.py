@@ -9,12 +9,14 @@ import os
 import re
 import secrets
 import shutil
+from collections import defaultdict
 from dataclasses import asdict
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import httpx
 from vibechecker_media.kokoro_narration import (
@@ -383,6 +385,79 @@ def prepare_caption_form(bank: Path, anchors: Path, root: Path) -> int:
     return len(clips)
 
 
+def prepare_listening_packets(bank: Path, root: Path) -> int:
+    from .tts_roundtrip import read_comparison
+
+    identity, samples = read_comparison(root, bank, "held_out")
+    directory = root / "review" / "listening"
+    map_path = directory / "private-map.json"
+    payload = map_path.read_bytes()
+    if sha256(payload).hexdigest() != identity["review_inputs"]["listening_map_sha256"]:
+        raise EvaluationError("listening map differs from the locked comparison")
+    document = json.loads(payload)
+    for key in ("split", "script_bank", "shortlist_sha256", "comparison_sha256"):
+        if document[key] != identity[key]:
+            raise EvaluationError("listening map identity differs from the locked comparison")
+    forms = defaultdict(dict)
+    for task, row in document["tasks"].items():
+        if (
+            not re.fullmatch(r"[a-f0-9]{24}", task)
+            or type(row["form"]) is not int
+            or row["form"] < 1
+        ):
+            raise EvaluationError("invalid listening task or form")
+        forms[row["form"]][task] = row
+
+    playback = (directory / "listener").resolve(strict=True)
+    master_digests = {
+        (sample.script["id"], sample.candidate): digest(sample.audio) for sample in samples
+    }
+    template = Path(__file__).with_name("tts_listening.html").read_text(encoding="utf-8")
+    output = root / "listener-packets"
+    if not playback.is_relative_to(directory.resolve()) or not forms or output.exists():
+        raise EvaluationError("listening packets need an intact deck and a fresh destination")
+    with TemporaryDirectory(dir=root) as temporary:
+        stage = Path(temporary) / "packets"
+        stage.mkdir()
+        for form, tasks in sorted(forms.items()):
+            filename = f"form-{form}.html"
+            page = (playback / filename).read_text(encoding="utf-8")
+            match = re.search(
+                r'<script id="data" type="application/json">(.*?)</script>', page, re.DOTALL
+            )
+            if match is None:
+                raise EvaluationError("listening form is missing its task inventory")
+            rows = json.loads(match[1])
+            if (
+                not isinstance(rows, list)
+                or len(rows) != len(tasks)
+                or {row["task"] for row in rows} != tasks.keys()
+            ):
+                raise EvaluationError("listening form differs from its assigned tasks")
+            audio = {}
+            for row in rows:
+                expected = tasks[row["task"]]
+                if row.keys() != {"task", "a", "b"}:
+                    raise EvaluationError("unexpected fields in blind form")
+                for side in ("a", "b"):
+                    name = row[side]
+                    if not re.fullmatch(r"[a-f0-9]{24}\.wav", name) or name in audio:
+                        raise EvaluationError("invalid opaque listening asset name")
+                    path = (playback / name).resolve(strict=True)
+                    if (
+                        not path.is_relative_to(playback)
+                        or digest(path) != master_digests[expected["script"], expected[side]]
+                    ):
+                        raise EvaluationError("listening audio differs from the assigned clip")
+                    audio[name] = path
+            with ZipFile(stage / f"form-{form}.zip", "x", compression=ZIP_DEFLATED) as packet:
+                packet.writestr(filename, template.replace("__TASKS__", json.dumps(rows)))
+                for name, path in audio.items():
+                    packet.write(path, arcname=name)
+        stage.rename(output)
+    return len(forms)
+
+
 def prepare(bank: Path, anchors: Path, root: Path) -> None:
     shortlist = _read_shortlist(root)
     scripts = read_bank(bank, "held_out")
@@ -436,6 +511,7 @@ def main(argv=None) -> None:
         generation.add_argument("--" + flag, type=Path)
     actions.add_parser("prepare")
     actions.add_parser("prepare-caption-form")
+    actions.add_parser("prepare-listener-packets")
     args = parser.parse_args(argv)
     root = args.workspace.resolve()
     if not root.is_relative_to(PRIVATE.resolve()) or root == PRIVATE.resolve():
@@ -456,6 +532,9 @@ def main(argv=None) -> None:
         elif args.action == "prepare-caption-form":
             clips = prepare_caption_form(args.bank, args.anchors, root)
             print(f"Prepared offline caption review for {clips} clips")
+        elif args.action == "prepare-listener-packets":
+            forms = prepare_listening_packets(args.bank, root)
+            print(f"Prepared {forms} offline listening packets")
         else:
             prepare(args.bank, args.anchors, root)
     except (EvaluationError, NarrationError, KeyError, TypeError, ValueError, OSError):

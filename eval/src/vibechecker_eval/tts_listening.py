@@ -16,6 +16,7 @@ from .tts_dev import BANK_HASH, EvaluationError
 
 _COLUMNS = ["listener", "task", "preference", "clarity_a", "clarity_b"]
 _SEED = 20261124
+_LISTENER_CODE = re.compile(r"[A-Za-z0-9_-]{3,40}")
 
 
 @dataclass(frozen=True, repr=False)
@@ -28,10 +29,11 @@ class Rating:
     task: str
 
 
-def _read_ratings(tasks: dict, files: list[Path]):
+def _read_ratings(tasks: dict, files: list[Path], assignments: dict[Path, tuple[str, int]]):
     result = defaultdict(list)
     seen = set()
     for path in files:
+        assignment = assignments.get(path)
         with path.open(encoding="utf-8-sig", newline="") as source:
             rows = csv.DictReader(source)
             if rows.fieldnames != _COLUMNS:
@@ -42,7 +44,9 @@ def _read_ratings(tasks: dict, files: list[Path]):
                     first, second = int(row["clarity_a"]), int(row["clarity_b"])
                     mapping = tasks[task]
                     if (
-                        not re.fullmatch(r"[A-Za-z0-9_-]{3,40}", listener)
+                        not isinstance(listener, str)
+                        or not _LISTENER_CODE.fullmatch(listener)
+                        or (assignment is not None and (listener, mapping["form"]) != assignment)
                         or (listener, task) in seen
                         or preference not in {"A", "B", "tie"}
                         or not 1 <= first <= 5
@@ -84,9 +88,44 @@ def _interval(ratings: list[Rating]) -> list[float] | None:
     return [draws[round((len(draws) - 1) * q)] for q in (0.025, 0.975)] if draws else None
 
 
-def score_ratings(mapping: Path, files: list[Path]) -> dict:
+def _cohort_files(document: dict, map_digest: str, roster: Path) -> dict[Path, tuple[str, int]]:
+    study = json.loads(roster.read_bytes())
+    if not isinstance(study, dict) or study.get("listening_map_sha256") != map_digest:
+        raise EvaluationError("student roster is from another listening study")
+    participants = study.get("participants")
+    if not isinstance(participants, dict):
+        raise EvaluationError("invalid listening study roster")
+    forms = {task["form"] for task in document["tasks"].values()}
+    assignments = {}
+    for listener, entry in sorted(participants.items()):
+        if (
+            not _LISTENER_CODE.fullmatch(listener)
+            or not isinstance(entry, dict)
+            or entry.keys() != {"form", "ratings"}
+            or type(entry["form"]) is not int
+            or entry["form"] not in forms
+        ):
+            raise EvaluationError("invalid listening study enrollment")
+        if entry["ratings"] is None:
+            continue
+        filename = Path(entry["ratings"])
+        if filename.anchor:
+            raise EvaluationError("ratings paths must be relative to the study roster")
+        path = (roster.parent / filename).resolve()
+        if (
+            not path.is_relative_to(roster.parent)
+            or path.suffix.lower() != ".csv"
+            or path in assignments
+        ):
+            raise EvaluationError("each listener requires a separate CSV in the study workspace")
+        assignments[path] = listener, entry["form"]
+    return assignments
+
+
+def score_ratings(mapping: Path, files: list[Path], *, roster: Path | None = None) -> dict:
     payload = mapping.read_bytes()
     data = json.loads(payload)
+    map_digest = sha256(payload).hexdigest()
     split = data.get("split")
     shortlist = data.get("shortlist_sha256")
     comparison = data.get("comparison_sha256")
@@ -103,7 +142,13 @@ def score_ratings(mapping: Path, files: list[Path]) -> dict:
     ):
         raise EvaluationError("rating map is outside the frozen comparison")
     tasks = data["tasks"]
-    grouped = _read_ratings(tasks, files)
+    assignments = {}
+    if roster is not None:
+        if split != "held_out" or files:
+            raise EvaluationError("use the study roster alone with held-out playback")
+        assignments = _cohort_files(data, map_digest, roster.resolve(strict=True))
+        files = list(assignments)
+    grouped = _read_ratings(tasks, files, assignments)
     comparisons = []
     planned = Counter(tuple(sorted((row["a"], row["b"]))) for row in tasks.values())
     for first, second in sorted(planned):
@@ -132,6 +177,6 @@ def score_ratings(mapping: Path, files: list[Path]) -> dict:
         report.update(
             shortlist_sha256=shortlist,
             comparison_sha256=comparison,
-            listening_map_sha256=sha256(payload).hexdigest(),
+            listening_map_sha256=map_digest,
         )
     return report
