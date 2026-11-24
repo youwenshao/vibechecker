@@ -12,9 +12,10 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 from . import asr, audio
+from .azure_speech import AZURE_CANDIDATE, AZURE_PROFILE, AZURE_REGION, AzureLlmSpeech
 from .deepgram import NOVA_3_REVISION, Nova3
 from .soniox import SONIOX_REVISION, SonioxAsyncV6
 from .speechmatics import SPEECHMATICS_PROFILE, SpeechmaticsEnhanced
@@ -31,6 +32,7 @@ MODELS = {
     "nova-3": Nova3,
     "soniox-async-v6": SonioxAsyncV6,
     "speechmatics-enhanced": SpeechmaticsEnhanced,
+    AZURE_CANDIDATE: AzureLlmSpeech,
     "whisper-large-v3": asr.WhisperLargeV3,
     "parakeet-tdt-0.6b-v2": asr.ParakeetTdtV2,
 }
@@ -58,11 +60,13 @@ _PACKAGES = {
     "nova-3": ("httpx",),
     "soniox-async-v6": ("httpx",),
     "speechmatics-enhanced": ("httpx",),
+    AZURE_CANDIDATE: ("httpx",),
 }
 _PROVIDER_REVISIONS = {
     "nova-3": NOVA_3_REVISION,
     "soniox-async-v6": SONIOX_REVISION,
     "speechmatics-enhanced": SPEECHMATICS_PROFILE,
+    AZURE_CANDIDATE: AZURE_PROFILE,
 }
 
 
@@ -75,6 +79,7 @@ class Settings(BaseModel):
         "nova-3",
         "soniox-async-v6",
         "speechmatics-enhanced",
+        "azure-llm-speech-202609",
         "whisper-large-v3",
         "parakeet-tdt-0.6b-v2",
     ]
@@ -82,15 +87,30 @@ class Settings(BaseModel):
     precision: Literal["int8", "float16", "int8_float16"] = "int8"
     parakeet_threads: int | None = None
     zero_retention: bool = False
+    azure_region: str | None = Field(default=None, pattern=f"^{AZURE_REGION}$")
+
+    @model_validator(mode="after")
+    def validate_azure_region(self):
+        if (self.candidate == AZURE_CANDIDATE) != (self.azure_region is not None):
+            raise ValueError("Azure Speech requires an explicit region for its runtime snapshot")
+        return self
+
+    @model_serializer(mode="wrap")
+    def serialize_settings(self, handler):
+        fields = handler(self)
+        if self.azure_region is None:
+            fields.pop("azure_region", None)
+        return fields
 
     @classmethod
-    def from_args(cls, args) -> Settings:
+    def from_args(cls, args, *, azure_region: str | None = None) -> Settings:
         return cls(
             candidate=args.candidate,
             device=args.device,
             precision=args.precision,
             parakeet_threads=args.parakeet_threads,
             zero_retention=args.zero_retention,
+            azure_region=azure_region,
         )
 
 

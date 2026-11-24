@@ -72,7 +72,7 @@ The output pairs 16 kHz mono WAVs with the publisher's text and clip boundaries 
 
 ## Record model evidence
 
-`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `soniox-async-v6`, `speechmatics-enhanced`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
+`infer` supports `scribe-v3`, `assemblyai-stt-3.7`, `nova-3`, `soniox-async-v6`, `speechmatics-enhanced`, `azure-llm-speech-202609`, `deepseek-asr`, `whisper-large-v3`, `parakeet-tdt-0.6b-v2`, `cohere-transcribe-03-2026`, `canary-qwen-2.5b`, `granite-speech-5.0-2b` and `qwen3-asr-1.7b`. Whisper and Parakeet use the media package's respective extras. Download the pinned weights and pass the local directory with `--model-dir`. For Cohere, Canary and the loopback llama.cpp models, use the instructions below. The hosted paths read credentials from the environment or the ignored root `.env.local`. The evaluator verifies the checksum of every selected audio file and processor permission before an API call. [Whisper conversion](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478) · [Parakeet INT8 ONNX weights](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/tree/0bbb45a3365852604aef28b538a8f066f4ccaa85)
 
 Provide the SHA-256 of the candidate configuration with `--artifact` and its failure domain with `--domain`. Lock the held-out shortlist as a JSON object with `inventory_sha256` and `artifacts`, a mapping from candidate ID to configuration SHA-256. `infer --split test` and `infer --split prospective` check this lock. The default `--split dev` allows model and process checks while the held-out cohorts are being assembled.
 
@@ -137,6 +137,21 @@ $artifact = (Get-FileHash $config).Hash.ToLowerInvariant()
 uv run python -m vibechecker_eval.asr infer --candidate speechmatics-enhanced --domain speechmatics `
   --runtime-config $config --artifact $artifact --inventory eval/data/asr/frozen.json `
   --audio-root eval/data/asr --output eval/data/asr/speechmatics-enhanced-dev
+```
+
+### Azure LLM Speech
+
+Set `AZURE_SPEECH_REGION` to the region of the configured Speech resource in the environment or ignored `.env.local`. The runtime capture and evaluation also accept `--azure-region`. The region is part of the captured settings and must match at inference. The adapter uses the shared fast transcription REST API `2025-10-15` with enhanced mode, `en-US`, and native millisecond word timings. It sends `phraseList` only in the glossary arm. [Regional availability](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/regions?tabs=llmspeech) · [Fast transcription schema](https://learn.microsoft.com/en-us/rest/api/speechtotext/transcriptions/transcribe?view=rest-speechtotext-2025-10-15) · [Phrase lists](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list)
+
+Azure rolls out Enhanced model updates server-side. The documented response supplies no model build identifier. The snapshot records September 2026 as the expected release and the returned release as unreported. Until the resource's build is verified, the evaluator permits development trials only. Confirm included Enhanced usage with the resource owner before uploading approved recordings. [Azure model release behavior](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/llm-speech?pivots=programming-language-python&tabs=new-foundry%2Clinux%2Cwindows)
+
+```powershell
+$config = 'eval/data/asr/azure-llm-speech-runtime.json'
+uv run python -m vibechecker_eval.asr_runtime --candidate azure-llm-speech-202609 --output $config
+$artifact = (Get-FileHash $config).Hash.ToLowerInvariant()
+uv run python -m vibechecker_eval.asr infer --candidate azure-llm-speech-202609 --domain azure `
+  --runtime-config $config --artifact $artifact --inventory eval/data/asr/frozen.json `
+  --audio-root eval/data/asr --output eval/data/asr/azure-llm-speech-dev
 ```
 
 ### Compare upload preparation across hosts

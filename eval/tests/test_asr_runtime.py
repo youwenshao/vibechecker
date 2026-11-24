@@ -2,8 +2,12 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from pydantic import ValidationError
+from vibechecker_eval import asr_runtime as evaluator_runtime
 from vibechecker_eval.registry import sha256
 from vibechecker_media import asr_runtime
+from vibechecker_media.asr import AsrError
+from vibechecker_media.azure_speech import AZURE_CANDIDATE, AZURE_PROFILE
 from vibechecker_media.deepgram import NOVA_3_REVISION
 from vibechecker_media.soniox import SONIOX_REVISION
 from vibechecker_media.speechmatics import SPEECHMATICS_PROFILE
@@ -79,3 +83,43 @@ def test_speechmatics_snapshot_keeps_unreported_revision_out_of_serving_profiles
     snapshot["provider_revision"]["operating_point"] = "standard"
     with pytest.raises(ValueError, match="revision or retention"):
         asr_runtime.parse_snapshot(json.dumps(snapshot).encode())
+
+
+def test_azure_snapshot_requires_region_and_preserves_existing_settings_shape(monkeypatch):
+    monkeypatch.setattr(asr_runtime, "version", lambda _package: "test")
+    monkeypatch.setattr(
+        asr_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    settings = asr_runtime.Settings(candidate=AZURE_CANDIDATE, azure_region="eastus")
+    snapshot = asr_runtime.capture(settings, None)
+    assert snapshot["settings"]["azure_region"] == "eastus"
+    assert snapshot["provider_revision"] == AZURE_PROFILE
+    assert asr_runtime.parse_snapshot(json.dumps(snapshot).encode())[0] == settings
+    assert asr_runtime.serving_profile(settings) is None
+    with pytest.raises(ValidationError):
+        asr_runtime.Settings(candidate=AZURE_CANDIDATE)
+    with pytest.raises(ValidationError):
+        asr_runtime.Settings(candidate=AZURE_CANDIDATE, azure_region="eastus.example.invalid")
+    assert "azure_region" not in asr_runtime.Settings(candidate="scribe-v3").model_dump()
+
+
+def test_azure_region_cli_accepts_the_configured_value_or_explicit_override(tmp_path, monkeypatch):
+    args = SimpleNamespace(
+        candidate=AZURE_CANDIDATE,
+        azure_region=None,
+        device="cpu",
+        precision="int8",
+        parakeet_threads=None,
+        zero_retention=False,
+    )
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "westeurope")
+    assert evaluator_runtime.settings_from_args(args).azure_region == "westeurope"
+    args.azure_region = "eastus"
+    assert evaluator_runtime.settings_from_args(args).azure_region == "eastus"
+    args.azure_region = None
+    monkeypatch.delenv("AZURE_SPEECH_REGION")
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(AsrError, match="^missing_azure_region$"):
+        evaluator_runtime.settings_from_args(args)
+    (tmp_path / ".env.local").write_text("AZURE_SPEECH_REGION=southeastasia\n", encoding="utf8")
+    assert evaluator_runtime.settings_from_args(args).azure_region == "southeastasia"

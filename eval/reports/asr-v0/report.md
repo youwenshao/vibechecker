@@ -10,7 +10,7 @@ Release gate pending. RFC 007 requires two passing models in independent failure
 | soniox-async-v6 | — | — | — | Pending measurement |
 | nova-3 | — | — | — | Pending measurement |
 | speechmatics-enhanced | — | — | — | Offline adapter verified. Live measurement and model revision pending. |
-| azure-llm-speech-202609 | — | — | — | Pending measurement |
+| azure-llm-speech-202609 | — | — | — | Offline adapter verified. Resource region, September build and live measurement pending. |
 | deepseek-asr | — | — | — | Pending measurement |
 | nemotron-3.5-transcribe | — | — | — | Pending measurement |
 | qwen3-asr-1.7b | 21.78% | — | — | complete comparison, accent wer, accent ratio, prospective wer, glossary, silence, long form, runtime, cost |
@@ -26,6 +26,8 @@ Nova-3 now has a version-checked adapter in the evaluation runner and lecture wo
 The Soniox project catalog returned `stt-async-v6` on 24 November 2026. The project key received HTTP 403 when reading the organization balance. The evaluator used local fixtures to verify glossary requests, token timing, and deletion of both resources. No audio was uploaded to Soniox. [Configuration and reproduction](../../asr/README.md#soniox-async-v6)
 
 The Speechmatics key returned HTTP 200 for the EU1 job list and usage statistics. The usage reply contains no remaining credit balance. An offline run used the evaluator and fixed-point Linux decoder on an AppTek development clip with mocked processor permission and API responses. It ran both arms across 11 decoded chunks each and confirmed all 22 fixture deletions. Separate fixtures exercised timed words, filler preservation, a model mismatch, failed deletion and recovery after a lost create response. The adapter made zero live audio submissions. The Enhanced build revision remains unreported. [Evaluation procedure](../../asr/README.md#speechmatics-enhanced) · [Usage fields](https://docs.speechmatics.com/api-ref/batch/get-usage-statistics)
+
+The Azure development adapter ran both glossary arms through the evaluator and fixed-point Linux decoder on the same AppTek clip. A network-isolated test double received 11 enhanced requests per arm and returned word offsets that the evaluator mapped to the recording timeline. Microsoft publishes both July and September release labels across views of its service-managed model documentation. The regional resource is unconfigured, and there is no verified returned build revision or free allocation. This trial sent zero live requests. [Evaluation procedure](../../asr/README.md#azure-llm-speech) · [General model documentation](https://learn.microsoft.com/azure/ai-services/speech-service/llm-speech) · [September model documentation](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/llm-speech?pivots=programming-language-python&tabs=new-foundry%2Clinux%2Cwindows)
 
 ## Development WER by accent
 

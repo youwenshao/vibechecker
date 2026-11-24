@@ -19,6 +19,7 @@ from vibechecker_media.asr import (
 )
 from vibechecker_media.asr_runtime import parse_snapshot, read_verified, serving_profile
 from vibechecker_media.audio import AudioError
+from vibechecker_media.azure_speech import AZURE_CANDIDATE
 
 from .asr_data import (
     CANDIDATES,
@@ -36,10 +37,10 @@ from .asr_metrics import score
 from .asr_operations import Operations
 from .asr_runtime import (
     MODELS,
-    Settings,
     add_settings_arguments,
     credentials,
     open_recognizer,
+    settings_from_args,
 )
 from .asr_sherpa import CohereTranscribe
 from .asr_transcribe_cpp import CanaryQwen
@@ -57,6 +58,7 @@ BUILT_IN = (
     "nova-3",
     "soniox-async-v6",
     "speechmatics-enhanced",
+    AZURE_CANDIDATE,
     "deepseek-asr",
     *LlamaCppSpeech.models,
 )
@@ -124,13 +126,13 @@ def _inputs(directory):
     return config, predictions
 
 
-def _recognizer(args, client):
+def _recognizer(args, client, settings):
     if args.parakeet_threads is not None and (
         args.candidate != "parakeet-tdt-0.6b-v2" or args.parakeet_threads < 1
     ):
         raise AsrError("unsupported_model_configuration")
-    if args.candidate in MODELS:
-        return open_recognizer(Settings.from_args(args), args.model_dir, client)
+    if settings is not None:
+        return open_recognizer(settings, args.model_dir, client)
     if args.candidate == "deepseek-asr":
         return DeepSeekAsr(client, credentials("DEEPSEEK_API_KEY"))
     if args.candidate in LlamaCppSpeech.models:
@@ -158,13 +160,17 @@ def _infer(args):
     manifest_hash = sha256(manifest)
     artifact = TypeAdapter(Digest).validate_python(args.artifact)
     if (
-        args.candidate in {"nova-3", "soniox-async-v6", "speechmatics-enhanced"}
+        args.candidate in {"nova-3", "soniox-async-v6", "speechmatics-enhanced", AZURE_CANDIDATE}
         and args.runtime_config is None
     ):
         raise ValueError("this provider requires the frozen runtime configuration")
-    if args.runtime_config is not None and read_verified(
-        args.runtime_config, artifact, args.model_dir
-    ) != Settings.from_args(args):
+    if args.candidate == AZURE_CANDIDATE and args.split != "dev":
+        raise AsrError("unverified_azure_model_release")
+    settings = settings_from_args(args) if args.candidate in MODELS else None
+    if (
+        args.runtime_config is not None
+        and read_verified(args.runtime_config, artifact, args.model_dir) != settings
+    ):
         raise ValueError("ASR arguments differ from the frozen runtime configuration")
     if args.split != "dev" and _shortlist(args.shortlist, manifest).get(args.candidate) != artifact:
         raise ValueError("candidate is outside the locked shortlist")
@@ -189,7 +195,7 @@ def _infer(args):
     checked = [(row, row.checked_audio(args.audio_root)) for row in selected]
     predictions_path = output / "predictions.jsonl"
     with httpx.Client(timeout=120, trust_env=False) as client:
-        provider = _recognizer(args, client)
+        provider = _recognizer(args, client, settings)
         output.mkdir(parents=True, exist_ok=False)
         failed = _run_predictions(provider, checked, completed, predictions_path)
     config = Candidate(

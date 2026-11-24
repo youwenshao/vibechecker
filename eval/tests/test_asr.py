@@ -21,6 +21,7 @@ from vibechecker_media import asr_runtime as media_runtime
 from vibechecker_media.asr import AsrError
 from vibechecker_media.asr_runtime import Settings, capture
 from vibechecker_media.audio import AudioChunk
+from vibechecker_media.azure_speech import AZURE_CANDIDATE
 from vibechecker_media.deepgram import NOVA_3_REVISION
 from vibechecker_media.release import read_release
 
@@ -245,6 +246,64 @@ def test_missing_held_out_data_cannot_pass_and_report_does_not_contain_text():
     assert result["passed"] is False
     assert result["missing_predictions"] == {"plain": 1, "glossary": 1}
     assert "private synthetic reference" not in json.dumps(result)
+
+
+def test_azure_cli_requires_processor_permission_matching_region_and_development_split(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(asr, "PRIVATE", tmp_path)
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "fixture")
+    monkeypatch.setattr(
+        media_runtime.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout="ffmpeg test\n")
+    )
+    audio = tmp_path / "1.wav"
+    audio.write_bytes(b"fixture")
+    row = recording(1, split="dev", audio_sha256=sha256(audio))
+    manifest = tmp_path / "inventory.json"
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    config = tmp_path / "azure.json"
+    config.write_text(
+        json.dumps(capture(Settings(candidate=AZURE_CANDIDATE, azure_region="eastus"), None)),
+        encoding="utf8",
+    )
+
+    def offline_client(**_kwargs):
+        pytest.fail("create an HTTP client only after the evaluation conditions pass")
+
+    monkeypatch.setattr(asr.httpx, "Client", offline_client)
+    args = [
+        "infer",
+        "--candidate",
+        AZURE_CANDIDATE,
+        "--domain",
+        "azure",
+        "--artifact",
+        sha256(config),
+        "--runtime-config",
+        str(config),
+        "--inventory",
+        str(manifest),
+        "--audio-root",
+        str(tmp_path),
+        "--output",
+        str(tmp_path / "run"),
+    ]
+    with pytest.raises(SystemExit) as denied:
+        main([*args, "--azure-region", "eastus"])
+    assert denied.value.code == 2
+
+    row = row.model_copy(update={"allowed_hosted": frozenset({AZURE_CANDIDATE})})
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    with pytest.raises(SystemExit) as wrong_region:
+        main([*args, "--azure-region", "westeurope"])
+    assert wrong_region.value.code == 2
+
+    row = row.model_copy(update={"split": "test"})
+    manifest.write_text(json.dumps([row.model_dump(mode="json")]), encoding="utf8")
+    with pytest.raises(SystemExit) as unverified_release:
+        main([*args, "--azure-region", "eastus", "--split", "test"])
+    assert unverified_release.value.code == 2
+    assert not (tmp_path / "run").exists()
 
 
 def test_nova3_cli_checks_consent_and_stops_a_drifted_run(tmp_path, monkeypatch):
