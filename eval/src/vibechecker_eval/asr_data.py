@@ -19,6 +19,15 @@ from .registry import sha256
 
 SEED = 20261124
 ACCENTS = ("chinese", "indian", "scottish", "southern-us", "general-american")
+ACCENT_MIN_GROUPS = 8
+ACCENT_MIN_WORDS = 2000
+PROSPECTIVE_MIN_RECORDINGS = 20
+PROSPECTIVE_MAX_RECORDINGS = 30
+PROSPECTIVE_MIN_GROUPS = 20
+GLOSSARY_MIN_OCCURRENCES = 100
+SILENCE_MIN_SECONDS = 1200
+LONG_FORM_SOURCES = frozenset({"nptel", "earnings21"})
+TWO_HOUR_SECONDS = 7200
 SOURCES = (
     "l2-arctic",
     "apptek",
@@ -216,6 +225,28 @@ def groups_for(rows: list[Recording]) -> dict[str, str]:
     }
 
 
+def _cover_silence(members: list[int], splits: dict[int, Split], seconds: Counter) -> None:
+    """Keep the seeded group count and change as few assignments as possible."""
+    held_out = sum(duration for group, duration in seconds.items() if splits[group] == "test")
+    if held_out >= SILENCE_MIN_SECONDS:
+        return
+    shortest_test = sorted((group for group in members if splits[group] == "test"), key=seconds.get)
+    longest_dev = sorted(
+        (group for group in members if splits[group] == "dev"), key=seconds.get, reverse=True
+    )
+    swaps = []
+    for outgoing, incoming in zip(shortest_test, longest_dev):
+        gain = seconds[incoming] - seconds[outgoing]
+        if gain <= 0:
+            break
+        swaps.append((outgoing, incoming))
+        held_out += gain
+        if held_out >= SILENCE_MIN_SECONDS:
+            for outgoing, incoming in swaps:
+                splits[outgoing], splits[incoming] = "dev", "test"
+            return
+
+
 def assign_splits(
     rows: list[Recording], *, development_exposures: tuple[Recording, ...] = ()
 ) -> list[Recording]:
@@ -230,7 +261,7 @@ def assign_splits(
     for row in rows:
         grouped[groups[row.id]].append(row)
     strata = defaultdict(list)
-    splits = {}
+    splits: dict[int, Split] = {}
     for group, examples in sorted(grouped.items()):
         sources = {row.source == "prospective" for row in examples}
         if True in sources and (False in sources or group in exposed):
@@ -249,6 +280,11 @@ def assign_splits(
         cutoff = max(1, round(len(members) * 0.3)) if len(members) > 1 else 0
         for index, group in enumerate(members):
             splits[group] = "test" if index < cutoff else "dev"
+    silence_seconds = Counter()
+    for row in rows:
+        if row.kind == "silence":
+            silence_seconds[groups[row.id]] += row.seconds
+    _cover_silence(strata.get("silence", []), splits, silence_seconds)
     return [
         row.model_copy(
             update={"split": splits[groups[row.id]], "development_only": groups[row.id] in exposed}

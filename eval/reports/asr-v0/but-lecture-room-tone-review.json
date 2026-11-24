@@ -1,0 +1,60 @@
+{
+  "archive_url": "https://merlin.fit.vutbr.cz/ReverbDB/BUT_ReverbDB_rel_19_06_RIR-Only.tgz",
+  "archive_etag": "\"22ad5de1d-58a92c6c861a7\"",
+  "prefix_sha256": "f1688046ef4d407241fdcbfd8ce3d2283076616aa0b75685441db048c260dcce",
+  "prefix_bytes": 4294967296,
+  "license": "CC-BY-4.0",
+  "clips_per_room": {
+    "VUT_FIT_E112": 16,
+    "VUT_FIT_D105": 30
+  },
+  "microphone": "01",
+  "clips_per_session": {
+    "SpkID02_20170824_S": 8,
+    "SpkID03_20170824_S": 8,
+    "SpkID02_20170901_S": 2,
+    "SpkID03_20170901_S": 2,
+    "SpkID04_20170901_S": 2,
+    "SpkID05_20170901_S": 2,
+    "SpkID06_20170901_S": 2,
+    "SpkID07_20170904_T": 20
+  },
+  "candidate_seconds": 2760.0815,
+  "confirmed_seconds": 0,
+  "listening_triage": {
+    "detector": "webrtcvad-wheels",
+    "version": "2.0.14.post1",
+    "mode": 0,
+    "frame_ms": 20,
+    "positive_frame_seconds": 11.08,
+    "recordings_positive_at_or_after_one_second": 14
+  },
+  "review_manifest_sha256": "9fe3eae9580ddf916d91468ccddb1113a7a0711e6661780e903ce0ce05010fd0",
+  "publisher_documentation": "https://speech.fit.vut.cz/software/but-speech-fit-reverb-database",
+  "human_reviewed_clips": 0,
+  "coverage_probe": {
+    "assumption": "All staged BUT ReverbDB and DEMAND clips approved in a temporary silence-only fixture",
+    "candidate_recordings": 92,
+    "independent_groups": 7,
+    "seed": 20261124,
+    "required_test_seconds": 1200,
+    "release_inventory_frozen": false,
+    "inference_run": false,
+    "seed_only": {
+      "held_out_groups": [
+        "demand-dkitchen",
+        "demand-dwashing"
+      ],
+      "held_out_seconds": 600.0,
+      "meets_duration": false
+    },
+    "revision_5": {
+      "held_out_groups": [
+        "but-reverbdb-vut_fit_d105",
+        "demand-dkitchen"
+      ],
+      "held_out_seconds": 2100.054875,
+      "meets_duration": true
+    }
+  }
+}

@@ -7,7 +7,23 @@ import numpy as np
 from rapidfuzz.distance import Levenshtein
 from vibechecker_media.text import normalized_words
 
-from .asr_data import ACCENTS, SEED, Candidate, Prediction, Recording
+from .asr_data import (
+    ACCENT_MIN_GROUPS,
+    ACCENT_MIN_WORDS,
+    ACCENTS,
+    GLOSSARY_MIN_OCCURRENCES,
+    HOSTED,
+    LONG_FORM_SOURCES,
+    PROSPECTIVE_MAX_RECORDINGS,
+    PROSPECTIVE_MIN_GROUPS,
+    PROSPECTIVE_MIN_RECORDINGS,
+    SEED,
+    SILENCE_MIN_SECONDS,
+    TWO_HOUR_SECONDS,
+    Candidate,
+    Prediction,
+    Recording,
+)
 
 
 def wer(rows, predictions, groups, arm="plain"):
@@ -50,6 +66,76 @@ def occurrences(tokens, term):
     return sum(tokens[i : i + len(term)] == term for i in range(len(tokens) - len(term) + 1))
 
 
+def normalized_terms(terms):
+    return {tuple(tokens) for term in terms if (tokens := normalized_words(term))}
+
+
+def reference_coverage(rows: list[Recording], groups: dict[str, str]) -> dict:
+    """Count available evidence before reading predictions or calling a recognizer."""
+    test = [row for row in rows if row.split == "test"]
+    prospective = [row for row in rows if row.split == "prospective"]
+    reference_counts = Counter()
+    accent_groups = defaultdict(set)
+    glossary_count = 0
+    for row in test:
+        reference = normalized_words(row.reference)
+        if row.accent and reference:
+            reference_counts[row.accent] += len(reference)
+            accent_groups[row.accent].add(groups[row.id])
+        glossary_count += sum(
+            occurrences(reference, list(term)) for term in normalized_terms(row.terms)
+        )
+    accents = {
+        accent: {"groups": len(accent_groups[accent]), "reference_words": reference_counts[accent]}
+        for accent in ACCENTS
+    }
+    quiet = [row for row in test if row.kind == "silence"]
+    quiet_seconds = sum(row.seconds for row in quiet)
+    lectures = [row for row in prospective if normalized_words(row.reference)]
+    lecture_groups = len({groups[row.id] for row in lectures})
+    long = [row for row in test if row.kind == "long"]
+    windows = defaultdict(Counter)
+    for row in long:
+        windows[row.source]["first_reference_words"] += len(normalized_words(row.first_reference))
+        windows[row.source]["last_reference_words"] += len(normalized_words(row.last_reference))
+    two_hour_count = sum(row.seconds >= TWO_HOUR_SECONDS for row in long)
+    return {
+        "accent_slices": accents,
+        "prospective": {
+            "recordings": len(prospective),
+            "groups_with_reference_words": lecture_groups,
+        },
+        "glossary_reference_occurrences": glossary_count,
+        "silence": {"seconds": quiet_seconds, "groups": len({groups[row.id] for row in quiet})},
+        "long_form": {
+            "reference_words_by_source": dict(sorted(windows.items())),
+            "two_hour_recordings": two_hour_count,
+        },
+        "hosted_unapproved_recordings": {
+            split: {
+                provider: sum(provider not in row.allowed_hosted for row in selected)
+                for provider in sorted(HOSTED)
+            }
+            for split, selected in (("test", test), ("prospective", prospective))
+        },
+        "sufficient": {
+            "accent": all(
+                stat["groups"] >= ACCENT_MIN_GROUPS and stat["reference_words"] >= ACCENT_MIN_WORDS
+                for stat in accents.values()
+            ),
+            "prospective": PROSPECTIVE_MIN_RECORDINGS
+            <= len(prospective)
+            <= PROSPECTIVE_MAX_RECORDINGS
+            and lecture_groups >= PROSPECTIVE_MIN_GROUPS,
+            "glossary": glossary_count >= GLOSSARY_MIN_OCCURRENCES,
+            "silence": quiet_seconds >= SILENCE_MIN_SECONDS,
+            "long_form": LONG_FORM_SOURCES <= windows.keys()
+            and all(all(counts.values()) for counts in windows.values()),
+            "two_hour_recording": two_hour_count > 0,
+        },
+    }
+
+
 def glossary(rows, predictions, groups):
     eligible = [row for row in rows if row.terms]
     metrics = {}
@@ -61,8 +147,7 @@ def glossary(rows, predictions, groups):
                 continue
             reference = normalized_words(row.reference)
             hypothesis = normalized_words(result.text)
-            terms = {tuple(normalized_words(term)) for term in row.terms} - {()}
-            for term in sorted(terms):
+            for term in sorted(normalized_terms(row.terms)):
                 expected = occurrences(reference, list(term))
                 actual = occurrences(hypothesis, list(term))
                 counts["reference_terms"] += expected
@@ -83,12 +168,13 @@ def glossary(rows, predictions, groups):
 
 
 def silence(rows, predictions):
-    seconds = words = 0
-    for row in rows:
-        result = predictions.get((row.id, "plain"))
-        if row.kind == "silence" and result is not None:
-            seconds += row.seconds
-            words += len(normalized_words(result.text))
+    observed = [
+        (row.seconds, len(normalized_words(result.text)))
+        for row in rows
+        if row.kind == "silence" and (result := predictions.get((row.id, "plain"))) is not None
+    ]
+    seconds = sum(duration for duration, _ in observed)
+    words = sum(count for _, count in observed)
     return {
         "seconds": seconds,
         "words": words,
@@ -121,7 +207,7 @@ def long_form(rows, predictions):
             continue
         counts = results.setdefault(row.source, Counter())
         counts["recordings"] += 1
-        counts["two_hour_recordings"] += row.seconds >= 7200
+        counts["two_hour_recordings"] += row.seconds >= TWO_HOUR_SECONDS
         counts["runtime_seconds"] += result.seconds
         hypothesis = normalized_words(result.text)
         words = sorted(
@@ -222,20 +308,25 @@ def score(
     )
     gates = {
         "complete_comparison": bool(test and prospective) and not missing_plain,
-        "accent_wer": all(_has_wer(stat, 8, 2000) for stat in accent_metrics.values()),
+        "accent_wer": all(
+            _has_wer(stat, ACCENT_MIN_GROUPS, ACCENT_MIN_WORDS) for stat in accent_metrics.values()
+        ),
         "accent_ratio": ratio is not None and ratio <= 2,
-        "prospective_wer": 20 <= len(prospective) <= 30 and _has_wer(lecture_wer, 20, 1),
+        "prospective_wer": (
+            PROSPECTIVE_MIN_RECORDINGS <= len(prospective) <= PROSPECTIVE_MAX_RECORDINGS
+            and _has_wer(lecture_wer, PROSPECTIVE_MIN_GROUPS, 1)
+        ),
         "glossary": (
             candidate.glossary
             and not missing_plain
             and not missing_glossary
-            and plain["reference_terms"] >= 100
-            and biased["reference_terms"] >= 100
+            and plain["reference_terms"] >= GLOSSARY_MIN_OCCURRENCES
+            and biased["reference_terms"] >= GLOSSARY_MIN_OCCURRENCES
             and biased["recall"] >= max(plain["recall"], 0.85)
             and biased["wer"]["rate"] <= plain["wer"]["rate"] + 0.01
         ),
-        "silence": quiet["seconds"] >= 1200 and quiet["words_per_minute"] <= 0.5,
-        "long_form": {"nptel", "earnings21"} <= long.keys()
+        "silence": quiet["seconds"] >= SILENCE_MIN_SECONDS and quiet["words_per_minute"] <= 0.5,
+        "long_form": LONG_FORM_SOURCES <= long.keys()
         and all(
             item["drift"] is not None
             and item["drift"] <= 0.05

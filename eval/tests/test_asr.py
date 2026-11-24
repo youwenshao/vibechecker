@@ -643,6 +643,83 @@ def test_report_requires_frozen_inventory_digest_for_held_out_predictions(tmp_pa
     assert main(args) == 0
 
 
+def test_silence_split_preserves_group_count_and_uses_feasible_duration():
+    def quiet(index, duration, room=None):
+        return recording(
+            index,
+            session=room,
+            speaker=room,
+            source="but-reverbdb",
+            accent=None,
+            kind="silence",
+            reference="",
+            seconds=duration,
+        )
+
+    public = [quiet(i, 300) for i in range(1, 8)]
+    baseline = {row.id for row in assign_splits(public) if row.split == "test"}
+    assert len(baseline) == 2
+    enough = [
+        row.model_copy(update={"seconds": 900}) if row.id in baseline else row for row in public
+    ]
+    assert {row.id for row in assign_splits(enough) if row.split == "test"} == baseline
+    quiet_dev = next(index for index, row in enumerate(public) if row.id not in baseline)
+    top = public[quiet_dev]
+    public[quiet_dev] = top.model_copy(update={"seconds": 950})
+    second_take = quiet(20, 60, room=top.session).model_copy(update={"speakers": top.speakers})
+    exposure = quiet(21, 1600).model_copy(update={"split": "dev"})
+    result = assign_splits(public + [second_take, exposure], development_exposures=(exposure,))
+    holdout = [row for row in result if row.split == "test"]
+    holdout_ids = {row.id for row in holdout}
+    assert sum(row.seconds for row in holdout) == 1310
+    assert holdout_ids & baseline
+    assert len(set(validate_splits(holdout).values())) == 2
+    assert exposure.id not in holdout_ids
+    assert {top.id, second_take.id} <= holdout_ids
+    assert {row.id: row.split for row in result} == {
+        row.id: row.split
+        for row in assign_splits(
+            list(reversed(public + [second_take, exposure])), development_exposures=(exposure,)
+        )
+    }
+
+
+def test_report_shows_unscored_inventory_coverage(tmp_path, monkeypatch):
+    monkeypatch.setattr(asr, "PRIVATE", tmp_path)
+    rows = [
+        recording(
+            1,
+            speaker="shared",
+            split="test",
+            reference="dose dose",
+            terms=["dose", "Dose!"],
+            allowed_hosted=["scribe-v3"],
+        ),
+        recording(2, speaker="shared", split="test", reference="dose"),
+        recording(
+            3, speaker="room", split="test", kind="silence", accent=None, reference="", seconds=600
+        ),
+        recording(4, split="dev", kind="silence", accent=None, reference="", seconds=1200),
+    ]
+    manifest = tmp_path / "frozen.json"
+    manifest.write_text(json.dumps([row.model_dump(mode="json") for row in rows]))
+    reports = tmp_path / "reports"
+    assert (
+        main(["report", "--inventory", str(manifest), "--reports", str(reports), "--enforce"]) == 1
+    )
+    raw = (reports / "report.json").read_text(encoding="utf8")
+    report = json.loads(raw)
+    coverage = report["inventory_coverage"]
+    assert all(candidate is None for candidate in report["candidates"].values())
+    assert coverage["accent_slices"]["scottish"] == {"groups": 1, "reference_words": 3}
+    assert coverage["glossary_reference_occurrences"] == 2
+    assert coverage["silence"] == {"seconds": 600, "groups": 1}
+    assert not any(coverage["sufficient"].values())
+    assert coverage["hosted_unapproved_recordings"]["test"]["scribe-v3"] == 2
+    assert "dose" not in raw and "record-" not in raw and "shared" not in raw
+    assert "10.00 minutes" in (reports / "report.md").read_text(encoding="utf8")
+
+
 def test_development_glossary_reports_recall_and_foil_insertions():
     rows = [
         recording(
@@ -866,6 +943,7 @@ def test_release_requires_bound_operating_budget_and_measured_failover(
         6000,
     )
     report = json.loads(report_path.read_bytes())
+    assert all(report["inventory_coverage"]["sufficient"].values())
     assert report["serving_configurations"] == fixture["serving_configurations"]
     assert report["operational_evidence_sha256"] == sha256(operations_path)
     assert report["conservative_cost_usd_per_audio_hour"] == 0.36

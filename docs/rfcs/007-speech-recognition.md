@@ -44,6 +44,10 @@ Record a curator-reviewed grant for each prospective recording before freezing t
 
 Screen DEMAND's DKITCHEN, DLIVING, DWASHING and OOFFICE recordings using channel 01 of the publisher's 16 kHz edition. Review fixed one-minute windows from the first 300 seconds of each original. Admit only the windows a human reviewer confirms contain room background without speech or music. Link every window from the same environment in one group and apply the existing seeded split to the combined eligible inventory. Keep this intake local until the intended processor's use is approved. [Publisher methods and license](https://zenodo.org/records/1227121/files/DEMAND.pdf?download=1) · [Intake procedure](../../eval/asr/README.md#demand-indoor-room-tone-review)
 
+### Revision 5 · Silence duration in the held-out split
+
+Recorded before held-out recognition. The room-tone inventory can include the pinned E112 and D105 lecture-room captures after human listening. Keep the existing seeded assignment when it provides at least 20 minutes of held-out silence. When it falls short, swap the shortest selected silence-stratum group with the longest eligible development group in that stratum, using seeded order to break ties. Repeat whole-group swaps only as far as needed. Apply them only when the resulting test set reaches 20 minutes. Keep the seeded number of held-out groups and all exclusions for prior exposure. Leave other strata on their original assignments. This calculation uses reviewed recording durations and group links before any candidate runs. [Pinned lecture rooms](../../eval/asr/README.md#but-reverbdb-lecture-room-review)
+
 ## Metrics and release gates
 
 The local glossary diagnostic uses six authored technical passages and six topical foils. It renders every script with the same two eSpeak NG voice presets. Each passage contains all five supplied terms once and its foil contains none. Supply the same glossary to both scripts in the biased arm. Freeze the generated audio and inventory before decoding. Report exact term recall, extra term matches and raw WER for both arms. These synthetic recordings stay in development and use no hosted processors.

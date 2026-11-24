@@ -6,7 +6,16 @@ from pathlib import Path
 
 from pydantic import TypeAdapter, field_serializer
 
-from .asr_data import Digest, OpaqueId, Record, Recording, groups_for
+from .asr_data import (
+    PROSPECTIVE_MAX_RECORDINGS,
+    PROSPECTIVE_MIN_GROUPS,
+    PROSPECTIVE_MIN_RECORDINGS,
+    Digest,
+    OpaqueId,
+    Record,
+    Recording,
+    groups_for,
+)
 
 
 class ConsentError(ValueError):
@@ -61,7 +70,10 @@ def checked_grant(row: Recording, grants: dict[str, LectureGrant]) -> LectureGra
 
 
 def check_cohort(rows: list[Recording]) -> None:
-    if not 20 <= len(rows) <= 30 or len(set(groups_for(rows).values())) < 20:
+    if (
+        not PROSPECTIVE_MIN_RECORDINGS <= len(rows) <= PROSPECTIVE_MAX_RECORDINGS
+        or len(set(groups_for(rows).values())) < PROSPECTIVE_MIN_GROUPS
+    ):
         raise ConsentError(
             "prospective cohort needs 20–30 lectures and at least 20 independent groups"
         )

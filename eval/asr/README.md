@@ -12,6 +12,8 @@ uv run python -m vibechecker_eval.asr freeze eval/data/asr/intake.json eval/data
 
 The freezing command assigns connected speaker, session and duplicate-audio groups to one split and prints the inventory SHA-256. When reusing sources, repeat `--dev-exposure path/to/prior-frozen.json` for every historical development inventory from those sources. Each exposure inventory must contain only development rows. Use stable publisher IDs when preparing a new excerpt. The freeze marks linked groups development-only before partitioning. Save the exposure inventory hashes, source revision, rights decisions and configuration digest with the run. Keep all content and per-recording output inside the ignored data directory.
 
+Before inference, run `report --inventory` with a fresh `--reports` directory and omit `--predictions`. The output counts available held-out groups, reference words, glossary terms, room tone and long recordings. In the JSON, check `inventory_coverage.sufficient` and `hosted_unapproved_recordings` before spending provider credits. An inventory containing prospective lectures requires the current `--lecture-consent` register. Release still requires measured candidate performance and operations evidence.
+
 ## Prospective lecture intake
 
 Collect 20–30 previously unevaluated real lectures with at least 20 independent speaker and session groups. Ask the curator to verify the complete verbatim reference and check the audio, speaker metadata, accent attribution and membership against earlier exposure inventories. Keep the written permissions for speakers, institutional conditions and the allowed processing environments with that review. Review the consent terms before taking recordings to any managed compute environment such as Modal. Public corpus excerpts are development or public held-out material under the applicable source terms.
@@ -427,6 +429,21 @@ Generate an offline listening page beside the staged sheet. Open `listen.html` l
 
 ```powershell
 uv run python -m ops.media.room_tone_listen eval/data/asr-but-reverb-review/room-tone/review.json
+```
+
+## BUT ReverbDB lecture room review
+
+The E112 and D105 selection uses microphone 01 in the two lecture rooms. It stages 16 one-minute publisher files from E112 and 30 from D105, including captures from the two dates represented in D105. Download the first 4 GiB of the same publisher archive if the local prefix is unavailable. A repeat must match the pinned prefix and review hashes. Open the offline listening page and save the review beside the staged sheet before exporting. [Publisher room descriptions and license](https://speech.fit.vut.cz/software/but-speech-fit-reverb-database) · [Review evidence](../reports/asr-v0/but-lecture-room-tone-review.json)
+
+```powershell
+$roomRoot = 'eval/data/asr-but-reverb-review'
+$roomPrefix = Join-Path $roomRoot 'rir-only-first-4096m.tgz'
+$roomArchive = 'https://merlin.fit.vutbr.cz/ReverbDB/BUT_ReverbDB_rel_19_06_RIR-Only.tgz'
+curl.exe --fail --location --range 0-4294967295 -H 'If-Match: "22ad5de1d-58a92c6c861a7"' --output $roomPrefix $roomArchive
+uv run python -m ops.media.but_room_tone_review --lecture-rooms $roomPrefix (Join-Path $roomRoot 'lecture-rooms')
+uv run python -m ops.media.room_tone_listen (Join-Path $roomRoot 'lecture-rooms/review.json')
+uv run python -m ops.media.but_room_tone_review --lecture-rooms --admit-reviewed `
+  (Join-Path $roomRoot 'lecture-rooms/room-tone-reviewed.json') (Join-Path $roomRoot 'lecture-rooms/inventory.json')
 ```
 
 ## DEMAND indoor room tone review

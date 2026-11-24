@@ -42,7 +42,7 @@ from .asr_data import (
     inventory,
     validate_splits,
 )
-from .asr_metrics import score
+from .asr_metrics import reference_coverage, score
 from .asr_operations import Operations
 from .asr_runtime import (
     MODELS,
@@ -310,6 +310,39 @@ def _markdown(report):
         ]
     if "prospective_acquired_on" in report:
         lines += [f"Prospective cohort acquired on {report['prospective_acquired_on']}.", ""]
+    coverage = report.get("inventory_coverage")
+    if coverage is not None:
+        quiet = coverage["silence"]
+        lectures = coverage["prospective"]
+        missing = [
+            name.replace("_", " ") for name, enough in coverage["sufficient"].items() if not enough
+        ]
+        lines += [
+            "## Frozen inventory coverage",
+            "",
+            (
+                f"Held-out silence covers **{quiet['seconds'] / 60:.2f} minutes** across "
+                f"**{quiet['groups']}** linked groups."
+            ),
+            (
+                f"The prospective split contains **{lectures['recordings']}** lectures across "
+                f"**{lectures['groups_with_reference_words']}** linked groups with reference words."
+            ),
+            f"Held-out glossary references contain **{coverage['glossary_reference_occurrences']}** occurrences.",
+            "",
+            "| Held-out accent | Linked groups | Reference words |",
+            "|---|---:|---:|",
+        ]
+        for accent, values in coverage["accent_slices"].items():
+            lines.append(f"| {accent} | {values['groups']} | {values['reference_words']} |")
+        if missing:
+            lines += ["", f"Coverage remains insufficient for {', '.join(missing)}."]
+        lines += [
+            "",
+            "The JSON includes long-form reference coverage and processor permission counts.",
+            "",
+        ]
+    lines += ["## Candidate results", ""]
     lines += [
         "| Candidate | Dev WER | Worst held-out slice WER | Prospective WER | Gates |",
         "|---|---:|---:|---:|---|",
@@ -386,6 +419,7 @@ def _report(args):
     rows, frozen_hash = [], None
     configurations = {}
     operations = operations_digest = None
+    coverage = None
     prospective, consent_path = [], None
     if args.inventory is not None:
         manifest = _private(args.inventory)
@@ -396,6 +430,7 @@ def _report(args):
         if prospective:
             consent_path = _consent_path(args.lecture_consent)
             verify_cohort(prospective, consent_path)
+        coverage = reference_coverage(rows, groups)
         ids = {row.id: row for row in rows}
         shortlist = _shortlist(args.shortlist, manifest)
         configurations = _serving_configurations(args.runtime_config, shortlist)
@@ -491,6 +526,8 @@ def _report(args):
     }
     if consent_path is not None:
         report["prospective_acquired_on"] = verify_cohort(prospective, consent_path).isoformat()
+    if coverage is not None:
+        report["inventory_coverage"] = coverage
     if primary and fallback:
         report["ranked_pair"] = {"primary": primary, "fallback": fallback}
     if operations:
