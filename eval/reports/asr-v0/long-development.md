@@ -47,6 +47,8 @@ Parakeet TDT 0.6B v2 INT8 processed the first 7,200 seconds of the NIST Handbook
 
 All retained intervals were bounded and ordered by start. The exact upload's first and last 15-minute windows contain 1,641 and 1,853 words in complete publisher cues. The two clips and boundary-crossing cues are staged for human review. The run measures local recognition without Storage, queues or post-processing, and incurred no hosted charges. Drift and word-boundary accuracy require verified references and human timing anchors.
 
+The Silero development replay used the same Opus, Parakeet weights, ONNX ASR runtime and decoder. With 300 ms of trailing quiet, it submitted 1,637 chunks and completed in 417.95 seconds. All retained intervals were bounded and ordered by start. Timing covered 14,463 of 14,507 normalized hypothesis words (99.70%). The two hypotheses differ by 761 normalized edits. Verified reference windows are needed to establish which differences improve accuracy. [Paired run evidence](speech-detection-development.json) · [Silero reproduction](../../asr/README.md#compare-the-silero-speech-detector-locally)
+
 ## Upload preprocessing across Linux and M6
 
 A two-CPU Linux x86-64 container with FFmpeg 5.1.9 and an Apple M6 with FFmpeg 9.0.2 read identical Ogg Opus files through the lecture worker's upload verifier and VAD. Both loaded `httpx` 0.28.1 and `webrtcvad-wheels` 2.0.14.post1 with identical worker audio and ASR adapter source hashes. The short files came from the app's WebCodecs and ffmpeg.wasm encoders in Chromium 159.0.8154.6, using the same AppTek development excerpt. [Prepared audio comparison](preprocessing-comparison.json)

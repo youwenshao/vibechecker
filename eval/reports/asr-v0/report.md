@@ -67,6 +67,23 @@ The 60-second crop and its 61-word reference both reproduce exactly from the pin
 
 The full replays reproduced both archived normalized predictions. The diagnostic omits outputs using the publisher's speech spans, which the worker does not receive. The original scores remain the development results. Listening review is still needed to classify the low-level audio, and any change to speech detection needs independent testing with quiet speech and verified room tone.
 
+### Speech detection development comparison
+
+An onset floor of −50 dBFS reduced AppTek chunks outside annotated speech from 29 to six, but missed 19 of 48 read-speech clips attenuated by 30 dB. WebRTC mode 2 missed two. Pinned Silero v6.2.2 reduced the out-of-span count to seven and submitted all 48 quiet clips. The Parakeet recognizer returned an empty transcript on one of those 48 clips with Silero. [Pinned Silero implementation](https://github.com/snakers4/silero-vad/tree/60b7ffa243625ebdc1070275a29f18c87843786a) · [Comparison data](speech-detection-development.json)
+
+| Development input | Recognizer | Reference words | WebRTC mode 2 WER | Silero WER |
+| --- | --- | ---: | ---: | ---: |
+| Five AppTek Opus uploads | Parakeet INT8 | 473 | 33.19% | 23.04% |
+| Same five AppTek references, original WAV | Cohere Transcribe INT8 | 473 | 33.19% | 22.20% |
+| 48 read-speech clips, original level | Parakeet INT8 | 348 | 36.49% | 26.72% |
+| 48 read-speech clips, attenuated by 30 dB | Parakeet INT8 | 348 | 37.93% | 33.62% |
+| Same 48 clips, one half attenuated by 30 dB | Parakeet INT8 | 348 | 42.53% | 43.68% |
+| 24 authored technical speech clips | Parakeet INT8 | 510 | 8.82% | 12.16% |
+
+Each pair used the same recognizer and PCM with an empty glossary. The comparison used the worker's chunk cap and padding. Silero submitted zero of 20 generated non-speech minutes. WebRTC submitted 148 seconds and Parakeet returned 84 words. The 26 staged BUT recordings remain unreviewed, with 380 ms submitted by WebRTC and zero by Silero. The release silence gate still measures insertions with speech detection bypassed on verified recordings. [Release protocol](../../../docs/rfcs/007-speech-recognition.md#metrics-and-release-gates) · [Reproduction](../../asr/README.md#compare-the-silero-speech-detector-locally)
+
+A follow-up kept the 300 ms pre-roll and let Silero wait 600 ms after speech activity before ending a chunk. On the 24 authored clips this reduced chunks from 43 to 24, errors from 62 to 45 and increased exact term matches from 30 to 33 of 60. It reduced errors from 117 to 100 after uniform 30 dB attenuation and from 152 to 142 with half-clip attenuation. On the five AppTek WAVs, chunks fell from 52 to 33 and errors rose from 106 to 116. The 600 ms setting remains a development candidate for a paired full-upload run. [Quiet-tail diagnostic](speech-detection-development.json)
+
 ## Cohere local CPU measurement · 24 November 2026
 
 Cohere Transcribe INT8 processed the same five AppTek development clips. The local sherpa-onnx 2.0.3 configuration returned text, with a pooled WER of 32.98% and a 95% speaker-group interval of 19.84–56.45%. Decoding and recognition took 57.07 seconds across 285.9 audio seconds. The complete local invocation took 82.61 seconds including startup and file verification. The run used four CPU threads in a network-isolated Linux container on an Intel Core Ultra 7 258V and incurred no hosted charges. [Pinned model and configuration](../../asr/README.md#local-cohere-int8-comparison)

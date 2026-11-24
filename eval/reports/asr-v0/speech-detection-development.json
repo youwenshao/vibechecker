@@ -1,0 +1,1136 @@
+{
+  "protocol": "RFC-007",
+  "date": "2026-11-24",
+  "development_only": true,
+  "host": "Windows 11 Intel Core Ultra 7 258V",
+  "worker_audio_sha256": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54",
+  "webrtcvad_wheels": "2.0.14.post1",
+  "onnx_asr": "0.12.0",
+  "onnxruntime": "1.32.0",
+  "sherpa_onnx": "2.0.3",
+  "parakeet_weight_files": {
+    "config.json": "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466",
+    "decoder_joint-model.int8.onnx": "a449f49acd68979d418651dd2dcb737cc0f1bf0225e009e29ee326354edbf7d3",
+    "encoder-model.int8.onnx": "3e0581fda6ab843888b51e56d7ee78b6d5bc3237ec113af1f732d1d5286aa155",
+    "nemo128.onnx": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+    "vocab.txt": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"
+  },
+  "parakeet_threads": 2,
+  "cohere_configuration_sha256": "41a9ecc89b880d2993acdd0b70c91d078ec230053cc6ae30c35c13ef322a1274",
+  "apptek_metadata_revision": "82a72903da3c868604f6dc20ddc8788b25ed4f86",
+  "apptek_metadata_sha256": {
+    "en-CN": "b616cb6d091d8d609079b99da406d69cc343bdbe0c23c1d211e5fa1976d5ea9f",
+    "en-GB_SCT": "2b79ca8945989ceab44d6e8b14db5ef5a0e62179393fc2c5635231c739f82c25",
+    "en-IN": "989c5db3097426b8f64263487db4f9d37357ccc2d82b20d9d5dd82bcbfd51672",
+    "en-US_General": "2c37db51246dd8be8c3e1946afd8ee5ad15ef5857db4e1a39393abc711524d72",
+    "en-US_Southern": "0430583c0ce7de77dcf489ea2ef6c8202800edf9d7e8a2b2bacc46cd7ce4d495"
+  },
+  "frozen_inventory_sha256": {
+    "asr-apptek-five": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+    "asr-speechocean-adult": "f6eb2bc38df5cfc9f8d605e1b7b3e77501de050cfb80b2bf25bf213ebd6b1a5e",
+    "asr-synthetic-glossary": "822b925c435d1b5c4cc9116f05bce46afa66725899bea0d30b2ebc715cc29e6c",
+    "asr-synthetic-nonspeech": "4dd86c3c40aeacf00cd853f179c9bacca6cbba60a84247103b28e6472e674405"
+  },
+  "unreviewed_room_background_manifest_sha256": "b98dae071907ccb0784aa80e656a03cbc20491dbf8e2a7a41c6e9a41129d83e2",
+  "configuration": {
+    "worker_frame_ms": 20,
+    "worker_padding_ms": 300,
+    "worker_maximum_chunk_ms": 30000,
+    "silero_revision": "60b7ffa243625ebdc1070275a29f18c87843786a",
+    "silero_model_sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+    "silero_license_sha256": "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b",
+    "silero_detector_threads": 1,
+    "silero_start_probability": 0.5,
+    "silero_continue_probability": 0.35,
+    "silero_window_ms": 32,
+    "silero_window_context_samples": 64,
+    "silero_frame_probability": "latest completed model window",
+    "gain_control": "Whole-fixture 95th-percentile frame RMS raised toward -24 dBFS with at most +24 dB and applied only to the detector signal"
+  },
+  "chunk_screen": {
+    "asr-apptek-five": {
+      "baseline": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 55,
+        "submitted_ms": 241900,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 29,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 180160
+      },
+      "mode3": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 67,
+        "submitted_ms": 204500,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 14,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 179190
+      },
+      "two-positive-frames": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 55,
+        "submitted_ms": 241220,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 29,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 180160
+      },
+      "onset-minus-50": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 32,
+        "submitted_ms": 215860,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 6,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 179990
+      },
+      "onset-minus-45": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 30,
+        "submitted_ms": 212820,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 4,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 179270
+      },
+      "onset-minus-40": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 27,
+        "submitted_ms": 206620,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 1,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 178750
+      },
+      "silero-raw": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 52,
+        "submitted_ms": 202400,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 7,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 178650
+      },
+      "silero-gain": {
+        "clips": 5,
+        "empty_clips": 0,
+        "chunk_count": 52,
+        "submitted_ms": 202400,
+        "clip_ms": 285880,
+        "nonoverlap_chunks": 7,
+        "annotated_ms": 180160,
+        "covered_annotated_ms": 178650
+      }
+    },
+    "asr-speechocean-adult": {
+      "baseline": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 90,
+        "submitted_ms": 206761,
+        "clip_ms": 214379
+      },
+      "mode3": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 79,
+        "submitted_ms": 193821,
+        "clip_ms": 214379
+      },
+      "two-positive-frames": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 90,
+        "submitted_ms": 206441,
+        "clip_ms": 214379
+      },
+      "onset-minus-50": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 71,
+        "submitted_ms": 200601,
+        "clip_ms": 214379
+      },
+      "onset-minus-45": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 69,
+        "submitted_ms": 198401,
+        "clip_ms": 214379
+      },
+      "onset-minus-40": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 67,
+        "submitted_ms": 196221,
+        "clip_ms": 214379
+      },
+      "silero-raw": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 71,
+        "submitted_ms": 189903,
+        "clip_ms": 214379
+      },
+      "silero-gain": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 70,
+        "submitted_ms": 190303,
+        "clip_ms": 214379
+      }
+    },
+    "asr-speechocean-adult/-18db": {
+      "baseline": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 77,
+        "submitted_ms": 190344,
+        "clip_ms": 214379
+      },
+      "mode3": {
+        "clips": 48,
+        "empty_clips": 3,
+        "chunk_count": 97,
+        "submitted_ms": 143740,
+        "clip_ms": 214379
+      },
+      "two-positive-frames": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 77,
+        "submitted_ms": 189244,
+        "clip_ms": 214379
+      },
+      "onset-minus-50": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 71,
+        "submitted_ms": 183804,
+        "clip_ms": 214379
+      },
+      "onset-minus-45": {
+        "clips": 48,
+        "empty_clips": 1,
+        "chunk_count": 64,
+        "submitted_ms": 172684,
+        "clip_ms": 214379
+      },
+      "onset-minus-40": {
+        "clips": 48,
+        "empty_clips": 14,
+        "chunk_count": 38,
+        "submitted_ms": 108164,
+        "clip_ms": 214379
+      },
+      "silero-raw": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 71,
+        "submitted_ms": 184371,
+        "clip_ms": 214379
+      },
+      "silero-gain": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 70,
+        "submitted_ms": 189863,
+        "clip_ms": 214379
+      }
+    },
+    "asr-speechocean-adult/-30db": {
+      "baseline": {
+        "clips": 48,
+        "empty_clips": 2,
+        "chunk_count": 91,
+        "submitted_ms": 156164,
+        "clip_ms": 214379
+      },
+      "mode3": {
+        "clips": 48,
+        "empty_clips": 23,
+        "chunk_count": 43,
+        "submitted_ms": 49360,
+        "clip_ms": 214379
+      },
+      "two-positive-frames": {
+        "clips": 48,
+        "empty_clips": 2,
+        "chunk_count": 91,
+        "submitted_ms": 154944,
+        "clip_ms": 214379
+      },
+      "onset-minus-50": {
+        "clips": 48,
+        "empty_clips": 19,
+        "chunk_count": 34,
+        "submitted_ms": 86884,
+        "clip_ms": 214379
+      },
+      "onset-minus-45": {
+        "clips": 48,
+        "empty_clips": 30,
+        "chunk_count": 20,
+        "submitted_ms": 49364,
+        "clip_ms": 214379
+      },
+      "onset-minus-40": {
+        "clips": 48,
+        "empty_clips": 45,
+        "chunk_count": 3,
+        "submitted_ms": 8160,
+        "clip_ms": 214379
+      },
+      "silero-raw": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 74,
+        "submitted_ms": 172160,
+        "clip_ms": 214379
+      },
+      "silero-gain": {
+        "clips": 48,
+        "empty_clips": 0,
+        "chunk_count": 73,
+        "submitted_ms": 188540,
+        "clip_ms": 214379
+      }
+    },
+    "asr-synthetic-glossary/-30db": {
+      "baseline": {
+        "clips": 24,
+        "empty_clips": 0,
+        "chunk_count": 35,
+        "submitted_ms": 224469,
+        "clip_ms": 224549
+      },
+      "mode3": {
+        "clips": 24,
+        "empty_clips": 0,
+        "chunk_count": 69,
+        "submitted_ms": 219957,
+        "clip_ms": 224549
+      },
+      "two-positive-frames": {
+        "clips": 24,
+        "empty_clips": 0,
+        "chunk_count": 35,
+        "submitted_ms": 224449,
+        "clip_ms": 224549
+      },
+      "onset-minus-50": {
+        "clips": 24,
+        "empty_clips": 0,
+        "chunk_count": 35,
+        "submitted_ms": 224449,
+        "clip_ms": 224549
+      },
+      "onset-minus-45": {
+        "clips": 24,
+        "empty_clips": 0,
+        "chunk_count": 35,
+        "submitted_ms": 219549,
+        "clip_ms": 224549
+      },
+      "onset-minus-40": {
+        "clips": 24,
+        "empty_clips": 24,
+        "chunk_count": 0,
+        "submitted_ms": 0,
+        "clip_ms": 224549
+      },
+      "silero-raw": {
+        "clips": 24,
+        "empty_clips": 0,
+        "chunk_count": 33,
+        "submitted_ms": 223503,
+        "clip_ms": 224549
+      },
+      "silero-gain": {
+        "clips": 24,
+        "empty_clips": 0,
+        "chunk_count": 41,
+        "submitted_ms": 224496,
+        "clip_ms": 224549
+      }
+    },
+    "asr-synthetic-nonspeech": {
+      "baseline": {
+        "clips": 40,
+        "empty_clips": 1,
+        "chunk_count": 121,
+        "submitted_ms": 148000,
+        "clip_ms": 1200000
+      },
+      "mode3": {
+        "clips": 40,
+        "empty_clips": 2,
+        "chunk_count": 121,
+        "submitted_ms": 144980,
+        "clip_ms": 1200000
+      },
+      "two-positive-frames": {
+        "clips": 40,
+        "empty_clips": 1,
+        "chunk_count": 121,
+        "submitted_ms": 146540,
+        "clip_ms": 1200000
+      },
+      "onset-minus-50": {
+        "clips": 40,
+        "empty_clips": 1,
+        "chunk_count": 121,
+        "submitted_ms": 148000,
+        "clip_ms": 1200000
+      },
+      "onset-minus-45": {
+        "clips": 40,
+        "empty_clips": 10,
+        "chunk_count": 111,
+        "submitted_ms": 144200,
+        "clip_ms": 1200000
+      },
+      "onset-minus-40": {
+        "clips": 40,
+        "empty_clips": 30,
+        "chunk_count": 85,
+        "submitted_ms": 133520,
+        "clip_ms": 1200000
+      },
+      "silero-raw": {
+        "clips": 40,
+        "empty_clips": 40,
+        "chunk_count": 0,
+        "submitted_ms": 0,
+        "clip_ms": 1200000
+      },
+      "silero-gain": {
+        "clips": 40,
+        "empty_clips": 40,
+        "chunk_count": 0,
+        "submitted_ms": 0,
+        "clip_ms": 1200000
+      }
+    },
+    "but-unreviewed-room-background": {
+      "baseline": {
+        "clips": 26,
+        "empty_clips": 25,
+        "chunk_count": 1,
+        "submitted_ms": 380,
+        "clip_ms": 1560052
+      },
+      "silero-raw": {
+        "clips": 26,
+        "empty_clips": 26,
+        "chunk_count": 0,
+        "submitted_ms": 0,
+        "clip_ms": 1560052
+      },
+      "silero-gain": {
+        "clips": 26,
+        "empty_clips": 26,
+        "chunk_count": 0,
+        "submitted_ms": 0,
+        "clip_ms": 1560052
+      }
+    }
+  },
+  "parakeet_recognition": {
+    "asr-apptek-five": {
+      "baseline": {
+        "clips": 5,
+        "empty_predictions": 0,
+        "reference_words": 473,
+        "hypothesis_words": 479,
+        "word_errors": 129
+      },
+      "mode3": {
+        "clips": 5,
+        "empty_predictions": 0,
+        "reference_words": 473,
+        "hypothesis_words": 486,
+        "word_errors": 110
+      },
+      "onset-minus-50": {
+        "clips": 5,
+        "empty_predictions": 0,
+        "reference_words": 473,
+        "hypothesis_words": 473,
+        "word_errors": 121
+      },
+      "silero-raw": {
+        "clips": 5,
+        "empty_predictions": 0,
+        "reference_words": 473,
+        "hypothesis_words": 485,
+        "word_errors": 106
+      },
+      "silero-gain": {
+        "clips": 5,
+        "empty_predictions": 0,
+        "reference_words": 473,
+        "hypothesis_words": 485,
+        "word_errors": 106
+      }
+    },
+    "asr-speechocean-adult": {
+      "baseline": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 398,
+        "word_errors": 127
+      },
+      "silero-raw": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 360,
+        "word_errors": 93
+      },
+      "silero-gain": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 359,
+        "word_errors": 91
+      }
+    },
+    "asr-speechocean-adult/mixed-minus-30db": {
+      "baseline": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 370,
+        "word_errors": 148
+      },
+      "silero-raw": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 305,
+        "word_errors": 152
+      },
+      "silero-gain": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 313,
+        "word_errors": 148
+      }
+    },
+    "asr-speechocean-adult/-18db": {
+      "baseline": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 365,
+        "word_errors": 94
+      },
+      "silero-raw": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 355,
+        "word_errors": 95
+      },
+      "silero-gain": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 356,
+        "word_errors": 92
+      }
+    },
+    "asr-speechocean-adult/-30db": {
+      "baseline": {
+        "clips": 48,
+        "empty_predictions": 2,
+        "reference_words": 348,
+        "hypothesis_words": 332,
+        "word_errors": 132
+      },
+      "silero-raw": {
+        "clips": 48,
+        "empty_predictions": 1,
+        "reference_words": 348,
+        "hypothesis_words": 326,
+        "word_errors": 117
+      },
+      "silero-gain": {
+        "clips": 48,
+        "empty_predictions": 0,
+        "reference_words": 348,
+        "hypothesis_words": 362,
+        "word_errors": 97
+      }
+    },
+    "asr-synthetic-glossary": {
+      "baseline": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 510,
+        "word_errors": 45
+      },
+      "silero-raw": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 513,
+        "word_errors": 62
+      },
+      "silero-gain": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 513,
+        "word_errors": 62
+      }
+    },
+    "asr-synthetic-glossary/-18db": {
+      "baseline": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 510,
+        "word_errors": 44
+      },
+      "silero-raw": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 512,
+        "word_errors": 52
+      },
+      "silero-gain": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 512,
+        "word_errors": 49
+      }
+    },
+    "asr-synthetic-glossary/-30db": {
+      "baseline": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 513,
+        "word_errors": 56
+      },
+      "silero-raw": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 517,
+        "word_errors": 66
+      },
+      "silero-gain": {
+        "clips": 24,
+        "empty_predictions": 0,
+        "reference_words": 510,
+        "hypothesis_words": 516,
+        "word_errors": 61
+      }
+    },
+    "asr-synthetic-nonspeech": {
+      "baseline": {
+        "clips": 40,
+        "empty_predictions": 1,
+        "reference_words": 0,
+        "hypothesis_words": 84,
+        "word_errors": 84
+      },
+      "silero-raw": {
+        "clips": 40,
+        "empty_predictions": 40,
+        "reference_words": 0,
+        "hypothesis_words": 0,
+        "word_errors": 0
+      },
+      "silero-gain": {
+        "clips": 40,
+        "empty_predictions": 40,
+        "reference_words": 0,
+        "hypothesis_words": 0,
+        "word_errors": 0
+      }
+    }
+  },
+  "cohere_apptek_recognition": {
+    "baseline": {
+      "clips": 5,
+      "empty_predictions": 0,
+      "reference_words": 473,
+      "hypothesis_words": 518,
+      "word_errors": 157
+    },
+    "mode3": {
+      "clips": 5,
+      "empty_predictions": 0,
+      "reference_words": 473,
+      "hypothesis_words": 473,
+      "word_errors": 112
+    },
+    "onset-minus-50": {
+      "clips": 5,
+      "empty_predictions": 0,
+      "reference_words": 473,
+      "hypothesis_words": 467,
+      "word_errors": 104
+    },
+    "silero-raw": {
+      "clips": 5,
+      "empty_predictions": 0,
+      "reference_words": 473,
+      "hypothesis_words": 463,
+      "word_errors": 105
+    },
+    "silero-gain": {
+      "clips": 5,
+      "empty_predictions": 0,
+      "reference_words": 473,
+      "hypothesis_words": 463,
+      "word_errors": 105
+    }
+  },
+  "opus_apptek_recognition": {
+    "profiles": {
+      "webrtc": {
+        "chinese": {
+          "chunks": 7,
+          "errors": 31,
+          "words": 94
+        },
+        "general-american": {
+          "chunks": 43,
+          "errors": 40,
+          "words": 61
+        },
+        "indian": {
+          "chunks": 12,
+          "errors": 13,
+          "words": 94
+        },
+        "scottish": {
+          "chunks": 5,
+          "errors": 37,
+          "words": 111
+        },
+        "southern-us": {
+          "chunks": 4,
+          "errors": 36,
+          "words": 113
+        }
+      },
+      "silero": {
+        "chinese": {
+          "chunks": 11,
+          "errors": 29,
+          "words": 94
+        },
+        "general-american": {
+          "chunks": 8,
+          "errors": 6,
+          "words": 61
+        },
+        "indian": {
+          "chunks": 11,
+          "errors": 11,
+          "words": 94
+        },
+        "scottish": {
+          "chunks": 7,
+          "errors": 26,
+          "words": 111
+        },
+        "southern-us": {
+          "chunks": 17,
+          "errors": 37,
+          "words": 113
+        }
+      }
+    },
+    "input": {
+      "chinese": {
+        "sha256": "df9c31e4a3761091a45e59867763542f2364d4af4df40ed313dee634b0dc643f",
+        "verified_duration_ms": 59340
+      },
+      "general-american": {
+        "sha256": "42644cc86bbabcf97810a44ff3beaa64fa3feed413c8a80081205781c7ea9513",
+        "verified_duration_ms": 60000
+      },
+      "indian": {
+        "sha256": "4c3c655c74f1f518cd179d33b89afd8037c4217705c9fc2f0f522c8d5ee8ca8e",
+        "verified_duration_ms": 52160
+      },
+      "scottish": {
+        "sha256": "8ecb821625cdff167e8c299bb698dee1d8b61edf454f6fbd4ba0e7bda3f4dbab",
+        "verified_duration_ms": 57040
+      },
+      "southern-us": {
+        "sha256": "7a044e6f4c55508388bf8657a992c61683c9b1033f0e1442faf8ef813f24ea9f",
+        "verified_duration_ms": 57340
+      }
+    }
+  },
+  "hosted_calls": 0,
+  "apptek_wav_errors_by_accent": {
+    "parakeet": {
+      "baseline": {
+        "chinese": {
+          "errors": 21,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 24,
+          "words": 61
+        },
+        "indian": {
+          "errors": 13,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 34,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 37,
+          "words": 113
+        }
+      },
+      "mode3": {
+        "chinese": {
+          "errors": 23,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 11,
+          "words": 61
+        },
+        "indian": {
+          "errors": 14,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 24,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 38,
+          "words": 113
+        }
+      },
+      "onset-minus-50": {
+        "chinese": {
+          "errors": 21,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 14,
+          "words": 61
+        },
+        "indian": {
+          "errors": 15,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 34,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 37,
+          "words": 113
+        }
+      },
+      "silero-raw": {
+        "chinese": {
+          "errors": 22,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 9,
+          "words": 61
+        },
+        "indian": {
+          "errors": 11,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 25,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 39,
+          "words": 113
+        }
+      },
+      "silero-gain": {
+        "chinese": {
+          "errors": 22,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 9,
+          "words": 61
+        },
+        "indian": {
+          "errors": 11,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 25,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 39,
+          "words": 113
+        }
+      }
+    },
+    "cohere": {
+      "baseline": {
+        "chinese": {
+          "errors": 23,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 55,
+          "words": 61
+        },
+        "indian": {
+          "errors": 12,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 32,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 35,
+          "words": 113
+        }
+      },
+      "mode3": {
+        "chinese": {
+          "errors": 16,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 15,
+          "words": 61
+        },
+        "indian": {
+          "errors": 12,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 31,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 38,
+          "words": 113
+        }
+      },
+      "onset-minus-50": {
+        "chinese": {
+          "errors": 16,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 20,
+          "words": 61
+        },
+        "indian": {
+          "errors": 12,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 31,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 25,
+          "words": 113
+        }
+      },
+      "silero-raw": {
+        "chinese": {
+          "errors": 15,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 11,
+          "words": 61
+        },
+        "indian": {
+          "errors": 11,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 31,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 37,
+          "words": 113
+        }
+      },
+      "silero-gain": {
+        "chinese": {
+          "errors": 15,
+          "words": 94
+        },
+        "general-american": {
+          "errors": 11,
+          "words": 61
+        },
+        "indian": {
+          "errors": 11,
+          "words": 94
+        },
+        "scottish": {
+          "errors": 31,
+          "words": 111
+        },
+        "southern-us": {
+          "errors": 37,
+          "words": 113
+        }
+      }
+    }
+  },
+  "two_hour_nist_development": {
+    "audio_sha256": "00b986de0291d617dabc8317c8e30c55292d1889ef112d2104b01cc9b83baf7f",
+    "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "silero_profile": {
+      "model_revision": "60b7ffa243625ebdc1070275a29f18c87843786a",
+      "model_sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+      "onnxruntime": "1.32.0",
+      "detector_threads": 1,
+      "window_samples": 512,
+      "context_samples": 64,
+      "speech_threshold": 0.5,
+      "non_speech_threshold": 0.35
+    },
+    "silero_profile_sha256": "47b7e65dc2e2f0d493af69ba71b459341528a91c3eb43774afa177d3c15bbab2",
+    "runs": {
+      "webrtc": {
+        "development_only": true,
+        "decoded_duration_ms": 7200000,
+        "chunks": 717,
+        "initialization_seconds": 1.4481242999900132,
+        "verification_seconds": 9.526441899943165,
+        "decode_and_recognition_seconds": 393.03536700003315,
+        "local_total_seconds": 404.0099331999663,
+        "recognized_words": 14375,
+        "words_covered_by_timing": 14273,
+        "timing_fraction": 0.9929043478260869,
+        "bounded_and_ordered_word_intervals": true
+      },
+      "silero": {
+        "development_only": true,
+        "decoded_duration_ms": 7200000,
+        "chunks": 1637,
+        "initialization_seconds": 1.280853800009936,
+        "verification_seconds": 9.550883700023405,
+        "decode_and_recognition_seconds": 407.1146475999849,
+        "local_total_seconds": 417.94638510001823,
+        "recognized_words": 14507,
+        "words_covered_by_timing": 14463,
+        "timing_fraction": 0.9969669814572275,
+        "bounded_and_ordered_word_intervals": true
+      }
+    },
+    "normalized_edit_distance_between_hypotheses": 761,
+    "human_annotation_accuracy_scored": false,
+    "includes_storage_queue_post_processing": false
+  },
+  "end_of_speech_pause_development": {
+    "pre_roll_ms": 300,
+    "arm_keys": "trailing silence in milliseconds",
+    "detector": "silero-raw",
+    "recognizer": "parakeet-tdt-0.6b-v2",
+    "corpora": {
+      "asr-apptek-five": {
+        "300": {
+          "recordings": 5,
+          "chunks": 52,
+          "submitted_ms": 202400,
+          "reference_words": 473,
+          "errors": 106
+        },
+        "600": {
+          "recordings": 5,
+          "chunks": 33,
+          "submitted_ms": 209700,
+          "reference_words": 473,
+          "errors": 116
+        }
+      },
+      "asr-speechocean-adult/mixed-minus-30db": {
+        "300": {
+          "recordings": 48,
+          "chunks": 70,
+          "submitted_ms": 148942,
+          "reference_words": 348,
+          "errors": 152
+        },
+        "600": {
+          "recordings": 48,
+          "chunks": 57,
+          "submitted_ms": 161015,
+          "reference_words": 348,
+          "errors": 142
+        }
+      },
+      "asr-speechocean-adult/-30db": {
+        "300": {
+          "recordings": 48,
+          "chunks": 74,
+          "submitted_ms": 172160,
+          "reference_words": 348,
+          "errors": 117
+        },
+        "600": {
+          "recordings": 48,
+          "chunks": 54,
+          "submitted_ms": 180858,
+          "reference_words": 348,
+          "errors": 100
+        }
+      },
+      "asr-synthetic-glossary": {
+        "300": {
+          "recordings": 24,
+          "chunks": 43,
+          "submitted_ms": 224384,
+          "reference_words": 510,
+          "errors": 62,
+          "reference_terms": 60,
+          "recognized_terms": 30
+        },
+        "600": {
+          "recordings": 24,
+          "chunks": 24,
+          "submitted_ms": 224549,
+          "reference_words": 510,
+          "errors": 45,
+          "reference_terms": 60,
+          "recognized_terms": 33
+        }
+      }
+    }
+  }
+}

@@ -334,6 +334,19 @@ uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 python ops/medi
   --reserved-seconds 7200 --threads 2
 ```
 
+### Compare the Silero speech detector locally
+
+Save `silero_vad.onnx` from the pinned Silero v6.2.2 revision under ignored `eval/data`. The command verifies its SHA-256 and loads ONNX Runtime on one CPU thread for speech detection. It keeps the worker's 300 ms padding and 30-second chunk cap. The probability check uses 0.50 to enter speech and 0.35 to remain in speech. The model receives 32 ms windows with recurrent state and context. Each 20 ms worker frame uses the latest completed model window. [Pinned model](https://github.com/snakers4/silero-vad/blob/60b7ffa243625ebdc1070275a29f18c87843786a/src/silero_vad/data/silero_vad.onnx) · [MIT license](https://github.com/snakers4/silero-vad/blob/60b7ffa243625ebdc1070275a29f18c87843786a/LICENSE)
+
+```powershell
+uv run --with 'onnx-asr[cpu]==0.12.0' --with onnxruntime==1.32.0 -m ops.media.asr_silero_dev `
+  eval/data/asr-nist-handbook-133-review/lecture-first-two-hours.ogg `
+  artifacts/asr/parakeet-tdt-0.6b-v2-int8 eval/data/silero_vad.onnx `
+  eval/data/asr-nist-handbook-133-silero-dev --reserved-seconds 7200
+```
+
+Compare the resulting `configuration.json`, `vad-profile.json` and local observations against the WebRTC replay on the same upload. Run the candidate with the same decoder and Parakeet checkpoint hashes. Keep transcripts, audio and word-level outcomes under ignored `eval/data`.
+
 ## Local non-speech diagnostic
 
 Generate and freeze the forty WAVs with the workspace's NumPy and SciPy versions before running recognition. The bank covers equal lengths of shaped hiss, 50 Hz hum, 60 Hz hum and slowly varying ventilation-like noise.
