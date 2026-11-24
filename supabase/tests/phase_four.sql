@@ -14,8 +14,11 @@ select set_config('test.box',jsonb_build_object('v',1,'wrapped',repeat('C',80),'
 select ok(not (select public from storage.buckets where id='study-videos'),'output bucket is private');
 select ok(not has_function_privilege('authenticated','public.reserve_study_draft(uuid,uuid,integer)','execute'),'draft quota is server-only');
 select ok(not has_function_privilege('anon','public.claim_study_video()','execute'),'only workers claim renders');
+select ok(not has_function_privilege('anon','public.study_video_queue_ready_count(integer)','execute'),'anonymous clients cannot count renders');
+select ok(not has_function_privilege('authenticated','public.study_video_queue_ready_count(integer)','execute'),'members cannot count other renders');
 
 set local role service_role;
+select is(public.study_video_queue_ready_count(2),0,'an empty queue has no ready renders');
 select is(public.reserve_study_draft(current_setting('test.job')::uuid,current_setting('test.owner')::uuid,1),
   'reserved','first draft reserves quota');
 select is(public.reserve_study_draft(current_setting('test.job')::uuid,current_setting('test.owner')::uuid,1),
@@ -34,11 +37,13 @@ select is(public.enqueue_study_video(current_setting('test.other_job')::uuid,cur
   current_setting('test.box')::jsonb),'quota_exceeded','excess render does not create a job');
 select is((select count(*)::int from public.study_video_jobs),1,'rejected jobs have no metadata');
 select ok(public.study_video_queue_ready(),'pending work is visible');
+select is(public.study_video_queue_ready_count(2),1,'one ready render fits two worker slots');
 select set_config('test.claim',public.claim_study_video()::text,true);
 select is(current_setting('test.claim')::jsonb->'envelope',current_setting('test.box')::jsonb,'worker reads the encrypted request');
 select is(current_setting('test.claim')::jsonb->>'release_version','tts-test','worker receives the frozen release');
 select set_config('test.msg',current_setting('test.claim')::jsonb->>'message_id',true);
 select ok(not public.study_video_queue_ready(),'live lease hides the job');
+select is(public.study_video_queue_ready_count(2),0,'a leased message is excluded from the ready count');
 select ok(public.checkpoint_study_video(current_setting('test.msg')::bigint,1,current_setting('test.job')::uuid,'animating',25),
   'active lease supplies progress');
 select ok(public.checkpoint_study_video(current_setting('test.msg')::bigint,1,current_setting('test.job')::uuid),
@@ -76,6 +81,17 @@ select is((select count(*)::int from private.study_video_removal_candidates()),2
 delete from auth.users where id=current_setting('test.owner')::uuid;
 select is((select count(*)::int from private.study_drafts),0,'account deletion removes draft receipts');
 select is((select count(*)::int from private.study_quota),0,'account deletion removes usage');
+
+set local role service_role;
+select is(public.enqueue_study_video(current_setting('test.other_job')::uuid,current_setting('test.other')::uuid,'tts-test',2,
+  current_setting('test.box')::jsonb),'queued','first render is ready for another owner');
+select is(public.enqueue_study_video('51000000-0000-4000-8000-000000000003',current_setting('test.other')::uuid,'tts-test',2,
+  current_setting('test.box')::jsonb),'queued','second render is ready at the same time');
+select is(public.study_video_queue_ready_count(2),2,'two ready renders fill two slots');
+select is(public.study_video_queue_ready_count(1),1,'ready count stops at one requested slot');
+select is(public.study_video_queue_ready_count(0),0,'zero slots returns an empty count');
+select is(public.study_video_queue_ready_count(-1),0,'negative limits return an empty count');
+reset role;
 
 select * from finish();
 rollback;

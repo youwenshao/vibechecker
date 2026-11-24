@@ -89,6 +89,12 @@ class StudyQueue:
     def pending(self) -> bool:
         return self._rpc("study_video_queue_ready", {}) is True
 
+    def ready_count(self, limit: int) -> int:
+        count = self._rpc("study_video_queue_ready_count", {"p_limit": limit})
+        if type(count) is not int or not 0 <= count <= limit:
+            raise QueueUnavailable
+        return count
+
     def checkpoint(
         self, claim: Claim, stage: str | None = None, percent: int | None = None
     ) -> bool:

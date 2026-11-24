@@ -1,6 +1,7 @@
 import json
 from hashlib import sha256
 
+import httpx
 import pytest
 from vibechecker_media import study_worker
 from vibechecker_media.envelope import seal_media
@@ -24,6 +25,24 @@ BOARD = {
         }
     ],
 }
+
+
+@pytest.mark.parametrize("payload", [1, True, -1, 3, "1"])
+def test_ready_count_checks_the_rpc_result_and_requested_bound(payload):
+    def request(req):
+        assert req.url.path == "/rest/v1/rpc/study_video_queue_ready_count"
+        assert json.loads(req.content) == {"p_limit": 2}
+        return httpx.Response(200, json=payload)
+
+    with httpx.Client(
+        transport=httpx.MockTransport(request), base_url="https://fixture.test"
+    ) as client:
+        queue = study_worker.StudyQueue(client)
+        if type(payload) is int and payload == 1:
+            assert queue.ready_count(2) == 1
+        else:
+            with pytest.raises(study_worker.QueueUnavailable):
+                queue.ready_count(2)
 
 
 @pytest.mark.parametrize("accepted", [True, False])

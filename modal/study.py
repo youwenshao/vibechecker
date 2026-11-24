@@ -4,6 +4,8 @@ import os
 
 import modal
 
+RENDER_WORKERS = 2
+
 app = modal.App("vibechecker-study-video")
 enabled = os.getenv("STUDY_MODAL_ENABLE") == "1"
 storage = modal.Secret.from_name("vibechecker-study-storage")
@@ -89,7 +91,7 @@ def study_inference():
     cpu=2,
     memory=4096,
     timeout=1200,
-    max_containers=2,
+    max_containers=RENDER_WORKERS,
 )
 def render_one():
     from vibechecker_media.study_worker import StudyConfiguration, configured_study_worker
@@ -116,11 +118,19 @@ def dispatch():
         return "disabled"
     try:
         with configured_study_queue() as queue:
-            if not queue.pending():
-                return "idle"
+            stats = render_one.get_current_stats()
+            capacity = RENDER_WORKERS - stats.num_running_inputs
+            if capacity <= stats.backlog:
+                return "worker_busy"
+            ready = queue.ready_count(capacity)
     except (StudyConfiguration, QueueUnavailable):
         return "queue_unavailable"
-    if render_one.get_current_stats().backlog:
+    if not ready:
+        return "idle"
+    # Inputs waiting in Modal have yet to claim their messages in Postgres.
+    submissions = ready - stats.backlog
+    if submissions <= 0:
         return "worker_busy"
-    render_one.spawn()
+    for _ in range(submissions):
+        render_one.spawn()
     return "dispatched"
