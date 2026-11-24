@@ -303,3 +303,47 @@ uv run --with mlx-whisper==0.4.3 --with mlx==0.32.4 --with numpy==2.5.5 --with n
 ```
 
 Use `--court-opus eval/data/asr-long-development/scotus/two-hours.ogg` with a fresh output to measure decoding and recognition over the continuous fixture. The script writes aggregate measurements only. It loads weights locally and uses no hosted processor. The AppTek results use one group per slice. Compare them with the earlier CPU result as two development configurations. CUDA parity requires the matched frozen comparison.
+
+### Matched Metal and CUDA comparison
+
+Pin the inventory SHA-256 and select the split before capture. Use the same frozen inventory, source audio, checkpoint, and checkout on both hosts. Put the matched FFmpeg build on `PATH`. The capture fingerprints the signed 16-bit PCM and offset of every chunk the recognizer receives. It verifies each source file and the weights before inference. Both accelerators use the same MLX Whisper FP16 implementation with English greedy decoding at temperature zero and native word timestamps. [Pinned MLX checkpoint](https://huggingface.co/mlx-community/whisper-large-v3-mlx/tree/49e6aa286ad60c14352c404340ded53710378a11) · [MLX CUDA requirements](https://ml-explore.github.io/mlx/build/html/install.html#cuda)
+
+```bash
+# M6
+uv run --with mlx-whisper==0.4.3 --with mlx==0.32.4 --with numpy==2.5.5 \
+  --with numba==0.68.1 --with scipy==1.18.1 --with tiktoken==0.14.0 \
+  python -m ops.media.asr_whisper_parity capture --backend metal \
+  --model-dir artifacts/asr/whisper-large-v3-mlx --split test \
+  --inventory eval/data/asr/frozen.json --inventory-sha256 "$INVENTORY_SHA256" \
+  --output eval/data/asr/whisper-metal.json
+
+# Linux with an NVIDIA GPU and a CUDA 13-compatible driver
+uv run --with mlx-whisper==0.4.3 --with 'mlx[cuda13]==0.32.4' --with numpy==2.5.5 \
+  --with numba==0.68.1 --with scipy==1.18.1 --with tiktoken==0.14.0 \
+  python -m ops.media.asr_whisper_parity capture --backend cuda \
+  --model-dir artifacts/asr/whisper-large-v3-mlx --split test \
+  --inventory eval/data/asr/frozen.json --inventory-sha256 "$INVENTORY_SHA256" \
+  --output eval/data/asr/whisper-cuda.json
+
+uv run python -m ops.media.asr_whisper_parity compare \
+  --metal eval/data/asr/whisper-metal.json --other eval/data/asr/whisper-cuda.json \
+  --split test --inventory eval/data/asr/frozen.json --inventory-sha256 "$INVENTORY_SHA256" \
+  --output eval/data/asr/whisper-parity.json
+```
+
+The comparison requires identical PCM on every recording. The pooled WER gap must be at most 1 percentage point and every accent and source gap at most 2 points. Both backends must pass long-form timing coverage, anchor accuracy and end-to-start WER drift. Inspect `passed` and `missing_evidence` in the aggregate report. Captures contain per-recording hypotheses and word times. Keep them under ignored `eval/data` and share only the aggregate report.
+
+Use `--split dev` and `--backend cpu` for a local diagnostic with `faster-whisper==1.2.1` and `ctranslate2==4.9.1`. The CPU control uses FP32 and greedy decoding. The CTranslate2 serving profile uses INT8 with beam search and has its own evidence requirements. [Pinned CTranslate2 checkpoint](https://huggingface.co/Systran/faster-whisper-large-v3/tree/edaa852ec7e145841d8ffdb056a99866b5f0a478)
+
+## Parakeet TDT 0.6B v2 on Apple Metal
+
+Download `config.json`, `model.safetensors` and `tokenizer.model` from the pinned conversion. Put the matched FFmpeg build on `PATH`. The measurement verifies the weight files and the frozen AppTek development inventory. It feeds the shared worker's chunks into the FP32 MLX model with greedy decoding and reconstructs word times from the emitted token starts using the same 80 ms stride as the ONNX adapter. [Pinned Parakeet MLX conversion](https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v2/tree/8ae155301e23d820d82aa60d24817c900e69e487) · [Parakeet MLX runtime](https://github.com/senstella/parakeet-mlx)
+
+```bash
+uv run --with parakeet-mlx==0.7.0 --with mlx==0.32.4 --with numpy==2.5.5 \
+  python -m ops.media.asr_parakeet_mlx_dev --model-dir artifacts/asr/parakeet-tdt-0.6b-v2-mlx \
+  --apptek-inventory eval/data/asr-apptek-five/frozen.json \
+  --output eval/data/asr-apptek-five/parakeet-metal.json
+```
+
+For the continuous recording, use `--court-opus eval/data/asr-long-development/scotus/two-hours.ogg` in place of `--apptek-inventory`, and choose a fresh output. The run verifies the decoded duration and measures timing coverage over the full two hours.

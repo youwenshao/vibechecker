@@ -27,7 +27,7 @@ from vibechecker_media import asr, audio
 
 from .asr_whisper_mlx_dev import CONFIGURATION, WhisperMlx
 
-CUDA_REVISION = "edaa852ec7e145841d8ffdb056a99866b5f0a478"
+CT2_REVISION = "edaa852ec7e145841d8ffdb056a99866b5f0a478"
 CT2_WEIGHTS = {
     "config.json": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9",
     "model.bin": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1",
@@ -36,6 +36,13 @@ CT2_WEIGHTS = {
     "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
 }
 CT2_RUNTIME = {"faster-whisper": "1.2.1", "ctranslate2": "4.9.1"}
+MLX_RUNTIME = {
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "scipy": "1.18.1",
+    "tiktoken": "0.14.0",
+    "webrtcvad-wheels": "2.0.14.post1",
+}
 Backend = Literal["metal", "cuda", "cpu"]
 Split = Literal["dev", "test"]
 BACKENDS = ("metal", "cuda", "cpu")
@@ -65,23 +72,13 @@ class Capture(Record):
 class WhisperCt2:
     supports_glossary = False
 
-    def __init__(self, weights: Path, backend: Backend):
-        import ctranslate2
-
-        if backend == "cuda" and not ctranslate2.get_cuda_device_count():
-            raise Unavailable("No CUDA device is visible to CTranslate2.")
-        precision = PRECISION[backend]
-        if precision not in ctranslate2.get_supported_compute_types(backend):
-            raise Unavailable(
-                "CTranslate2 does not support the required precision on this backend."
-            )
-
+    def __init__(self, weights: Path):
         from faster_whisper import WhisperModel
 
         self.model = WhisperModel(
-            str(weights.resolve()), device=backend, compute_type=precision, local_files_only=True
+            str(weights.resolve()), device="cpu", compute_type="float32", local_files_only=True
         )
-        if self.model.model.device != backend or self.model.model.compute_type != precision:
+        if self.model.model.device != "cpu" or self.model.model.compute_type != "float32":
             raise Unavailable("CTranslate2 loaded a different device or precision.")
 
     def recognize(self, chunk: audio.AudioChunk, _terms: tuple[str, ...]) -> asr.Recognition:
@@ -119,14 +116,21 @@ class HashedRecognizer:
 
 
 def pinned(backend: Backend):
-    if backend == "metal":
+    if backend in {"metal", "cuda"}:
         spec = json.loads(CONFIGURATION.read_bytes())
-        return spec["revision"], spec["weights_sha256"], spec["runtime"]
-    return CUDA_REVISION, CT2_WEIGHTS, CT2_RUNTIME
+        return spec["revision"], spec["weights_sha256"], {**spec["runtime"], **MLX_RUNTIME}
+    return CT2_REVISION, CT2_WEIGHTS, CT2_RUNTIME
 
 
 def code_digest() -> str:
-    sources = (__file__, asr.__file__, audio.__file__, WhisperMlx.recognize.__code__.co_filename)
+    sources = (
+        __file__,
+        asr.__file__,
+        audio.__file__,
+        WhisperMlx.recognize.__code__.co_filename,
+        inventory.__code__.co_filename,
+        wer.__code__.co_filename,
+    )
     digest = sha256()
     for source in sources:
         text = Path(source).read_text(encoding="utf8").encode("utf8")
@@ -146,35 +150,25 @@ def load_inventory(manifest: Path, expected_digest: str, split: Split):
 
 
 def capture(args, rows) -> Capture:
+    code = code_digest()
     revision, weights, runtime_pins = pinned(args.backend)
-    runtime = {name: version(name) for name in (*runtime_pins, "numpy", "webrtcvad-wheels")}
+    runtime = {
+        name: version(name) for name in sorted(runtime_pins.keys() | {"numpy", "webrtcvad-wheels"})
+    }
     if any(runtime[name] != value for name, value in runtime_pins.items()):
         raise ValueError("installed Whisper runtime differs from the pinned versions")
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    device = "cpu" if args.backend == "cpu" else mlx_device(args.backend)
+    if args.backend != "cpu" and (args.model_dir / "weights.safetensors").exists():
+        raise ValueError("an alternate weights file would override the verified checkpoint")
     if any(file_digest(args.model_dir / name) != digest for name, digest in weights.items()):
         raise ValueError("Whisper weights differ from the pinned checkpoint")
-    os.environ["HF_HUB_OFFLINE"] = "1"
     decoder = subprocess.run(
         ["ffmpeg", "-version"], capture_output=True, text=True, check=True, timeout=10
     ).stdout.splitlines()[0]
 
-    if args.backend == "metal":
-        import mlx.core as mx
-
-        if not mx.metal.is_available():
-            raise Unavailable("No Metal device is visible to MLX.")
-        if (args.model_dir / "weights.safetensors").exists():
-            raise ValueError("an alternate weights file would override the verified checkpoint")
-        mx.set_default_device(mx.gpu)
-        device = mx.device_info()["device_name"]
-        if device != "Apple M6":
-            raise Unavailable("The matched Metal capture requires an Apple M6.")
-        model = WhisperMlx(args.model_dir)
-        runtime["numba"] = version("numba")
-    else:
-        device = args.backend
-        model = WhisperCt2(args.model_dir, args.backend)
-
     paths = [(row, row.checked_audio(args.inventory.parent)) for row in rows]
+    model = WhisperCt2(args.model_dir) if args.backend == "cpu" else WhisperMlx(args.model_dir)
     predictions, chunks = [], {}
     for row, path in paths:
         recognizer = HashedRecognizer(model)
@@ -189,9 +183,11 @@ def capture(args, rows) -> Capture:
             )
         )
         chunks[row.id] = recognizer.digest.hexdigest()
+    if code != code_digest():
+        raise ValueError("the evaluation sources changed during capture")
     return Capture(
         inventory_sha256=args.inventory_sha256,
-        code_sha256=code_digest(),
+        code_sha256=code,
         split=args.split,
         backend=args.backend,
         device=device,
@@ -205,6 +201,19 @@ def capture(args, rows) -> Capture:
     )
 
 
+def mlx_device(backend: Literal["metal", "cuda"]) -> str:
+    import mlx.core as mx
+
+    accelerator = mx.metal if backend == "metal" else mx.cuda
+    if not accelerator.is_available():
+        raise Unavailable(f"No {backend} device is visible to MLX.")
+    mx.set_default_device(mx.gpu)
+    device = mx.device_info().get("device_name", "")
+    if backend == "metal" and device != "Apple M6":
+        raise Unavailable("The matched Metal capture requires an Apple M6.")
+    return device or "CUDA GPU"
+
+
 def predictions_for(run: Capture, rows, split: Split, digest: str):
     revision, weights, runtime_pins = pinned(run.backend)
     predictions = {(item.id, item.arm): item for item in run.predictions}
@@ -215,7 +224,9 @@ def predictions_for(run: Capture, rows, split: Split, digest: str):
         or run.model_revision != revision
         or run.weights_sha256 != weights
         or run.precision != PRECISION[run.backend]
-        or run.device != ("Apple M6" if run.backend == "metal" else run.backend)
+        or not run.device.strip()
+        or (run.backend == "metal" and run.device != "Apple M6")
+        or (run.backend == "cpu" and run.device != "cpu")
         or any(run.runtime.get(name) != value for name, value in runtime_pins.items())
     ):
         raise ValueError("capture does not match the frozen inventory or pinned backend")

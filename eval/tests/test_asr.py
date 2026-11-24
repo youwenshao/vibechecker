@@ -24,6 +24,8 @@ from vibechecker_media.audio import AudioChunk
 from vibechecker_media.deepgram import NOVA_3_REVISION
 from vibechecker_media.release import read_release
 
+from ops.media import asr_whisper_parity as parity
+
 
 def recording(index, *, session=None, speaker=None, **options):
     return Recording.model_validate(
@@ -40,6 +42,99 @@ def recording(index, *, session=None, speaker=None, **options):
             **options,
         }
     )
+
+
+def parity_capture(backend, rows):
+    revision, weights, runtime = parity.pinned(backend)
+    return parity.Capture(
+        inventory_sha256="1" * 64,
+        code_sha256=parity.code_digest(),
+        split=rows[0].split,
+        backend=backend,
+        device="Apple M6" if backend == "metal" else backend,
+        precision=parity.PRECISION[backend],
+        model_revision=revision,
+        weights_sha256=weights,
+        runtime=runtime,
+        decoder="fixture decoder",
+        chunk_sha256={row.id: row.audio_sha256 for row in rows},
+        predictions=[
+            Prediction(id=row.id, seconds=1, text=row.reference, words=row.anchors) for row in rows
+        ],
+    )
+
+
+def test_whisper_parity_checks_pooled_gap_slices_and_timestamps():
+    assert parity.pinned("metal") == parity.pinned("cuda")
+    assert parity.PRECISION["metal"] == parity.PRECISION["cuda"] == "float16"
+    rows = [
+        recording(index * 8 + speaker + 1, accent=accent, reference="word " * 250, split="test")
+        for index, accent in enumerate(ACCENTS)
+        for speaker in range(8)
+    ]
+    rows.extend(
+        recording(
+            index + 101,
+            accent=None,
+            source=source,
+            kind="long",
+            seconds=7200,
+            reference="first last",
+            first_reference="first",
+            last_reference="last",
+            anchors=[
+                {"text": "first", "start_ms": 1000, "end_ms": 1500},
+                {"text": "last", "start_ms": 7000000, "end_ms": 7000500},
+            ],
+            split="test",
+        )
+        for index, source in enumerate(("nptel", "earnings21"))
+    )
+    metal, cuda = [parity_capture(backend, rows) for backend in ("metal", "cuda")]
+    groups = validate_splits(rows)
+
+    def compare():
+        return parity.compare(metal, cuda, rows, groups, "test", "1" * 64)
+
+    assert compare()["passed"]
+    cuda.predictions[0].text = "word " * 210
+    assert compare()["passed"]
+    cuda.predictions[0].text = "word " * 209
+    report = compare()
+    assert report["gates"]["micro_gap"]
+    assert not report["gates"]["slice_gaps"]
+    assert not report["passed"]
+    cuda.predictions[0].text = rows[0].reference
+    cuda.predictions[-1].words = ()
+    assert not compare()["gates"]["timestamp_gates"]
+
+
+def test_whisper_parity_needs_identical_pcm_and_cuda_test_capture():
+    rows = [recording(1, split="dev")]
+    metal, cpu = [parity_capture(backend, rows) for backend in ("metal", "cpu")]
+    groups = validate_splits(rows)
+    report = parity.compare(metal, cpu, rows, groups, "dev", "1" * 64)
+    assert not report["passed"]
+    assert {"cuda_capture", "held_out_split"} <= set(report["missing_evidence"])
+    cpu.chunk_sha256[rows[0].id] = "2" * 64
+    with pytest.raises(ValueError, match="identical PCM"):
+        parity.compare(metal, cpu, rows, groups, "dev", "1" * 64)
+
+
+def test_whisper_parity_fingerprints_pcm_and_chunk_offsets():
+    recognizer = SimpleNamespace(recognize=lambda _chunk, _terms: media_asr.Recognition("", ()))
+    chunks = [AudioChunk(120, b"\x01\x00"), AudioChunk(1010, b"\x02\x00")]
+
+    def digest(items):
+        run = parity.HashedRecognizer(recognizer)
+        for chunk in items:
+            run.recognize(chunk, ())
+        return run.digest.hexdigest()
+
+    expected = digest(chunks)
+    assert expected == digest(chunks.copy())
+    assert expected != digest([AudioChunk(121, chunks[0].pcm), chunks[1]])
+    assert expected != digest([AudioChunk(120, chunks[0].pcm + chunks[1].pcm)])
 
 
 def test_partition_verifies_linked_speakers_and_sessions():

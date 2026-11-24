@@ -1,0 +1,153 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "model": "mlx-community/parakeet-tdt-0.6b-v2",
+  "revision": "8ae155301e23d820d82aa60d24817c900e69e487",
+  "weights_sha256": {
+    "config.json": "9bd323e60afe2615c983a5d9fc3a2c0470df2a03edf90c0f861bd59509d07264",
+    "model.safetensors": "b958c37a6baa6874a279108755c8f2818e27bf647d72d54800a234a421341dfe",
+    "tokenizer.model": "5a3a82c48998709f9bc9f5db2924d99a899d20bf82550ca52272da7c7557b0a0"
+  },
+  "runtime": {
+    "parakeet-mlx": "0.7.0",
+    "mlx": "0.32.4",
+    "numpy": "2.5.5",
+    "webrtcvad-wheels": "2.0.14.post1"
+  },
+  "source_sha256": {
+    "adapter": "7ab8cdbd271f4bb69dffac5d5e6b0bf4ca6dd0d99c4abe7d4fb41d0fc421d97c",
+    "fixtures": "ac1574477add3b9fdf7e24b477a56c1f6bc12c9de778f548c5eea0276f2a073d",
+    "recognizer": "3b83bb26e7251c00d483655ae300c5c119383e1a8789cf9b00c3478f86f7d1cc",
+    "audio": "ab33f7ef071f0c245d99cb3f1c151dd0cc2e6f0442fd27e9693fd2ab0f6f7a54"
+  },
+  "decoder": "ffmpeg version 9.0.2-vibechecker-opus1.6.1-fixed Copyright (c) 2000-2026 the FFmpeg developers",
+  "device": "Apple M6",
+  "precision": "float32",
+  "decoding": "greedy",
+  "apptek": {
+    "wall_seconds": 2.8686349160270765,
+    "runtime_setup_seconds": 0.10505295800976455,
+    "measurements": {
+      "inventory_sha256": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+      "wer": {
+        "recordings": 5,
+        "groups": 5,
+        "words": 473,
+        "errors": 138,
+        "rate": 0.2917547568710359,
+        "interval95": [
+          0.20123203285420946,
+          0.42055555555555535
+        ]
+      },
+      "accents": {
+        "chinese": {
+          "audio_seconds": 59.34,
+          "recognition_seconds": 0.5078767919912934,
+          "chunks": 7,
+          "hypothesis_words": 96,
+          "timed_words": 96,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 94,
+            "errors": 18,
+            "rate": 0.19148936170212766,
+            "interval95": null
+          }
+        },
+        "general-american": {
+          "audio_seconds": 60.0,
+          "recognition_seconds": 0.9268034999258816,
+          "chunks": 28,
+          "hypothesis_words": 89,
+          "timed_words": 89,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 61,
+            "errors": 37,
+            "rate": 0.6065573770491803,
+            "interval95": null
+          }
+        },
+        "indian": {
+          "audio_seconds": 52.16,
+          "recognition_seconds": 0.49297104193829,
+          "chunks": 11,
+          "hypothesis_words": 93,
+          "timed_words": 93,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 94,
+            "errors": 14,
+            "rate": 0.14893617021276595,
+            "interval95": null
+          }
+        },
+        "scottish": {
+          "audio_seconds": 57.04,
+          "recognition_seconds": 0.3936725420644507,
+          "chunks": 5,
+          "hypothesis_words": 104,
+          "timed_words": 104,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 111,
+            "errors": 30,
+            "rate": 0.2702702702702703,
+            "interval95": null
+          }
+        },
+        "southern-us": {
+          "audio_seconds": 57.34,
+          "recognition_seconds": 0.43437683291267604,
+          "chunks": 4,
+          "hypothesis_words": 131,
+          "timed_words": 131,
+          "timed_fraction": 1.0,
+          "valid_bounded_intervals": true,
+          "monotonic_word_starts": true,
+          "wer": {
+            "recordings": 1,
+            "groups": 1,
+            "words": 113,
+            "errors": 39,
+            "rate": 0.34513274336283184,
+            "interval95": null
+          }
+        }
+      }
+    }
+  },
+  "court": {
+    "wall_seconds": 74.8938197089592,
+    "runtime_setup_seconds": 0.10264416690915823,
+    "measurements": {
+      "audio_sha256": "88b199d0c902362498f9ec614ed9b530dbd186130b1552085e1eaa2a41146c10",
+      "audio_seconds": 7200.0,
+      "chunks": 658,
+      "verification_seconds": 3.2569345829542726,
+      "recognition_seconds": 71.50559466704726,
+      "hypothesis_words": 20819,
+      "timed_words": 20819,
+      "timed_fraction": 1.0,
+      "valid_bounded_intervals": true,
+      "monotonic_word_starts": true
+    }
+  }
+}
