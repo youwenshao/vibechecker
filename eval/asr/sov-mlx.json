@@ -1,0 +1,50 @@
+{
+  "protocol": "RFC-007",
+  "split": "dev",
+  "model": "TypeWhisper/SOV-Transcribe-1-4bit",
+  "revision": "eb6a7fe512832ef16e6c5e83e6904540ec601618",
+  "base_model": "salesforce-sovereign-intelligence/SOV-Transcribe-1",
+  "base_revision": "505d8fae243924c0d8acdc622f7f0abab344eba3",
+  "license": "Apache-2.0",
+  "weights_sha256": {
+    "chat_template.jinja": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4",
+    "config.json": "d36d7a5eea370c064d85d654d6957bedb56130d98a4ff0e36242b41c0062782c",
+    "generation_config.json": "99f0bdf0e630e0911c62d33a1bd8bcef0d160dea152517b92a5e379a532fdf6c",
+    "model-00001-of-00003.safetensors": "0f63e3163d1676b3cd041a33cfcef280eb867fa63f89b85344ce16c2118e7b1f",
+    "model-00002-of-00003.safetensors": "841c364ac5d09af52e831d0b4cf56404f7609ad2bc2f587edfdaca9aab225cbb",
+    "model-00003-of-00003.safetensors": "c7b34a0c4e3f5de2587f91c1012e4c6ec4f87d960f6ae1264485dfe7115090e2",
+    "model.safetensors.index.json": "6e76220ab863557397a6d90d5875948e92a64c2505de37fee79a0cb98fc4c7c0",
+    "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "tokenizer_config.json": "18c4c054b9adf3c1bdfe7d78a51922b682c6b770cfbe2b596ffc11173c750253"
+  },
+  "runtime_source": {
+    "repository": "https://github.com/Neywa-Labs/mlx-audio.git",
+    "revision": "19c519a3ed4581e82217fef8c492deb3e3b9dead",
+    "archive_sha256": "9ec33af9d62742b1828a4935ec34d2dc0d62bf76d972e9c6d8301cc2556bfcea",
+    "python_tree_sha256": "a5dc948c63c3de602a07cf9e2c41a2a639f0902f58ad3932ebecda6b783c8b65"
+  },
+  "runtime": {
+    "mlx-audio": "0.6.4",
+    "mlx": "0.32.4",
+    "mlx-metal": "0.32.4",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "transformers": "5.24.0",
+    "tokenizers": "0.23.3",
+    "jinja2": "3.1.6",
+    "rapidfuzz": "3.14.6",
+    "webrtcvad-wheels": "2.0.14.post1"
+  },
+  "decoding": {
+    "prompt": "Transcribe the English audio into text, ensuring all punctuation marks are included.",
+    "max_tokens": 1024,
+    "temperature": 0.0,
+    "audio_batch_size": 1,
+    "prefill_step_size": 512
+  },
+  "word_timestamps": false,
+  "inventories": {
+    "apptek": "a957f8087c4170ca6a2859e7c5068be690a3025b2f4c0f282ef2e89ddffa6ad3",
+    "glossary": "822b925c435d1b5c4cc9116f05bce46afa66725899bea0d30b2ebc715cc29e6c"
+  }
+}

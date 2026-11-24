@@ -377,3 +377,20 @@ uv run --with parakeet-mlx==0.7.0 --with mlx==0.32.4 --with numpy==2.5.5 \
 ```
 
 For the continuous recording, use `--court-opus eval/data/asr-long-development/scotus/two-hours.ogg` in place of `--apptek-inventory`, and choose a fresh output. The run verifies the decoded duration and measures timing coverage over the full two hours.
+
+## SOV-Transcribe-1 on Apple Metal
+
+The development configuration uses the TypeWhisper 4-bit conversion of Salesforce SOV-Transcribe-1. Its decoder uses 4-bit affine weights with group size 64, its audio encoder and projector use BF16, and its expert routers use FP32. The shared worker supplies 16 kHz mono chunks. The glossary diagnostic sends contextual vocabulary only in the biased arm. This port emits text without native word timestamps. [Pinned conversion and license](https://huggingface.co/TypeWhisper/SOV-Transcribe-1-4bit/tree/eb6a7fe512832ef16e6c5e83e6904540ec601618) · [Pinned MLX Audio port](https://github.com/Neywa-Labs/mlx-audio/tree/19c519a3ed4581e82217fef8c492deb3e3b9dead/mlx_audio/stt/models/sovereignai_transcribe)
+
+Run on an M6 with sufficient memory for the 15.6 GB checkpoint and inference buffers. Put the matched FFmpeg build on `PATH`. Download the assets at the exact revision in [the configuration](sov-mlx.json). The benchmark verifies each file and the installed MLX Audio Python source before opening the model.
+
+```bash
+uv run --with 'mlx-audio @ git+https://github.com/Neywa-Labs/mlx-audio.git@19c519a3ed4581e82217fef8c492deb3e3b9dead' \
+  --with mlx==0.32.4 --with numpy==2.5.5 \
+  --with scipy==1.18.1 --with transformers==5.24.0 --with tokenizers==0.23.3 --with jinja2==3.1.6 \
+  python -m ops.media.asr_sov_mlx_dev --suite apptek \
+  --inventory eval/data/asr-apptek-five/frozen.json --model-dir artifacts/asr/sov-transcribe-1-mlx \
+  --output eval/data/asr-sov-mlx-dev/apptek
+```
+
+For paired glossary recall and false insertions, repeat with `--suite glossary`, `--inventory eval/data/asr-synthetic-glossary/frozen.json` and a fresh output. Both outputs include an aggregate report and a private prediction file. The evaluator keeps all per-recording output under ignored `eval/data`.
