@@ -130,3 +130,15 @@ Public launch remains gated on written catalog redistribution approval and human
 ### Public beta decision · 24 November 2026
 
 The release owner waived the separate written catalog approval and the human review requirement for this unverified beta. The release retains the pinned catalog attribution and AGPL Corresponding Source offer. Pilot rules retain their draft status and empty reviewer fields. The server option `AUTOCUSIS_UNVERIFIED_BETA=1` enables these rules alongside a bilingual disclosure in the workspace and unverified labels on degree results. The reviewed-only loader remains the default.
+
+Production serves commit `5652df5846fca496451ecfb0e41d9c9c994f719d` through AutoCUSIS deployment `dpl_FU27KbriwkqQ8QsRBNgqvRB8GDLV` and detector deployment `dpl_J6uMCsZpPU3oTaa67UuMQ3NyqUc8`. The two production sites link to the matching locale on the other product. Both staging aliases still serve their prior deployments. [AutoCUSIS production](https://autocusis.vibechecker.io/en) · [VibeChecker production](https://vibechecker.io/en)
+
+| Check | Result |
+| --- | --- |
+| Production HTTPS and navigation | The public English and Traditional Chinese paths returned HTTP 200 and displayed the unverified beta notice on AutoCUSIS. Both sites offered the reciprocal locale-specific links. Cloudflare and Google public DNS returned Vercel’s recommended CNAME. |
+| Auth and Turnstile | Supabase has the two exact production callback URLs, and both locale-specific authorization requests redirect to Google. The production-only Turnstile widget rejected an invalid token through the hosted Auth route with HTTP 403. A signed-out chat request returned HTTP 401. |
+| Catalog and history | The hosted planner API returned the pinned catalog date. The production deployment uses the existing Supabase project and preserves the history wrapping key across the private and public deployments. The production detector quota endpoint returned HTTP 200. |
+| AGPL Corresponding Source | Both public archive downloads returned HTTP 200 and matched SHA-256 `42b74e652266645ec4fd227dca3947c226ab18b6b56441ed2434239e8af2c162`. The archive contains the deployed revision’s source and license. |
+| Regression | `pnpm verify` and all six planner browser cases passed, including the bilingual beta notice, draft degree results and accessibility checks. The direct live DeepSeek evaluation passed with the credential configured for production. |
+
+The production browser sign-in and course lookup could not be completed from the launch workstation. Its Tailscale resolver still returned a cached negative DNS response, while public resolvers returned the new CNAME and HTTPS checks with the authoritative addresses passed.
