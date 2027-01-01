@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+import time
 from collections.abc import Callable
 from contextlib import asynccontextmanager, suppress
 from threading import Event
@@ -22,7 +23,7 @@ MAX_BODY = 800_128
 HEARTBEAT_PATH = "/api/engine/heartbeat"
 
 
-async def heartbeat(url, version, secret):
+async def heartbeat(url, version, secret, on_accepted: Callable[[float], None] | None = None):
     payload = json.dumps({"engineVersion": version}).encode()
     async with httpx.AsyncClient(timeout=8) as client:
         while True:
@@ -30,11 +31,14 @@ async def heartbeat(url, version, secret):
             if preview_token := os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
                 headers["x-vercel-protection-bypass"] = preview_token
             try:
-                await client.post(
+                response = await client.post(
                     url, content=payload, headers={**headers, "content-type": "application/json"}
                 )
+                if 200 <= response.status_code < 300 and on_accepted is not None:
+                    on_accepted(time.monotonic())
             except httpx.HTTPError:
-                # A missed pulse makes the router select Modal. The next pulse restores the primary.
+                # A missed pulse lets the router fail over to fallback if configured, or report
+                # engines busy; the next accepted pulse restores primary.
                 pass
             await asyncio.sleep(60)
 
@@ -81,8 +85,17 @@ def create_app(
             raise ValueError("Quick and Deep must use the same backend")
         app.state.scheduler = scheduler or Scheduler()
         app.state.jobs = set()
+        app.state.last_heartbeat_at = None
         url = os.getenv("HEARTBEAT_URL") if heartbeat_url is None else heartbeat_url
-        task = asyncio.create_task(heartbeat(url, app.state.version, key)) if url else None
+
+        def _record_heartbeat(stamp: float) -> None:
+            app.state.last_heartbeat_at = stamp
+
+        task = (
+            asyncio.create_task(heartbeat(url, app.state.version, key, _record_heartbeat))
+            if url
+            else None
+        )
         try:
             yield
         finally:
@@ -112,7 +125,13 @@ def create_app(
 
     @app.get("/v1/health")
     async def health():
-        return {"backend": app.state.engine.backend, "engineVersion": app.state.version}
+        last = app.state.last_heartbeat_at
+        age = round(max(0.0, time.monotonic() - last), 2) if last is not None else None
+        return {
+            "backend": app.state.engine.backend,
+            "engineVersion": app.state.version,
+            "heartbeatAgeSeconds": age,
+        }
 
     @app.post("/v1/analyze")
     async def analyze(request: Request):

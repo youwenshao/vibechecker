@@ -48,7 +48,7 @@ for (let i = 0; i < count; i++) {
   if (!input) {
     const health = await r.json();
     if (health.backend !== backend || health.engineVersion !== version) throw Error("Unexpected engine identity");
-    console.log({ backend, version });
+    console.log({ backend, version, heartbeatAgeSeconds: health.heartbeatAgeSeconds ?? null });
     break;
   }
   const events = (await r.text()).trim().split("\n").map(line => InferenceEvent.parse(JSON.parse(line)));

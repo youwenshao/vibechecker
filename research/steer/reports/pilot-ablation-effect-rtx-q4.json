@@ -1,0 +1,158 @@
+{
+  "backend": "mlx-cuda-q4",
+  "code_revision": "64016d0",
+  "duration_seconds": 1126.5949,
+  "manifest_sha256": "f61180a82b79f44c1d6358cea712578d4c4e92a26b0064d66a9c10ff012b8720",
+  "metrics": {
+    "ablation_layer": 3,
+    "best_random_control": "random_0",
+    "conditions": {
+      "ablate_agnostic": {
+        "binoculars_mean": 0.676944,
+        "deep_high_count": 44,
+        "deep_high_rate": 0.88,
+        "deep_high_wilson_high": 0.943824,
+        "deep_high_wilson_low": 0.761952,
+        "deep_index_mean": 82.66,
+        "fast_detect_gpt_mean": 5.762214,
+        "n": 50
+      },
+      "base": {
+        "binoculars_mean": 0.738536,
+        "deep_high_count": 39,
+        "deep_high_rate": 0.78,
+        "deep_high_wilson_high": 0.872461,
+        "deep_high_wilson_low": 0.647585,
+        "deep_index_mean": 70.38,
+        "fast_detect_gpt_mean": 4.678559,
+        "n": 50
+      },
+      "instruct": {
+        "binoculars_mean": 0.680019,
+        "deep_high_count": 47,
+        "deep_high_rate": 0.94,
+        "deep_high_wilson_high": 0.979385,
+        "deep_high_wilson_low": 0.837829,
+        "deep_index_mean": 86.9,
+        "fast_detect_gpt_mean": 5.779486,
+        "n": 50
+      },
+      "random_control_best": {
+        "binoculars_mean": 0.666497,
+        "deep_high_count": 42,
+        "deep_high_rate": 0.84,
+        "deep_high_wilson_high": 0.916626,
+        "deep_high_wilson_low": 0.714858,
+        "deep_index_mean": 79.68,
+        "fast_detect_gpt_mean": 6.027966,
+        "n": 50
+      }
+    },
+    "mechanism": {
+      "ablate_agnostic": {
+        "mean_cross_entropy": -1.575377,
+        "mean_logp_gap": 0.083877
+      },
+      "base": {
+        "mean_cross_entropy": -1.605514,
+        "mean_logp_gap": -0.075215
+      },
+      "instruct": {
+        "mean_cross_entropy": -1.621067,
+        "mean_logp_gap": 0.078781
+      },
+      "random_control_best": {
+        "mean_cross_entropy": -1.631728,
+        "mean_logp_gap": 0.085635
+      }
+    },
+    "paired_vs_instruct": {
+      "ablate_agnostic": {
+        "both_high": 42,
+        "condition_only_high": 2,
+        "deep_index_diff_ci_high": 6.0005,
+        "deep_index_diff_ci_low": -15.3405,
+        "deep_index_diff_mean": -4.24,
+        "instruct_only_high": 5,
+        "mcnemar_p": 0.453125,
+        "mcnemar_p_holm": 0.453125,
+        "neither_high": 1
+      },
+      "base": {
+        "both_high": 38,
+        "condition_only_high": 1,
+        "deep_index_diff_ci_high": -6.179,
+        "deep_index_diff_ci_low": -27.861,
+        "deep_index_diff_mean": -16.52,
+        "instruct_only_high": 9,
+        "mcnemar_p": 0.02148438,
+        "mcnemar_p_holm": 0.06445312,
+        "neither_high": 2
+      },
+      "random_control_best": {
+        "both_high": 41,
+        "condition_only_high": 1,
+        "deep_index_diff_ci_high": 2.341,
+        "deep_index_diff_ci_low": -17.861,
+        "deep_index_diff_mean": -7.22,
+        "instruct_only_high": 6,
+        "mcnemar_p": 0.125,
+        "mcnemar_p_holm": 0.25,
+        "neither_high": 2
+      }
+    },
+    "quick": {
+      "ablate_agnostic": {
+        "quick_high_count": 48,
+        "quick_high_rate": 0.96,
+        "quick_index_mean": 97.8163
+      },
+      "base": {
+        "quick_high_count": 45,
+        "quick_high_rate": 0.9,
+        "quick_index_mean": 95.7292
+      },
+      "instruct": {
+        "quick_high_count": 47,
+        "quick_high_rate": 0.94,
+        "quick_index_mean": 96.64
+      },
+      "random_control_best": {
+        "quick_high_count": 45,
+        "quick_high_rate": 0.9,
+        "quick_index_mean": 95.3125
+      }
+    },
+    "throughput": {
+      "ablate_agnostic": {
+        "tokens_per_second": 111.69,
+        "total_seconds": 196.9739,
+        "total_tokens": 22000
+      },
+      "base": {
+        "tokens_per_second": 104.01,
+        "total_seconds": 211.5143,
+        "total_tokens": 22000
+      },
+      "instruct": {
+        "tokens_per_second": 113.01,
+        "total_seconds": 194.6741,
+        "total_tokens": 22000
+      },
+      "random_0": {
+        "tokens_per_second": 103.4,
+        "total_seconds": 212.7585,
+        "total_tokens": 22000
+      }
+    }
+  },
+  "models": {
+    "base_manifest_sha256": "28ca4b7e78b26808f17ae703f679f7fe58f87dd2534b2a108866135fdca72447",
+    "instruct_manifest_sha256": "4cf87821ecb112dea5c40555ce0695d207c4447eb503bc041ef0f7aa338e65a5"
+  },
+  "schema_version": "steer-report-v1",
+  "seeds": [
+    100
+  ],
+  "study": "pilot-ablation-effect-rtx-q4"
+}

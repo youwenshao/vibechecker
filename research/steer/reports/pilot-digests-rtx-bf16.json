@@ -1,0 +1,26 @@
+{
+  "backend": "mlx-cuda-bf16",
+  "code_revision": "0000000",
+  "duration_seconds": 11.8044,
+  "manifest_sha256": "59c14c54bd02770bf8615a05200791229991911207bc5b87945f48542bd72c69",
+  "metrics": {
+    "base_file_count": 11,
+    "base_manifest_sha256": "416b6eedca90258708bd1d85b533908909aa7c7d725cb7bb3a70db5bd0a90f1f",
+    "instruct_file_count": 11,
+    "instruct_manifest_sha256": "60208359faf0425cc3788ec94b6341091bd5b30d76c87d2d5ee439966a4c1b41",
+    "matches_deep_v4_pair": false,
+    "pair": "qwen25-7b-bf16",
+    "precision": "bf16"
+  },
+  "models": {
+    "base_manifest_sha256": "416b6eedca90258708bd1d85b533908909aa7c7d725cb7bb3a70db5bd0a90f1f",
+    "base_repo": "Qwen/Qwen2.5-7B@d1497293",
+    "instruct_manifest_sha256": "60208359faf0425cc3788ec94b6341091bd5b30d76c87d2d5ee439966a4c1b41",
+    "instruct_repo": "Qwen/Qwen2.5-7B-Instruct@a09a3545"
+  },
+  "schema_version": "steer-report-v1",
+  "seeds": [
+    42
+  ],
+  "study": "pilot-digests-qwen25-7b-bf16"
+}

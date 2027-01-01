@@ -1,0 +1,23 @@
+{
+  "backend": "mlx-cuda-bf16",
+  "code_revision": "0000000",
+  "duration_seconds": 13.9173,
+  "manifest_sha256": "66f52a55cdd56d3c7a44df7a49ba7afb71b7bd1cc8232b9587259461b1bf9ef6",
+  "metrics": {
+    "attn_adapter_vs_plain_max_abs_diff": 0.390625,
+    "attn_row_sum_max_error": 4e-07,
+    "loop_vs_plain_max_abs_diff": 0.0,
+    "loop_vs_plain_mean_abs_diff": 0.0,
+    "max_tokens": 64,
+    "mid_layer": 14,
+    "n_prefixes": 8
+  },
+  "models": {
+    "model_manifest_sha256": "60208359faf0425cc3788ec94b6341091bd5b30d76c87d2d5ee439966a4c1b41"
+  },
+  "schema_version": "steer-report-v1",
+  "seeds": [
+    42
+  ],
+  "study": "pilot-residual-parity"
+}

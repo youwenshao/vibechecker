@@ -5,10 +5,14 @@ import json
 import os
 import plistlib
 import secrets
-import subprocess
 import sys
-import time
 from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from ops.m6 import launchd  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--version", required=True, help="Exact matching web ENGINE_VERSION")
@@ -23,9 +27,10 @@ if not config.exists():
         )
 elif json.loads(config.read_text()).get("ENGINE_VERSION") != args.version:
     raise SystemExit("Update ENGINE_VERSION in service.json to match the installed model first.")
-label = "io.vibechecker.inference"
-domain = "gui/" + str(os.getuid())
-directory = Path.home() / "Library/LaunchAgents"
+
+label = launchd.INFERENCE_LABEL
+domain = launchd.gui_domain()
+directory = launchd.launch_agents_dir()
 directory.mkdir(parents=True, exist_ok=True)
 plist = directory / (label + ".plist")
 spec = {
@@ -41,18 +46,13 @@ spec = {
     "ThrottleInterval": 30,
 }
 target = domain + "/" + label
-if subprocess.run(["launchctl", "print", target], capture_output=True, check=False).returncode == 0:
+if launchd.is_loaded(target):
     if plist.exists() and plistlib.loads(plist.read_bytes()) == spec:
-        subprocess.run(["launchctl", "kickstart", "-k", target], check=True)
+        launchd.kickstart(target)
         raise SystemExit(0)
-    subprocess.run(["launchctl", "bootout", target], check=True)
-with plist.open("wb") as f:
-    plistlib.dump(spec, f)
-# bootout can finish before launchd has released the previous registration.
-for attempt in range(8):
-    result = subprocess.run(["launchctl", "bootstrap", domain, str(plist)], capture_output=True, check=False)
-    if result.returncode == 0:
-        break
-    if attempt == 7 or result.returncode != 5:
-        raise SystemExit(result.stderr.decode().strip())
-    time.sleep(0.5)
+    launchd.bootout(target)
+launchd.write_plist(plist, spec)
+try:
+    launchd.bootstrap_with_retry(domain, plist)
+except RuntimeError as exc:
+    raise SystemExit(str(exc)) from exc

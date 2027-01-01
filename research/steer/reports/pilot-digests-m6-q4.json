@@ -1,0 +1,26 @@
+{
+  "backend": "mlx-metal-q4",
+  "code_revision": "0000000",
+  "duration_seconds": 2.8381,
+  "manifest_sha256": "c6a2f01893169c3d17c8c368f8ee1f2f7333cccc4b41a0bda58b749f420c63e1",
+  "metrics": {
+    "base_file_count": 9,
+    "base_manifest_sha256": "28ca4b7e78b26808f17ae703f679f7fe58f87dd2534b2a108866135fdca72447",
+    "instruct_file_count": 9,
+    "instruct_manifest_sha256": "4cf87821ecb112dea5c40555ce0695d207c4447eb503bc041ef0f7aa338e65a5",
+    "matches_deep_v4_pair": true,
+    "pair": "qwen25-7b-q4",
+    "precision": "q4"
+  },
+  "models": {
+    "base_manifest_sha256": "28ca4b7e78b26808f17ae703f679f7fe58f87dd2534b2a108866135fdca72447",
+    "base_repo": "mlx-community/Qwen2.5-7B-4bit@fd815ff0",
+    "instruct_manifest_sha256": "4cf87821ecb112dea5c40555ce0695d207c4447eb503bc041ef0f7aa338e65a5",
+    "instruct_repo": "mlx-community/Qwen2.5-7B-Instruct-4bit@c26a38f6"
+  },
+  "schema_version": "steer-report-v1",
+  "seeds": [
+    42
+  ],
+  "study": "pilot-digests-qwen25-7b-q4"
+}

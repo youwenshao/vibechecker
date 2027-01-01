@@ -1,0 +1,59 @@
+{
+  "backend": "mlx-cuda-q4",
+  "code_revision": "64016d0",
+  "duration_seconds": 40.1823,
+  "manifest_sha256": "c82432f0cc24792960dde86af18fe612ab011a7643e027cbec55f6dfa6a29bd7",
+  "metrics": {
+    "ig_steps": 16,
+    "mean_clauses_per_prefix": 6.67,
+    "next_k": 16,
+    "signals": {
+      "attention_raw": {
+        "latency_mean_s": 0.0849,
+        "latency_p50_s": 0.0594,
+        "latency_p95_s": 0.1844,
+        "n": 12,
+        "precision_at_k_mean": 0.375,
+        "spearman_rho_mean": 0.387698
+      },
+      "attention_rollout": {
+        "latency_mean_s": 0.0849,
+        "latency_p50_s": 0.0594,
+        "latency_p95_s": 0.1844,
+        "n": 12,
+        "precision_at_k_mean": 0.166667,
+        "spearman_rho_mean": -0.279762
+      },
+      "causal_kl": {
+        "latency_mean_s": 0.3248,
+        "latency_p50_s": 0.337,
+        "latency_p95_s": 0.4362,
+        "n": 12
+      },
+      "integrated_gradients": {
+        "latency_mean_s": 1.9328,
+        "latency_p50_s": 0.976,
+        "latency_p95_s": 6.1323,
+        "n": 12,
+        "precision_at_k_mean": 0.416667,
+        "spearman_rho_mean": 0.260714
+      },
+      "self_report": {
+        "latency_mean_s": 0.5094,
+        "latency_p50_s": 0.4036,
+        "latency_p95_s": 1.0937,
+        "n": 12,
+        "precision_at_k_mean": 0.458333,
+        "spearman_rho_mean": 0.39378
+      }
+    }
+  },
+  "models": {
+    "model_manifest_sha256": "4cf87821ecb112dea5c40555ce0695d207c4447eb503bc041ef0f7aa338e65a5"
+  },
+  "schema_version": "steer-report-v1",
+  "seeds": [
+    42
+  ],
+  "study": "pilot-rq4-latency"
+}

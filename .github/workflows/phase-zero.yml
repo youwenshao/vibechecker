@@ -42,7 +42,7 @@ jobs:
           uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           uv pip install 'mlx[cpu]==0.32.4' 'mlx-lm==0.32.2' 'transformers==5.23.0'
           .venv/bin/python -c 'import mlx.core, mlx_lm, torch'
-          .venv/bin/python -m pytest engine/tests
+          .venv/bin/python -m pytest engine/tests research/steer/tests
       - name: Cache pinned CPU fixture checkpoints
         id: smol-cache
         uses: actions/cache@v4

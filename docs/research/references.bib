@@ -1,0 +1,820 @@
+% Steering, latent behaviour and detection: shared bibliography.
+%
+% Every entry was checked on 2026-11-24 against Crossref, the ACL Anthology,
+% PMLR, the ICLR proceedings, OpenReview or the arXiv API. Peer-reviewed work
+% cites its venue and DOI or proceedings URL. Preprints, blog posts and
+% software carry note = {not peer-reviewed}; an addendum gives any context.
+% Cited from steering-landscape.md and agenda.md in this directory.
+
+% ---------------------------------------------------------------------------
+% Localization and low-dimensional adaptation
+% ---------------------------------------------------------------------------
+
+@inproceedings{aghajanyan2021intrinsic,
+  author    = {Aghajanyan, Armen and Gupta, Sonal and Zettlemoyer, Luke},
+  title     = {Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning},
+  booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)},
+  year      = {2021},
+  doi       = {10.18653/v1/2021.acl-long.568}
+}
+
+@inproceedings{hu2022lora,
+  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2022},
+  url       = {https://openreview.net/forum?id=nZeVKeeFYf9}
+}
+
+@inproceedings{frankle2019lottery,
+  author    = {Frankle, Jonathan and Carbin, Michael},
+  title     = {The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2019},
+  url       = {https://openreview.net/forum?id=rJl-b3RcF7}
+}
+
+@inproceedings{ilharco2023task,
+  author    = {Ilharco, Gabriel and Ribeiro, Marco Tulio and Wortsman, Mitchell and Gururangan, Suchin and Schmidt, Ludwig and Hajishirzi, Hannaneh and Farhadi, Ali},
+  title     = {Editing Models with Task Arithmetic},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=6t0Kwf8-jrj}
+}
+
+@inproceedings{wei2024brittleness,
+  author    = {Wei, Boyi and Huang, Kaixuan and Huang, Yangsibo and Xie, Tinghao and Qi, Xiangyu and Xia, Mengzhou and Mittal, Prateek and Wang, Mengdi and Henderson, Peter},
+  title     = {Assessing the Brittleness of Safety Alignment via Pruning and Low-Rank Modifications},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  year      = {2024},
+  url       = {https://proceedings.mlr.press/v235/wei24f.html}
+}
+
+@inproceedings{tang2024language,
+  author    = {Tang, Tianyi and Luo, Wenyang and Huang, Haoyang and Zhang, Dongdong and Wang, Xiaolei and Zhao, Xin and Wei, Furu and Wen, Ji-Rong},
+  title     = {Language-Specific Neurons: The Key to Multilingual Capabilities in Large Language Models},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.acl-long.309}
+}
+
+@inproceedings{dai2022knowledge,
+  author    = {Dai, Damai and Dong, Li and Hao, Yaru and Sui, Zhifang and Chang, Baobao and Wei, Furu},
+  title     = {Knowledge Neurons in Pretrained Transformers},
+  booktitle = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  year      = {2022},
+  doi       = {10.18653/v1/2022.acl-long.581}
+}
+
+@inproceedings{meng2022locating,
+  author    = {Meng, Kevin and Bau, David and Andonian, Alex and Belinkov, Yonatan},
+  title     = {Locating and Editing Factual Associations in {GPT}},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {35},
+  year      = {2022},
+  doi       = {10.52202/068431-1262}
+}
+
+@inproceedings{meng2023mass,
+  author    = {Meng, Kevin and Sen Sharma, Arnab and Andonian, Alex J. and Belinkov, Yonatan and Bau, David},
+  title     = {Mass-Editing Memory in a Transformer},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=MkbcAHIYgyS}
+}
+
+@inproceedings{hase2023localization,
+  author    = {Hase, Peter and Bansal, Mohit and Kim, Been and Ghandeharioun, Asma},
+  title     = {Does Localization Inform Editing? Surprising Differences in Causality-Based Localization vs. Knowledge Editing in Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=EldbUlZtbd}
+}
+
+@article{biderman2024lora,
+  author    = {Biderman, Dan and Portes, Jacob and Gonzalez Ortiz, Jose Javier and Paul, Mansheej and Greengard, Philip and Jennings, Connor and King, Daniel and Havens, Sam and Chiley, Vitaliy and Frankle, Jonathan and Blakeney, Cody and Cunningham, John Patrick},
+  title     = {{LoRA} Learns Less and Forgets Less},
+  journal   = {Transactions on Machine Learning Research (TMLR)},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=aloEru2qCG}
+}
+
+% ---------------------------------------------------------------------------
+% Post-training and latent behaviour
+% ---------------------------------------------------------------------------
+
+@inproceedings{zhou2023lima,
+  author    = {Zhou, Chunting and Liu, Pengfei and Xu, Puxin and Iyer, Srinivasan and Sun, Jiao and Mao, Yuning and Ma, Xuezhe and Efrat, Avia and Yu, Ping and Yu, Lili and Zhang, Susan and Ghosh, Gargi and Lewis, Mike and Zettlemoyer, Luke and Levy, Omer},
+  title     = {{LIMA}: Less Is More for Alignment},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=KBMOKmX2he}
+}
+
+@inproceedings{lin2024unlocking,
+  author    = {Lin, Bill Yuchen and Ravichander, Abhilasha and Lu, Ximing and Dziri, Nouha and Sclar, Melanie and Chandu, Khyathi and Bhagavatula, Chandra and Choi, Yejin},
+  title     = {The Unlocking Spell on Base {LLMs}: Rethinking Alignment via In-Context Learning},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/6bcbb4a501dbad0eba1b660c1a55318c-Abstract-Conference.html}
+}
+
+@inproceedings{lake2025overton,
+  author    = {Lake, Thom and Choi, Eunsol and Durrett, Greg},
+  title     = {From Distributional to Overton Pluralism: Investigating Large Language Model Alignment},
+  booktitle = {Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.naacl-long.346}
+}
+
+@inproceedings{prakash2024finetuning,
+  author    = {Prakash, Nikhil and Rott Shaham, Tamar and Haklay, Tal and Belinkov, Yonatan and Bau, David},
+  title     = {Fine-Tuning Enhances Existing Mechanisms: A Case Study on Entity Tracking},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/2082273791021571c410f41d565d0b45-Abstract-Conference.html}
+}
+
+@inproceedings{jain2024mechanistically,
+  author    = {Jain, Samyak and Kirk, Robert and Lubana, Ekdeep Singh and Dick, Robert P. and Tanaka, Hidenori and Rockt{\"a}schel, Tim and Grefenstette, Edward and Krueger, David},
+  title     = {Mechanistically Analyzing the Effects of Fine-Tuning on Procedurally Defined Tasks},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/29b5de0a8925cb4920d9c64542108335-Abstract-Conference.html}
+}
+
+@misc{raghavendra2024revisiting,
+  author    = {Raghavendra, Mohit and Nath, Vaskar and Hendryx, Sean},
+  title     = {Revisiting the Superficial Alignment Hypothesis},
+  year      = {2024},
+  eprint    = {2410.03717},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2410.03717},
+  note      = {not peer-reviewed},
+  addendum  = {Submitted to ICLR 2025; no accepted version found.}
+}
+
+@inproceedings{venhoff2026base,
+  author    = {Venhoff, Constantin and Arcuschin, Iv{\'a}n and Torr, Philip and Conmy, Arthur and Nanda, Neel},
+  title     = {Base Models Know How to Reason, Thinking Models Learn When},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  year      = {2026},
+  url       = {https://proceedings.mlr.press/v306/venhoff26a.html}
+}
+
+@inproceedings{hofstatter2025elicitation,
+  author    = {Hofst{\"a}tter, Felix and van der Weij, Teun and Teoh, Jayden and Djoneva, Rada and Bartsch, Henning and Ward, Francis Rhys},
+  title     = {The Elicitation Game: Evaluating Capability Elicitation Techniques},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  year      = {2025},
+  url       = {https://proceedings.mlr.press/v267/hofstatter25a.html}
+}
+
+@inproceedings{kirk2024rlhf,
+  author    = {Kirk, Robert and Mediratta, Ishita and Nalmpantis, Christoforos and Luketina, Jelena and Hambro, Eric and Grefenstette, Edward and Raileanu, Roberta},
+  title     = {Understanding the Effects of {RLHF} on {LLM} Generalisation and Diversity},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/5a68d05006d5b05dd9463dd9c0219db0-Abstract-Conference.html}
+}
+
+@inproceedings{west2025base,
+  author    = {West, Peter and Potts, Christopher},
+  title     = {Base Models Beat Aligned Models at Randomness and Creativity},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=vqN8uom4A1}
+}
+
+@inproceedings{zhang2026verbalized,
+  author    = {Zhang, Jiayi and Yu, Simon and Chong, Derek and Sicilia, Anthony and Tomz, Michael R. and Manning, Christopher D. and Shi, Weiyan},
+  title     = {Verbalized Sampling: How to Mitigate Mode Collapse and Unlock {LLM} Diversity},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  year      = {2026},
+  url       = {https://proceedings.mlr.press/v306/zhang26hy.html}
+}
+
+@misc{laubrock2026represented,
+  author    = {Laubrock, Jochen},
+  title     = {Represented but Misread: Post-Training Changes How Language Models Read Out What They Represent},
+  year      = {2026},
+  eprint    = {2611.26584},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2611.26584},
+  note      = {not peer-reviewed}
+}
+
+% ---------------------------------------------------------------------------
+% Activation steering and representation methods
+% ---------------------------------------------------------------------------
+
+@inproceedings{dathathri2020pplm,
+  author    = {Dathathri, Sumanth and Madotto, Andrea and Lan, Janice and Hung, Jane and Frank, Eric and Molino, Piero and Yosinski, Jason and Liu, Rosanne},
+  title     = {Plug and Play Language Models: A Simple Approach to Controlled Text Generation},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2020},
+  url       = {https://openreview.net/forum?id=H1edEyBKDS}
+}
+
+@inproceedings{subramani2022extracting,
+  author    = {Subramani, Nishant and Suresh, Nivedita and Peters, Matthew},
+  title     = {Extracting Latent Steering Vectors from Pretrained Language Models},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2022},
+  year      = {2022},
+  doi       = {10.18653/v1/2022.findings-acl.48}
+}
+
+@misc{turner2023actadd,
+  author    = {Turner, Alexander Matt and Thiergart, Lisa and Leech, Gavin and Udell, David and Vazquez, Juan J. and Mini, Ulisse and MacDiarmid, Monte},
+  title     = {Steering Language Models With Activation Engineering},
+  year      = {2023},
+  eprint    = {2308.10248},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2308.10248},
+  note      = {not peer-reviewed}
+}
+
+@inproceedings{rimsky2024caa,
+  author    = {Rimsky, Nina and Gabrieli, Nick and Schulz, Julian and Tong, Meg and Hubinger, Evan and Turner, Alexander},
+  title     = {Steering {Llama} 2 via Contrastive Activation Addition},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.acl-long.828}
+}
+
+@inproceedings{li2023iti,
+  author    = {Li, Kenneth and Patel, Oam and Vi{\'e}gas, Fernanda and Pfister, Hanspeter and Wattenberg, Martin},
+  title     = {Inference-Time Intervention: Eliciting Truthful Answers from a Language Model},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=aLLuYpn83y}
+}
+
+@misc{zou2023repe,
+  author    = {Zou, Andy and Phan, Long and Chen, Sarah and Campbell, James and Guo, Phillip and Ren, Richard and Pan, Alexander and Yin, Xuwang and Mazeika, Mantas and Dombrowski, Ann-Kathrin and Goel, Shashwat and Li, Nathaniel and Byun, Michael J. and Wang, Zifan and Mallen, Alex and Basart, Steven and Koyejo, Sanmi and Song, Dawn and Fredrikson, Matt and Kolter, J. Zico and Hendrycks, Dan},
+  title     = {Representation Engineering: A Top-Down Approach to {AI} Transparency},
+  year      = {2023},
+  eprint    = {2310.01405},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2310.01405},
+  note      = {not peer-reviewed}
+}
+
+@inproceedings{park2024linear,
+  author    = {Park, Kiho and Choe, Yo Joong and Veitch, Victor},
+  title     = {The Linear Representation Hypothesis and the Geometry of Large Language Models},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  year      = {2024},
+  url       = {https://proceedings.mlr.press/v235/park24c.html}
+}
+
+@inproceedings{burns2023discovering,
+  author    = {Burns, Collin and Ye, Haotian and Klein, Dan and Steinhardt, Jacob},
+  title     = {Discovering Latent Knowledge in Language Models Without Supervision},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  url       = {https://iclr.cc/virtual/2023/poster/11480}
+}
+
+@inproceedings{wu2024reft,
+  author    = {Wu, Zhengxuan and Arora, Aryaman and Wang, Zheng and Geiger, Atticus and Jurafsky, Dan and Manning, Christopher D. and Potts, Christopher},
+  title     = {{ReFT}: Representation Finetuning for Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {37},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=fykjplMc0V}
+}
+
+@inproceedings{arditi2024refusal,
+  author    = {Arditi, Andy and Obeso, Oscar and Syed, Aaquib and Paleka, Daniel and Panickssery, Nina and Gurnee, Wes and Nanda, Neel},
+  title     = {Refusal in Language Models Is Mediated by a Single Direction},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {37},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=pH3XAQME6c}
+}
+
+@inproceedings{chen2026persona,
+  author    = {Chen, Runjin and Arditi, Andy and Sleight, Henry and Evans, Owain and Lindsey, Jack},
+  title     = {Persona Vectors: Monitoring and Controlling Character Traits in Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {39},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=QvUJ3iQrY6}
+}
+
+@inproceedings{huben2024sparse,
+  author    = {Huben, Robert and Cunningham, Hoagy and Riggs Smith, Logan and Ewart, Aidan and Sharkey, Lee},
+  title     = {Sparse Autoencoders Find Highly Interpretable Features in Language Models},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/1fa1ab11f4bd5f94b2ec20e794dbfa3b-Abstract-Conference.html}
+}
+
+@inproceedings{gao2025scaling,
+  author    = {Gao, Leo and Dupr{\'e} la Tour, Tom and Tillman, Henk and Goh, Gabriel and Troll, Rajan and Radford, Alec and Sutskever, Ilya and Leike, Jan and Wu, Jeffrey},
+  title     = {Scaling and Evaluating Sparse Autoencoders},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2025/hash/42ef3308c230942d223c411adf182c88-Abstract-Conference.html}
+}
+
+@misc{templeton2024scaling,
+  author    = {Templeton, Adly and Conerly, Tom and others},
+  title     = {Scaling Monosemanticity: Extracting Interpretable Features from {Claude} 3 {Sonnet}},
+  howpublished = {Transformer Circuits Thread},
+  year      = {2024},
+  url       = {https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html},
+  note      = {not peer-reviewed}
+}
+
+@inproceedings{tran2026authorship,
+  author    = {Tran, Hieu and Bao, Calvin and Carpuat, Marine},
+  title     = {Can Activation Steering Capture Multidimensional Authorship Style?},
+  booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2026},
+  doi       = {10.18653/2026.emnlp-main.2669}
+}
+
+@inproceedings{zhang2026literarybigfive,
+  author    = {Zhang, Jinghui and Gao, Lang and Li, Ao and Li, Mingzhe and Zeng, Ruihong and Song, Zirui and Inui, Kentaro and Chen, Xiuying},
+  title     = {{LiteraryBigFive}: Author-Personalized Text Generation in a Unified Interpretable Space},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
+  year      = {2026},
+  doi       = {10.18653/2026.findings-emnlp.334}
+}
+
+@inproceedings{vechtomova2026estrangement,
+  author    = {Vechtomova, Olga and French, Greg and Schneider, Xavier and Poulin, Olivier and Bos, Jeff},
+  title     = {Activation Steering for Creative Estrangement: Generating Evocative Narrative Through Controlled Disruption of Language Models},
+  booktitle = {Proceedings of the International Conference on Computational Creativity (ICCC 2026)},
+  year      = {2026},
+  url       = {https://computationalcreativity.net/iccc26/papers/ICCC26_paper_88.pdf}
+}
+
+% ---------------------------------------------------------------------------
+% Limits of steering
+% ---------------------------------------------------------------------------
+
+@inproceedings{wu2025axbench,
+  author    = {Wu, Zhengxuan and Arora, Aryaman and Geiger, Atticus and Wang, Zheng and Huang, Jing and Jurafsky, Dan and Manning, Christopher D. and Potts, Christopher},
+  title     = {{AxBench}: Steering {LLMs}? Even Simple Baselines Outperform Sparse Autoencoders},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  year      = {2025},
+  url       = {https://proceedings.mlr.press/v267/wu25a.html}
+}
+
+@inproceedings{tan2024steering,
+  author    = {Tan, Daniel and Chanin, David and Lynch, Aengus and Paige, Brooks and Kanoulas, Dimitrios and Garriga-Alonso, Adri{\`a} and Kirk, Robert},
+  title     = {Analysing the Generalisation and Reliability of Steering Vectors},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {37},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=v8X70gTodR}
+}
+
+@inproceedings{le2026adversarial,
+  author    = {Le, Kien and Le, Thai},
+  title     = {Adversarial Robustness of Activation Steering in Large Language Models},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
+  year      = {2026},
+  doi       = {10.18653/2026.findings-emnlp.1124}
+}
+
+@inproceedings{hong2026interference,
+  author    = {Hong, Giwon and Radevski, Gorjan and Glava{\v{s}}, Goran and Gashteovski, Kiril and Ponti, Edoardo and Lawrence, Carolin and Minervini, Pasquale},
+  title     = {Interference-Aware Composition of Steering Vectors},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
+  year      = {2026},
+  doi       = {10.18653/2026.findings-emnlp.1024}
+}
+
+@inproceedings{kang2026compositional,
+  author    = {Kang, Hyun Gu and Gurgurov, Daniil and Baeumel, Tanja and van Genabith, Josef and Ostermann, Simon},
+  title     = {Compositional Multilingual and Behavioral Attribute Steering},
+  booktitle = {Proceedings of the BlackboxNLP Workshop: Analyzing and Interpreting Neural Networks for NLP (BlackboxNLP 2026)},
+  year      = {2026},
+  doi       = {10.18653/2026.blackboxnlp-1.38}
+}
+
+% ---------------------------------------------------------------------------
+% Attention, attribution and faithfulness
+% ---------------------------------------------------------------------------
+
+@inproceedings{jain2019attention,
+  author    = {Jain, Sarthak and Wallace, Byron C.},
+  title     = {Attention is not Explanation},
+  booktitle = {Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  pages     = {3543--3556},
+  year      = {2019},
+  doi       = {10.18653/v1/N19-1357}
+}
+
+@inproceedings{wiegreffe2019attention,
+  author    = {Wiegreffe, Sarah and Pinter, Yuval},
+  title     = {Attention is not not Explanation},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages     = {11--20},
+  year      = {2019},
+  doi       = {10.18653/v1/D19-1002}
+}
+
+@inproceedings{abnar2020attention,
+  author    = {Abnar, Samira and Zuidema, Willem},
+  title     = {Quantifying Attention Flow in Transformers},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  year      = {2020},
+  doi       = {10.18653/v1/2020.acl-main.385}
+}
+
+@inproceedings{turpin2023unfaithful,
+  author    = {Turpin, Miles and Michael, Julian and Perez, Ethan and Bowman, Samuel R.},
+  title     = {Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=bzs4uPLXvi}
+}
+
+@inproceedings{madsen2024selfexplanations,
+  author    = {Madsen, Andreas and Chandar, Sarath and Reddy, Siva},
+  title     = {Are Self-Explanations from Large Language Models Faithful?},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.findings-acl.19}
+}
+
+@inproceedings{deyoung2020eraser,
+  author    = {DeYoung, Jay and Jain, Sarthak and Rajani, Nazneen Fatema and Lehman, Eric and Xiong, Caiming and Socher, Richard and Wallace, Byron C.},
+  title     = {{ERASER}: A Benchmark to Evaluate Rationalized {NLP} Models},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  year      = {2020},
+  doi       = {10.18653/v1/2020.acl-main.408}
+}
+
+@inproceedings{sundararajan2017axiomatic,
+  author    = {Sundararajan, Mukund and Taly, Ankur and Yan, Qiqi},
+  title     = {Axiomatic Attribution for Deep Networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {70},
+  year      = {2017},
+  url       = {https://proceedings.mlr.press/v70/sundararajan17a.html}
+}
+
+@inproceedings{zhang2024activation,
+  author    = {Zhang, Fred and Nanda, Neel},
+  title     = {Towards Best Practices of Activation Patching in Language Models: Metrics and Methods},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/06a52a54c8ee03cd86771136bc91eb1f-Abstract-Conference.html}
+}
+
+@inproceedings{zhang2024attentionsteering,
+  author    = {Zhang, Qingru and Singh, Chandan and Liu, Liyuan and Liu, Xiaodong and Yu, Bin and Gao, Jianfeng and Zhao, Tuo},
+  title     = {Tell Your Model Where to Attend: Post-hoc Attention Steering for {LLMs}},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/b99d6cc40b05809c3d84b57a165448cd-Abstract-Conference.html},
+  addendum  = {Method named PASTA (Post-hoc Attention STeering Approach); unrelated to anand2026alignmentsignature.}
+}
+
+% ---------------------------------------------------------------------------
+% Machine-text detection, evasion and the post-training signature
+% ---------------------------------------------------------------------------
+
+@inproceedings{mitchell2023detectgpt,
+  author    = {Mitchell, Eric and Lee, Yoonho and Khazatsky, Alexander and Manning, Christopher D. and Finn, Chelsea},
+  title     = {{DetectGPT}: Zero-Shot Machine-Generated Text Detection using Probability Curvature},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  year      = {2023},
+  url       = {https://proceedings.mlr.press/v202/mitchell23a.html}
+}
+
+@inproceedings{bao2024fastdetectgpt,
+  author    = {Bao, Guangsheng and Zhao, Yanbin and Teng, Zhiyang and Yang, Linyi and Zhang, Yue},
+  title     = {{Fast-DetectGPT}: Efficient Zero-Shot Detection of Machine-Generated Text via Conditional Probability Curvature},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/6b8c6f846c3575e1d1ad496abea28826-Abstract-Conference.html}
+}
+
+@inproceedings{hans2024binoculars,
+  author    = {Hans, Abhimanyu and Schwarzschild, Avi and Cherepanova, Valeriia and Kazemi, Hamid and Saha, Aniruddha and Goldblum, Micah and Geiping, Jonas and Goldstein, Tom},
+  title     = {Spotting {LLMs} With {Binoculars}: Zero-Shot Detection of Machine-Generated Text},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  year      = {2024},
+  url       = {https://proceedings.mlr.press/v235/hans24a.html}
+}
+
+@article{liang2023biased,
+  author    = {Liang, Weixin and Yuksekgonul, Mert and Mao, Yining and Wu, Eric and Zou, James},
+  title     = {{GPT} Detectors Are Biased Against Non-Native {English} Writers},
+  journal   = {Patterns},
+  volume    = {4},
+  number    = {7},
+  pages     = {100779},
+  year      = {2023},
+  doi       = {10.1016/j.patter.2023.100779}
+}
+
+@inproceedings{krishna2023paraphrasing,
+  author    = {Krishna, Kalpesh and Song, Yixiao and Karpinska, Marzena and Wieting, John and Iyyer, Mohit},
+  title     = {Paraphrasing Evades Detectors of {AI}-Generated Text, but Retrieval Is an Effective Defense},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {36},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=WbFhFvjjKj}
+}
+
+@inproceedings{dugan2024raid,
+  author    = {Dugan, Liam and Hwang, Alyssa and Trhl{\'\i}k, Filip and Zhu, Andrew and Ludan, Josh Magnus and Xu, Hainiu and Ippolito, Daphne and Callison-Burch, Chris},
+  title     = {{RAID}: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {12463--12492},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.acl-long.674}
+}
+
+@inproceedings{wang2024m4,
+  author    = {Wang, Yuxia and Mansurov, Jonibek and Ivanov, Petar and Su, Jinyan and Shelmanov, Artem and Tsvigun, Akim and Whitehouse, Chenxi and Mohammed Afzal, Osama and Mahmoud, Tarek and Sasaki, Toru and Arnold, Thomas and Aji, Alham Fikri and Habash, Nizar and Gurevych, Iryna and Nakov, Preslav},
+  title     = {{M4}: Multi-generator, Multi-domain, and Multi-lingual Black-Box Machine-Generated Text Detection},
+  booktitle = {Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.eacl-long.83}
+}
+
+@misc{guo2023hc3,
+  author    = {Guo, Biyang and Zhang, Xin and Wang, Ziyuan and Jiang, Minqi and Nie, Jinran and Ding, Yuxuan and Yue, Jianwei and Wu, Yupeng},
+  title     = {How Close is {ChatGPT} to Human Experts? Comparison Corpus, Evaluation, and Detection},
+  year      = {2023},
+  eprint    = {2301.07597},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2301.07597},
+  note      = {not peer-reviewed}
+}
+
+@inproceedings{kirchenbauer2023watermark,
+  author    = {Kirchenbauer, John and Geiping, Jonas and Wen, Yuxin and Katz, Jonathan and Miers, Ian and Goldstein, Tom},
+  title     = {A Watermark for Large Language Models},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  year      = {2023},
+  url       = {https://proceedings.mlr.press/v202/kirchenbauer23a.html}
+}
+
+@inproceedings{anand2026alignmentsignature,
+  author    = {Anand, Aniket and Singh, Janvijay and Sun, Zhewei and Hakkani-T{\"u}r, Dilek and Feamster, Nick},
+  title     = {Measuring, Localizing, and Reducing the {AI}-Like Writing Style of Post-Trained {LLMs}},
+  booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2026},
+  doi       = {10.18653/2026.emnlp-main.708},
+  addendum  = {Method named PASTA (Post-training Alignment Signature Targeted Ablation); unrelated to zhang2024attentionsteering.}
+}
+
+@inproceedings{gu2026mash,
+  author    = {Gu, Yongtong and Li, Songze and Hu, Xia},
+  title     = {{MASH}: Evading Black-Box {AI}-Generated Text Detectors via Style Humanization},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
+  pages     = {29749--29769},
+  year      = {2026},
+  doi       = {10.18653/v1/2026.findings-acl.1487}
+}
+
+@inproceedings{riverasoto2026fingerprints,
+  author    = {Rivera Soto, Rafael Alberto and Chen, Barry Y. and Andrews, Nicholas},
+  title     = {Attacks on Machine-Text Detectors Retain Stylistic Fingerprints},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  year      = {2026},
+  url       = {https://proceedings.mlr.press/v306/rivera-soto26a.html}
+}
+
+@inproceedings{vishnyakov2026svdetect,
+  author    = {Vishnyakov, Mikhail and Gaintseva, Tatiana},
+  title     = {{SV-Detect}: {AI}-generated Text Detection with Steering Vectors},
+  booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2026},
+  doi       = {10.18653/2026.emnlp-main.2161}
+}
+
+@misc{pletenev2026perturbation,
+  author    = {Pletenev, Sergey},
+  title     = {Perturbation, Not Provenance: Why Activation Steering Does Not Make a Robust Text Watermark},
+  year      = {2026},
+  eprint    = {2610.17810},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2610.17810},
+  note      = {not peer-reviewed}
+}
+
+@inproceedings{li2026changan,
+  author    = {Li, Jiang and Lan, Tian and Wang, Shanshan and Zhang, Dongxing and Lin, Dianqing and Gao, Guanglai and Wong, Derek F. and Su, Xiangdong},
+  title     = {Who Wrote This Line? Evaluating the Detection of {LLM}-Generated Classical {Chinese} Poetry},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {5395--5413},
+  year      = {2026},
+  doi       = {10.18653/v1/2026.acl-long.245}
+}
+
+@misc{yang2026chatbench,
+  author    = {Yang, Qing and Luo, Zixiang and Mao, Zhenyu and Wu, Zezheng and Cheng, Xinghe and Chen, Haibo and Zhang, Qinggang and Wang, Jiapu and Zhang, Jingwei},
+  title     = {{C-HAT-Bench}: Benchmarking {Chinese} {AI}-Text Detection Beyond Fully Generated Text},
+  year      = {2026},
+  eprint    = {2609.32770},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2609.32770},
+  note      = {not peer-reviewed}
+}
+
+% ---------------------------------------------------------------------------
+% Co-writing, agency and creativity
+% ---------------------------------------------------------------------------
+
+@inproceedings{lee2022coauthor,
+  author    = {Lee, Mina and Liang, Percy and Yang, Qian},
+  title     = {{CoAuthor}: Designing a Human-{AI} Collaborative Writing Dataset for Exploring Language Model Capabilities},
+  booktitle = {Proceedings of the 2022 CHI Conference on Human Factors in Computing Systems},
+  year      = {2022},
+  doi       = {10.1145/3491102.3502030}
+}
+
+@inproceedings{yuan2022wordcraft,
+  author    = {Yuan, Ann and Coenen, Andy and Reif, Emily and Ippolito, Daphne},
+  title     = {Wordcraft: Story Writing With Large Language Models},
+  booktitle = {Proceedings of the 27th International Conference on Intelligent User Interfaces (IUI)},
+  year      = {2022},
+  doi       = {10.1145/3490099.3511105}
+}
+
+@inproceedings{jakesch2023opinionated,
+  author    = {Jakesch, Maurice and Bhat, Advait and Buschek, Daniel and Zalmanson, Lior and Naaman, Mor},
+  title     = {Co-Writing with Opinionated Language Models Affects Users' Views},
+  booktitle = {Proceedings of the 2023 CHI Conference on Human Factors in Computing Systems},
+  year      = {2023},
+  doi       = {10.1145/3544548.3581196}
+}
+
+@inproceedings{padmakumar2024diversity,
+  author    = {Padmakumar, Vishakh and He, He},
+  title     = {Does Writing with Language Models Reduce Content Diversity?},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2024/hash/02dec8877fb7c6aa9a79f81661baca7c-Abstract-Conference.html}
+}
+
+@article{doshi2024creativity,
+  author    = {Doshi, Anil R. and Hauser, Oliver P.},
+  title     = {Generative {AI} Enhances Individual Creativity but Reduces the Collective Diversity of Novel Content},
+  journal   = {Science Advances},
+  volume    = {10},
+  number    = {28},
+  year      = {2024},
+  doi       = {10.1126/sciadv.adn5290}
+}
+
+@article{draxler2024ghostwriter,
+  author    = {Draxler, Fiona and Werner, Anna and Lehmann, Florian and Hoppe, Matthias and Schmidt, Albrecht and Buschek, Daniel and Welsch, Robin},
+  title     = {The {AI} Ghostwriter Effect: When Users Do Not Perceive Ownership of {AI}-Generated Text But Self-Declare as Authors},
+  journal   = {ACM Transactions on Computer-Human Interaction},
+  year      = {2024},
+  doi       = {10.1145/3637875}
+}
+
+@inproceedings{lee2025critical,
+  author    = {Lee, Hao-Ping (Hank) and Sarkar, Advait and Tankelevitch, Lev and Drosos, Ian and Rintel, Sean and Banks, Richard and Wilson, Nicholas},
+  title     = {The Impact of Generative {AI} on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence Effects From a Survey of Knowledge Workers},
+  booktitle = {Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems},
+  year      = {2025},
+  doi       = {10.1145/3706598.3713778}
+}
+
+@misc{kosmyna2025brain,
+  author    = {Kosmyna, Nataliya and Hauptmann, Eugene and Yuan, Ye Tong and Situ, Jessica and Liao, Xian-Hao and Beresnitzky, Ashly Vivian and Braunstein, Iris and Maes, Pattie},
+  title     = {Your Brain on {ChatGPT}: Accumulation of Cognitive Debt when Using an {AI} Assistant for Essay Writing Task},
+  year      = {2025},
+  eprint    = {2506.08872},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2506.08872},
+  note      = {not peer-reviewed}
+}
+
+@inproceedings{maier2026partnering,
+  author    = {Maier, Sebastian and Schneider, Manuel and Feuerriegel, Stefan},
+  title     = {Partnering with Generative {AI}: Experimental Evaluation of Model-Led and Human-Led Interaction in Human-{AI} Co-Creation},
+  booktitle = {Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems},
+  year      = {2026},
+  doi       = {10.1145/3772318.3791185}
+}
+
+@inproceedings{bhat2026reactive,
+  author    = {Bhat, Advait and Aubin Le Qu{\'e}r{\'e}, Marianne and Naaman, Mor and Jakesch, Maurice},
+  title     = {Reactive Writers: How Co-Writing with {AI} Changes How We Engage with Ideas},
+  booktitle = {Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems},
+  year      = {2026},
+  doi       = {10.1145/3772318.3791529}
+}
+
+@inproceedings{carrera2026egg,
+  author    = {Carrera, Dashiel and Thomas-Mitchell, Jeb and Wigdor, Daniel},
+  title     = {Where Do {I} `Add the Egg'?: Exploring Agency and Ownership in {AI} Creative Co-Writing Systems},
+  booktitle = {Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems},
+  year      = {2026},
+  doi       = {10.1145/3772318.3791952}
+}
+
+@inproceedings{yin2026proactive,
+  author    = {Yin, Yiwen and Wu, Mingze and Huang, Ruijie and Tong, Xin and Zhou, Junyu and Yu, Chun and Shi, Yuanchun},
+  title     = {Proactive {AI} as a Catalyst for Creativity? Balancing Human Agency and {AI} Contribution in Collaborative Story Writing},
+  booktitle = {Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems},
+  year      = {2026},
+  doi       = {10.1145/3772318.3790848}
+}
+
+@inproceedings{ma2026narrativeloom,
+  author    = {Ma, Yuxi and Peng, Yongqian and Yang, Fengyuan and Zha, Siyu and Zhang, Chi and Jia, Zixia and Zheng, Zilong and Zhu, Yixin},
+  title     = {{NarrativeLoom}: Enhancing Creative Storytelling through Multi-Persona Collaborative Improvisation},
+  booktitle = {Proceedings of the 2026 CHI Conference on Human Factors in Computing Systems},
+  year      = {2026},
+  doi       = {10.1145/3772318.3790416}
+}
+
+% ---------------------------------------------------------------------------
+% Tools, models and software
+% ---------------------------------------------------------------------------
+
+@inproceedings{wu2024pyvene,
+  author    = {Wu, Zhengxuan and Geiger, Atticus and Arora, Aryaman and Huang, Jing and Wang, Zheng and Goodman, Noah and Manning, Christopher and Potts, Christopher},
+  title     = {pyvene: A Library for Understanding and Improving {PyTorch} Models via Interventions},
+  booktitle = {Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 3: System Demonstrations)},
+  pages     = {158--165},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.naacl-demo.16}
+}
+
+@inproceedings{fiottokaufman2025nnsight,
+  author    = {Fiotto-Kaufman, Jaden and Loftus, Alexander and Todd, Eric and Brinkmann, Jannik and Pal, Koyena and Troitskii, Dmitrii and Ripa, Michael and Belfki, Adam and Rager, Can and Juang, Caden and Mueller, Aaron and Marks, Samuel and Sen Sharma, Arnab and Lucchetti, Francesca and Prakash, Nikhil and Brodley, Carla and Guha, Arjun and Bell, Jonathan and Wallace, Byron and Bau, David},
+  title     = {{NNsight} and {NDIF}: Democratizing Access to Open-Weight Foundation Model Internals},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2025/hash/e6c65eb9b56719c1aa45ff73874de317-Abstract-Conference.html}
+}
+
+@misc{qwen2024qwen25,
+  author    = {{Qwen Team}},
+  title     = {{Qwen2.5} Technical Report},
+  year      = {2024},
+  eprint    = {2412.15115},
+  archiveprefix = {arXiv},
+  url       = {https://arxiv.org/abs/2412.15115},
+  note      = {not peer-reviewed}
+}
+
+@misc{sun2026spaceship,
+  author    = {Sun, Chuanqi},
+  title     = {Spaceship {IDE}: Steer Ideas Like a Space Pilot},
+  year      = {2026},
+  howpublished = {GitHub},
+  url       = {https://github.com/chuanqisun/spaceship},
+  note      = {not peer-reviewed},
+  addendum  = {Software. Reviewed at commit e567943134da28e337ccab6662e5a11fa4869fed (2026-11-23); demo at https://chuanqisun.github.io/spaceship.}
+}
+
+@misc{philippepage2026lime,
+  author    = {{philippe-page}},
+  title     = {Spaceship Local},
+  year      = {2026},
+  url       = {https://github.com/philippe-page/spaceship},
+  note      = {not peer-reviewed},
+  addendum  = {Software, deployed as Spaceship Lime at https://spaceship-lime.vercel.app. Fork of sun2026spaceship. Reviewed at commit ac5bf53258676734c67553109d197910aeaadbf7 (2026-11-22).}
+}
+
+@misc{cocktailpeanut2026local,
+  author    = {{cocktailpeanut}},
+  title     = {spaceship-local: Spaceship {IDE} Running Fully Local with {Qwen3.5} 2B on llama.cpp},
+  year      = {2026},
+  url       = {https://github.com/cocktailpeanut/spaceship-local},
+  note      = {not peer-reviewed},
+  addendum  = {Software. Pinokio launcher for sun2026spaceship on a local model. Reviewed at commit da1d273032e0339b188d6109e3b51a4b184d4c9e (2026-11-17).}
+}

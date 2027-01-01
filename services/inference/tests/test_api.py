@@ -167,3 +167,19 @@ def test_quick_and_deep_have_separate_capacity():
         (await scheduler.reserve("quick")).release()
 
     asyncio.run(run())
+
+
+def test_health_exposes_heartbeat_age_seconds():
+    with client() as c:
+        health = c.get("/v1/health", headers=signed_headers(KEY, "GET", "/v1/health", b"")).json()
+        assert health == {
+            "backend": "mlx-cpu",
+            "engineVersion": "v0",
+            "heartbeatAgeSeconds": None,
+        }
+        import time
+
+        c.app.state.last_heartbeat_at = time.monotonic() - 1.5
+        warm = c.get("/v1/health", headers=signed_headers(KEY, "GET", "/v1/health", b"")).json()
+        assert warm["heartbeatAgeSeconds"] is not None
+        assert 1.0 <= warm["heartbeatAgeSeconds"] < 10.0

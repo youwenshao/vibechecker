@@ -6,8 +6,6 @@ import hashlib
 import json
 import math
 import os
-import re
-import subprocess
 import sys
 from pathlib import Path
 from time import monotonic
@@ -18,18 +16,11 @@ from vibechecker_engine.text import WORD, count_words
 from vibechecker_inference.auth import signed_headers
 from vibechecker_inference.generated_event import InferenceEvent
 
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-def beat_ad_health(label):
-    status = subprocess.run(
-        ["launchctl", "print", label], capture_output=True, text=True, check=False
-    )
-    runs = re.search(r"^\s*runs = (\d+)$", status.stdout, re.MULTILINE)
-    last_exit = re.search(r"^\s*last exit code = (-?\d+)$", status.stdout, re.MULTILINE)
-    return {
-        "loaded": status.returncode == 0,
-        "runs": int(runs[1]) if runs else None,
-        "last_exit": int(last_exit[1]) if last_exit else None,
-    }
+from ops.m6.launchd import beat_ad_health  # noqa: E402
 
 
 def fixture(text, n, offset=0):
