@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { viewerEntitlement } from "../../../lib/server/auth";
 import { BaseRate } from "../../../components/BaseRate";
 import { Masthead, SiteFooter } from "../../../components/Chrome";
 import { HouseRule } from "../../../components/ResultView";
@@ -110,11 +111,15 @@ async function Evidence({ report, locale, mode }: { report: Report; locale: stri
 export default async function Methodology({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale });
+  const [t, entitlement] = await Promise.all([
+    getTranslations({ locale }),
+    viewerEntitlement().catch(() => null),
+  ]);
+  const staff = entitlement?.role === "admin" || entitlement?.role === "operator";
   const percent = new Intl.NumberFormat(locale, {style:"percent", maximumFractionDigits:2}).format;
   return <>
     <a className="skip" href="#method">{t("method.skip")}</a>
-    <Masthead current="methodology"/>
+    <Masthead current="methodology" staff={staff} />
     <main id="method" className="method-page" tabIndex={-1}>
       <h1>{t("chrome.methodology")}</h1><p className="method-lead">{t("method.intro")}</p>
       <HouseRule/>

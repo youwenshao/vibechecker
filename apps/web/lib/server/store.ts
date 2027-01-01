@@ -20,9 +20,25 @@ export async function rest(path: string, payload?: unknown) {
   return raw ? JSON.parse(raw) : null;
 }
 
-export async function consumeQuota(device: string, address: string, mode: Mode, member: boolean): Promise<boolean> {
-  return (await rest("rpc/check_quota", { p_device: device, p_address: address, p_mode: mode, p_member:member })) === true;
+export async function consumeQuota(
+  device: string,
+  address: string,
+  mode: Mode | "coach" | "spaceship",
+  member: boolean,
+  unlimited = false,
+): Promise<boolean> {
+  const payload: Record<string, unknown> = {
+    p_device: device,
+    p_address: address,
+    p_mode: mode,
+    p_member: member,
+  };
+  if (unlimited || mode === "coach" || mode === "spaceship") {
+    payload.p_unlimited = unlimited;
+  }
+  return (await rest("rpc/check_quota", payload)) === true;
 }
+
 export async function spendRetry(hash: string): Promise<boolean> {
   return (await rest("rpc/use_retry", { p_nonce: hash })) === true;
 }
@@ -74,4 +90,111 @@ export async function storeCheck(entry: Completed) {
   } catch {
     await rest("rpc/store_account_check", payload);
   }
+}
+
+export type RawEntitlement = {
+  role: "user" | "operator" | "admin";
+  plan_tier: "free" | "pro" | "unlimited";
+  unlimited_access: boolean;
+  unlimited_expires_at: string | null;
+  effective_unlimited: boolean;
+};
+
+export async function getViewerEntitlement(userId: string): Promise<RawEntitlement | null> {
+  return (await rest("rpc/get_viewer_entitlement", { p_user: userId })) as RawEntitlement | null;
+}
+
+export async function getPublicFlags(): Promise<Record<string, unknown>> {
+  return ((await rest("rpc/public_flags", {})) as Record<string, unknown> | null) ?? {};
+}
+
+export type FeedbackCounts = Record<string, { interested: number; would_pay: number }>;
+
+export async function getFeedbackSummary(): Promise<FeedbackCounts> {
+  return ((await rest("rpc/feature_feedback_summary", {})) as FeedbackCounts | null) ?? {};
+}
+
+export async function recordFeatureFeedback(input: {
+  featureKey: string;
+  userId: string | null;
+  deviceHash: string;
+  vote: "interested" | "would_pay";
+  tierChoice?: string | null;
+}) {
+  return (await rest("rpc/record_feature_feedback", {
+    p_feature_key: input.featureKey,
+    p_user_id: input.userId,
+    p_device_hash: input.deviceHash,
+    p_vote: input.vote,
+    p_tier_choice: input.tierChoice ?? null,
+  })) as { feature_key: string; interested: number; would_pay: number };
+}
+
+export async function redeemAlphaInvite(code: string, userId: string) {
+  return (await rest("rpc/redeem_alpha_invite", {
+    p_code: code,
+    p_user_id: userId,
+  })) as { ok: boolean; reason?: string; plan_tier?: string; unlimited_expires_at?: string | null };
+}
+
+export async function adminOverview() {
+  return await rest("rpc/admin_overview", {});
+}
+
+export async function adminLookupUser(email: string) {
+  return await rest("rpc/admin_lookup_user", { p_email: email });
+}
+
+export async function adminUpdateProfile(input: {
+  actorId: string;
+  targetId: string;
+  role?: "user" | "operator" | "admin" | null;
+  planTier: "free" | "pro" | "unlimited";
+  unlimited: boolean;
+  unlimitedExpiresAt: string | null;
+}) {
+  return await rest("rpc/admin_update_profile", {
+    p_actor: input.actorId,
+    p_target: input.targetId,
+    p_role: input.role ?? null,
+    p_plan_tier: input.planTier,
+    p_unlimited: input.unlimited,
+    p_unlimited_expires_at: input.unlimitedExpiresAt,
+  });
+}
+
+export async function adminUpsertConfig(input: {
+  actorId: string;
+  key: string;
+  value: unknown;
+  description?: string | null;
+}) {
+  return await rest("rpc/admin_upsert_config", {
+    p_actor: input.actorId,
+    p_key: input.key,
+    p_value: input.value,
+    p_description: input.description ?? null,
+  });
+}
+
+export async function adminCreateInvite(input: {
+  actorId: string;
+  code: string;
+  label: string;
+  maxUses: number;
+  unlimitedDays: number;
+  expiresAt?: string | null;
+}) {
+  return await rest("rpc/admin_create_invite", {
+    p_actor: input.actorId,
+    p_code: input.code,
+    p_label: input.label,
+    p_max_uses: input.maxUses,
+    p_unlimited_days: input.unlimitedDays,
+    p_expires_at: input.expiresAt ?? null,
+  });
+}
+
+export async function adminRevokeInvite(actorId: string, code: string) {
+  return await rest("rpc/admin_revoke_invite", { p_actor: actorId, p_code: code });
 }

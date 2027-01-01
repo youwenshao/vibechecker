@@ -6,12 +6,17 @@ import { Icon } from "./Icons";
 import { cx } from "./Marks";
 
 export type DisplaySentence = SentenceScore & { stagger?: number };
-type Props = { text: string; sentences: DisplaySentence[]; streaming: boolean };
+type Props = {
+  text: string;
+  sentences: DisplaySentence[];
+  streaming: boolean;
+  onCoachSentence?: (payload: { index: number; sentence: string; signals: SignalId[] }) => void;
+};
 function strength(score: number) {
   return score >= 2 / 3 ? "strong" : score >= 1 / 3 ? "moderate" : "faint";
 }
 
-export function SentenceHeatmap({ text, sentences, streaming }: Props) {
+export function SentenceHeatmap({ text, sentences, streaming, onCoachSentence }: Props) {
   const t = useTranslations();
   const id = useId();
   const [view, setView] = useState<"passage" | "list">("passage");
@@ -55,14 +60,15 @@ export function SentenceHeatmap({ text, sentences, streaming }: Props) {
       aria-describedby={active?.start === item.start ? id + "-detail" : undefined}
       tabIndex={item.start === (active?.start ?? firstStart) ? 0 : -1}
       onKeyDown={(event) => navigate(event, item.start)} onFocus={() => setSelected(item.start)} onClick={() => setSelected(item.start)}
-      onPointerEnter={(event) => { if (event.pointerType === "mouse") setSelected(item.start); }}>
+      onPointerMove={(event) => { if (event.pointerType === "mouse" && selected !== item.start) setSelected(item.start); }}>
       {sentence}</span>;
   }
 
-  return <section className="section heatmap" aria-labelledby={`${id}-eyebrow ${id}-title`}>
+  const activeIndex = active ? sentences.indexOf(active) + 1 : 0;
+
+  return <section className="section heatmap" aria-labelledby={id + "-title"}>
     <div className="section-head">
       <div>
-        <span className="eyebrow" id={id + "-eyebrow"}>{t("heat.eyebrow")}</span>
         <h2 id={id + "-title"}>{t("heat.title")}</h2>
         <p className="heat-count" aria-live="polite" aria-atomic="true">{t(streaming ? "heat.analyzed" : "heat.count", { n: sentences.length })}</p>
       </div>
@@ -103,13 +109,28 @@ export function SentenceHeatmap({ text, sentences, streaming }: Props) {
           </li>)}</ol>}
         </div>
         <div className="tip-col">
-          {active ? <div className="tip" role="tooltip" id={id + "-detail"}>
-            <p className="tip-kicker">{t("heat.detail", { n: sentences.indexOf(active) + 1 })}</p>
-            <p className="tip-title">{t(`heat.${strength(active.score)}`)}</p>
-            {active.signals.length
-              ? <ul>{active.signals.map((signal) => <li key={signal}>{t(`result.${signal}.title`)}</li>)}</ul>
-              : <p className="tip-none">{t("heat.none")}</p>}
-          </div> : <div className="tip"><p className="heat-help">{t("heat.help")}</p></div>}
+          <div className="tip">
+            {active ? <>
+              <div className="tip-tooltip" role="tooltip" id={id + "-detail"}>
+                <p className="tip-kicker">{t("heat.detail", { n: activeIndex })}</p>
+                <p className="tip-title">{t(`heat.${strength(active.score)}`)}</p>
+                {active.signals.length
+                  ? <ul>{active.signals.map((signal) => <li key={signal}>{t(`result.${signal}.title`)}</li>)}</ul>
+                  : <p className="tip-none">{t("heat.none")}</p>}
+              </div>
+              {!streaming && onCoachSentence && <button
+                type="button"
+                className="btn btn-quiet tip-coach-btn"
+                onClick={() => onCoachSentence({
+                  index: activeIndex,
+                  sentence: text.slice(active.start, active.end),
+                  signals: active.signals,
+                })}
+              >
+                <Icon name="sliders" />{t("heat.coachAction")}
+              </button>}
+            </> : <p className="heat-help">{t("heat.help")}</p>}
+          </div>
         </div>
       </div>
     </div>

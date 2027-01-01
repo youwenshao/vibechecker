@@ -42,16 +42,17 @@ describe("UI checks", () => {
     expect(wordCount("cafe\u0301 — 2026, student’s, shelf-life. 😀")).toBe(4);
     expect(wordCount("　")).toBe(0);
   });
-  it("meets AA contrast for foreground/background pairs used by the theme", () => {
+  it("meets AA contrast for foreground/background pairs used by the Editorial Engineering theme", () => {
     const token = (name: string) => css.match(new RegExp("--color-" + name + ": (#[a-f0-9]{6})"))![1];
     const pairs: [string, string[]][] = [
-      ["ink", ["paper", "paper-2", "lilac-50", "lilac-100", "lime", "lime-100", "lime-200", "magenta-100", "royal-100"]],
-      ["muted", ["paper", "paper-2", "lilac-100"]],
-      ["magenta-600", ["paper", "paper-2"]],
-      ["royal-600", ["paper", "paper-2", "lilac-100"]],
-      ["lilac-700", ["paper", "lilac-50", "lilac-100"]],
-      ["lime", ["night", "ink"]],
-      ["paper", ["ink", "night", "royal-600", "magenta-600"]],
+      ["ink", ["paper", "paper-2", "lime", "lime-100", "lime-200"]],
+      ["muted", ["paper", "paper-2"]],
+      ["lime-ink", ["paper", "paper-2"]],
+      ["sem-low", ["paper", "paper-2"]],
+      ["sem-mixed", ["paper", "paper-2"]],
+      ["sem-high", ["paper", "paper-2"]],
+      ["lime", ["night", "obsidian-2", "ink"]],
+      ["paper", ["ink", "night", "obsidian-2", "sem-low", "sem-mixed", "sem-high"]],
     ];
     for (const [text, backgrounds] of pairs) {
       for (const background of backgrounds) {

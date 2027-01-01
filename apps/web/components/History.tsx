@@ -10,9 +10,10 @@ import { Signals } from "./Instruments";
 import { EvidenceKit, KitSection } from "./EvidenceKit";
 import { SentenceHeatmap } from "./SentenceHeatmap";
 import { Icon } from "./Icons";
-import { Flags, HouseRule, InfoDialog, ResultHero, type Panel } from "./ResultView";
-import { Flyer, PassStage, ThumbFlyer, ThumbPass, type Reading } from "./ResultObjects";
+import { CalibrationReadout, Flags, HouseRule, InfoDialog, ResultHero, type Panel } from "./ResultView";
+import { ThumbFlyer, ThumbPass, type Reading } from "./ResultObjects";
 import { GoogleNotice } from "./Chrome";
+import { DemandCard } from "./DemandCard";
 
 type Row = {
   id: string;
@@ -61,6 +62,13 @@ export function History() {
     [challenge, setChallenge] = useState(0);
   const [pending, setPending] = useState<Removal>();
   const [panel, setPanel] = useState<Panel>("why");
+  const [entitlement, setEntitlement] = useState<{
+    unlimited?: boolean;
+    planTier?: string | null;
+    unlimitedExpiresAt?: string | null;
+  } | null>(null);
+  const [inviteCode, setInviteCode] = useState("");
+  const [inviteMsg, setInviteMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     let live = true;
@@ -89,6 +97,18 @@ export function History() {
       } else if (new URLSearchParams(location.search).has("auth") && live)
         setMessage("account.expired");
       if (live) setData(current);
+      if (current.owner) {
+        const q = await fetch("/api/quota", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        if (live && q) {
+          setEntitlement({
+            unlimited: Boolean(q.unlimited),
+            planTier: q.planTier ?? "free",
+            unlimitedExpiresAt: q.unlimitedExpiresAt ?? null,
+          });
+        }
+      }
     }
     init().catch(() => {
       if (live) setMessage("account.error");
@@ -195,13 +215,7 @@ export function History() {
     };
     return (
       <div className="history-latest">
-        {latest.mode === "deep" ? (
-          <PassStage result={reading} at={at} id={latest.id} />
-        ) : (
-          <div className="result-flyer">
-            <Flyer result={reading} at={at} />
-          </div>
-        )}
+        <CalibrationReadout result={reading} mode={latest.mode} at={at} />
         <p className="latest">
           <span>{t("account.latest")}</span>
           <span>{t("account.expires", { date: formatDate(Date.parse(latest.expires_at)) })}</span>
@@ -281,6 +295,37 @@ export function History() {
     </div>
   );
 
+  function redeemInvite(event: FormEvent) {
+    event.preventDefault();
+    if (!inviteCode.trim()) return;
+    void perform(async () => {
+      setInviteMsg(null);
+      const res = await fetch("/api/invites/redeem", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: inviteCode.trim() }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.ok) {
+        setInviteCode("");
+        setInviteMsg({ text: t("alpha.inviteSuccess"), ok: true });
+        setEntitlement({
+          unlimited: true,
+          planTier: body.plan_tier ?? "unlimited",
+          unlimitedExpiresAt: body.unlimited_expires_at ?? null,
+        });
+      } else {
+        const map: Record<string, string> = {
+          expired: "alpha.inviteExpired",
+          exhausted: "alpha.inviteExhausted",
+          already_redeemed: "alpha.inviteRedeemed",
+          auth_required: "alpha.inviteAuth",
+        };
+        setInviteMsg({ text: t(map[body.reason] ?? "alpha.inviteInvalid"), ok: false });
+      }
+    });
+  }
+
   const detailView = detail && (
     <>
       <div className="detail-top">
@@ -353,6 +398,54 @@ export function History() {
       ) : (
         <>
           {detail ? detailView : rows.length ? ledger : <p className="account-card plate">{t("account.empty")}</p>}
+          {!detail && (
+            <section className="invite-grid" aria-label={t("alpha.planTitle")}>
+              <div className="alpha-card">
+                <h2>{t("alpha.planTitle")}</h2>
+                <span className="alpha-badge">
+                  {entitlement?.unlimited
+                    ? t("alpha.unlimitedTier")
+                    : entitlement?.planTier === "pro"
+                      ? t("alpha.proTier")
+                      : t("alpha.freeTier")}
+                </span>
+                {entitlement?.unlimited && (
+                  <p className="status">
+                    {entitlement.unlimitedExpiresAt
+                      ? t("alpha.expiresOn", { date: formatDate(Date.parse(entitlement.unlimitedExpiresAt)) })
+                      : t("alpha.unlimitedForever")}
+                  </p>
+                )}
+                <form className="inline-form" onSubmit={redeemInvite}>
+                  <label className="sr-only" htmlFor="alpha-invite-code">
+                    {t("alpha.inviteLabel")}
+                  </label>
+                  <input
+                    id="alpha-invite-code"
+                    type="text"
+                    value={inviteCode}
+                    onChange={(e) => setInviteCode(e.target.value)}
+                    placeholder={t("alpha.invitePlaceholder")}
+                    maxLength={40}
+                  />
+                  <button type="submit" className="btn" disabled={busy || !inviteCode.trim()}>
+                    {t("alpha.inviteAction")}
+                  </button>
+                </form>
+                {inviteMsg && (
+                  <p role="status" className={inviteMsg.ok ? "status" : "notice"}>
+                    {inviteMsg.text}
+                  </p>
+                )}
+              </div>
+              <DemandCard
+                compact
+                featureKey="semester_pass"
+                title={t("alpha.semesterPass")}
+                body={t("alpha.monetizeBody")}
+              />
+            </section>
+          )}
           <div className="ledger-foot account-actions">
             <button
               type="button"

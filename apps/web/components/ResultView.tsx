@@ -3,11 +3,10 @@ import type { ReactNode, RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Mode } from "@vibechecker/contracts";
 import type { Stage, Verdict } from "../lib/check-stream";
-import { tonightGlyph } from "../lib/brand";
+import { passDate } from "../lib/brand";
 import { CautionText } from "./CautionText";
 import { Icon } from "./Icons";
-import { Look, Riso, StampedMark, cx } from "./Marks";
-import { Flyer, MiniPass, PassStage } from "./ResultObjects";
+import { Look, StampedMark, cx } from "./Marks";
 import { StatusTicker } from "./StatusTicker";
 
 export type Panel = "how" | "why" | "wrong";
@@ -28,7 +27,58 @@ export function HouseRule({ className }: { className?: string }) {
   </aside>;
 }
 
-export function ResultHero({ result, mode, at, id, level = 1, titleRef, top, actions, onPanel, issue }: {
+export function CalibrationReadout({
+  result,
+  mode,
+  at,
+  testId,
+}: {
+  result: Pick<Verdict, "index" | "interval" | "band" | "wordCount">;
+  mode: Mode;
+  at?: number;
+  testId?: string;
+}) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const low = Math.max(0, Math.min(100, result.interval.low));
+  const high = Math.max(low, Math.min(100, result.interval.high));
+  const width = Math.max(2, high - low);
+
+  return <div className="cal-card plate">
+    <div className="cal-head">
+      <div className="cal-score">
+        <strong data-testid={testId}>{result.index}</strong>
+        <span>/100</span>
+      </div>
+      <div className="cal-meta">
+        <span className="cal-band" data-band={result.band}>{t(`result.bands.${result.band}`)}</span>
+        <span className="cal-mode">{t(mode === "deep" ? "result.deepShort" : "home.quick")}{at ? ` · ${passDate(at, locale)}` : ""}</span>
+      </div>
+    </div>
+
+    <div className="cal-scale">
+      <div className="cal-track" aria-hidden="true">
+        <span className="cal-zone cal-zone-mid" />
+        <span className="cal-interval" style={{ left: `${low}%`, width: `${width}%` }} />
+        <span className="cal-needle" style={{ left: `${Math.max(0, Math.min(100, result.index))}%` }} />
+      </div>
+      <div className="cal-axis">
+        <span>{t("result.scaleLow")}</span>
+        <span>{t("result.scaleMid")}</span>
+        <span>{t("result.scaleHigh")}</span>
+      </div>
+    </div>
+
+    <p className="cal-explain">{t("result.intervalExplain", { low, high })}</p>
+    <p className="cal-next">{t(`result.nextStep.${result.band}`)}</p>
+    <p className="cal-base">
+      {t("result.baseRateNote")}{" "}
+      <a className="text-link" href={`/${locale}/methodology#base-rate`}>{t("result.baseRateLink")}<Icon name="arrow" /></a>
+    </p>
+  </div>;
+}
+
+export function ResultHero({ result, mode, at, level = 1, titleRef, top, actions, onPanel }: {
   result: Verdict;
   mode: Mode;
   at: number;
@@ -53,9 +103,7 @@ export function ResultHero({ result, mode, at, id, level = 1, titleRef, top, act
         {actions}
       </div>
       <Title id="result-title" ref={titleRef} tabIndex={-1}>{t("result.title")}</Title>
-      {deep
-        ? (level === 1 ? <h2 className="band-title">{band}</h2> : <h3 className="band-title">{band}</h3>)
-        : <Riso as={level === 1 ? "h2" : "h3"} className="band-title billing">{band}</Riso>}
+      {level === 1 ? <h2 className="band-title">{band}</h2> : <h3 className="band-title">{band}</h3>}
       <p className="interp">{t(`result.interpretation.${result.band}`)}</p>
       <p className="reading">
         <span>{t.rich("result.outOf", { index: result.index, b: bold })}</span>
@@ -67,9 +115,7 @@ export function ResultHero({ result, mode, at, id, level = 1, titleRef, top, act
           <Icon name={name === "why" ? "question" : "info"} />{t(`result.${name}`)}</button>)}
       </div>
     </div>
-    {deep
-      ? <PassStage result={result} at={at} id={id} issue={issue} testId="gauge-value" />
-      : <div className="result-flyer"><Flyer result={result} at={at} print={issue} testId="gauge-value" /></div>}
+    <CalibrationReadout result={result} mode={mode} at={at} testId="gauge-value" />
   </section>;
 }
 
@@ -82,14 +128,10 @@ export function Flags({ result }: { result: Verdict }) {
   </section>;
 }
 
-const sampleHeats = [0.12, 0.3, 0.18, 0.72, 0.4, 0.22, 0.9, 0.35, 0.15, 0.55, 0.28, 0.8, 0.2, 0.45];
-
-export function Upsell({ onDeep, at }: { onDeep: () => void; at: number }) {
+export function Upsell({ onDeep }: { onDeep: () => void; at: number }) {
   const t = useTranslations("result");
   return <section className="upsell plate" aria-labelledby="upsell-title">
-    <MiniPass index={62} heats={sampleHeats} glyph={tonightGlyph(at)} />
     <div>
-      <span className="eyebrow">{t("upsellEyebrow")}</span>
       <h2 id="upsell-title">{t("upsellTitle")}</h2>
       <p>{t("upsellBody")}</p>
     </div>

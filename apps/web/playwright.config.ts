@@ -20,6 +20,8 @@ const env = {
   CF_ACCESS_CLIENT_ID: "mock-primary",
   CF_ACCESS_CLIENT_SECRET: "mock-primary-secret",
   FALLBACK_INFERENCE_URL: mock,
+  LLM_BASE_URL: mock + "/v1",
+  DEEPSEEK_API_KEY: "e2e-test-key",
 };
 export default defineConfig({
   testDir: "./e2e", fullyParallel: true, forbidOnly: !!process.env.CI, retries: 0,

@@ -2,22 +2,32 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
-import type { Mode } from "@vibechecker/contracts";
+import type { Mode, SignalId } from "@vibechecker/contracts";
 import { readEssay, wordCount } from "../lib/essay";
 import { CheckError, checkEssay, type Stage } from "../lib/check-stream";
 import { deviceTtl, forgetChecks, latestCheck, saveCheck, type DeviceCheck } from "../lib/device";
 import { GoogleNotice, Masthead, SiteFooter } from "./Chrome";
 import { EvidenceKit, KitSection } from "./EvidenceKit";
-import { DoorSteps, HomeTitle, SampleCard } from "./Home";
+import { DoorSteps, HomeTitle, SAMPLE_ESSAY, SampleCard } from "./Home";
 import { Icon } from "./Icons";
 import { Signals } from "./Instruments";
 import { LensPanel } from "./LensPanel";
 import { Band } from "./Marks";
 import { Flags, HouseRule, InfoDialog, ResultHero, StatusBox, Upsell, type Panel } from "./ResultView";
+import { RhetoricalCoach } from "./RhetoricalCoach";
 import { SentenceHeatmap, type DisplaySentence } from "./SentenceHeatmap";
 import { Verification } from "./Verification";
 
-type Quota = { owner: string | null; usage: Record<Mode, number>; limits: Record<Mode, number> };
+type Quota = {
+  owner: string | null;
+  usage: Record<Mode, number>;
+  limits: Record<Mode, number>;
+  unlimited?: boolean;
+  role?: "user" | "operator" | "admin" | null;
+  planTier?: "free" | "pro" | "unlimited" | null;
+  unlimitedExpiresAt?: string | null;
+  flags?: Record<string, unknown>;
+};
 
 async function readQuota(): Promise<Quota | null> {
   const response = await fetch("/api/quota", { cache: "no-store" });
@@ -48,18 +58,32 @@ export function Checker() {
   const [editing, setEditing] = useState(false);
   const [fresh, setFresh] = useState(false);
   const [panel, setPanel] = useState<Panel>("why");
+  const [coachTarget, setCoachTarget] = useState<{ index: number; sentence: string; signals: SignalId[] } | null>(null);
   const progressTitle = useRef<HTMLHeadingElement>(null);
   const resultTitle = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const coachRef = useRef<HTMLElement>(null);
   const touched = useRef(false);
   const words = wordCount(text);
   const result = editing ? undefined : saved?.result;
   const resultMode = saved?.mode ?? "quick";
+  const coachEnabled = quota?.flags?.coach_enabled !== false;
 
   useEffect(() => {
     let mounted = true;
+    try {
+      const handoff = window.sessionStorage.getItem("vc_handoff_draft");
+      if (handoff) {
+        window.sessionStorage.removeItem("vc_handoff_draft");
+        touched.current = true;
+        setText(handoff);
+        setEditing(true);
+        setFresh(false);
+        requestAnimationFrame(() => box.current?.focus());
+      }
+    } catch { /* ignore storage restrictions */ }
     readQuota().catch(() => null).then(async (current) => {
       if (mounted && current) setQuota(current);
       const check = await latestCheck(current?.owner);
@@ -80,6 +104,13 @@ export function Checker() {
   function openPanel(value: Panel) {
     setPanel(value);
     dialog.current?.showModal();
+  }
+
+  function loadSample() {
+    touched.current = true;
+    setError(undefined);
+    setText(SAMPLE_ESSAY);
+    requestAnimationFrame(() => box.current?.focus());
   }
 
   async function loadFile(input?: File) {
@@ -106,6 +137,7 @@ export function Checker() {
     setStorageError(undefined);
     setStage("loading");
     setSentences([]);
+    setCoachTarget(null);
     try {
       const receipt = await checkEssay(text, mode, token, {
         stage: setStage,
@@ -140,6 +172,7 @@ export function Checker() {
     setSaved(undefined);
     setEditing(false);
     setFresh(false);
+    setCoachTarget(null);
     setText("");
     setError(undefined);
     setStorageError(undefined);
@@ -158,13 +191,36 @@ export function Checker() {
     requestAnimationFrame(() => box.current?.focus());
   }
 
+  function applyRewrite(original: string, replacement: string) {
+    touched.current = true;
+    if (original && text.includes(original)) {
+      setText((prev) => prev.replace(original, replacement));
+    }
+    setEditing(true);
+    setFresh(false);
+    setToken("");
+    setError(undefined);
+    requestAnimationFrame(() => box.current?.focus());
+  }
+
+  function coachSentence(payload: { index: number; sentence: string; signals: SignalId[] }) {
+    setCoachTarget(payload);
+    requestAnimationFrame(() => {
+      coachRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   const left = (choice: Mode) => quota ? Math.max(0, quota.limits[choice] - quota.usage[choice]) : 0;
-  const band = (choice: Mode) => quota && <Band total={quota.limits[choice]} used={quota.limits[choice] - left(choice)}>
-    {t(choice === "quick" ? "home.quotaQuick" : "home.quotaDeep", { left: left(choice), limit: quota.limits[choice] })}
-  </Band>;
+  const band = (choice: Mode) => quota && (quota.unlimited
+    ? <span className="alpha-badge">{t("alpha.unlimitedBadge")}</span>
+    : <Band total={quota.limits[choice]} used={quota.limits[choice] - left(choice)}>
+      {t(choice === "quick" ? "home.quotaQuick" : "home.quotaDeep", { left: left(choice), limit: quota.limits[choice] })}
+    </Band>);
   const gate = words > maximum ? t("errors.too_long", { n: maximum })
     : words > 0 && words < minimum ? t(mode === "quick" ? "home.more" : "home.moreDeep", { n: minimum - words })
     : words >= minimum ? t(token ? (mode === "quick" ? "home.ready" : "home.readyDeep") : "home.verification") : null;
+  const meterPct = Math.min(100, Math.round((words / minimum) * 100));
+  const meterState = words > maximum ? "over" : words >= minimum ? "ready" : "short";
   const forgetButton = <button type="button" className="btn btn-quiet" disabled={busy || reading} onClick={() => void forget()}>
     <Icon name="trash" />{t("home.forget")}</button>;
   const savedNote = storageError ? t(`home.${storageError}`) : t("result.saved");
@@ -188,10 +244,15 @@ export function Checker() {
                   <span>{t(choice === "quick" ? "home.quickRange" : "home.deepRange")}</span></small>
               </label>)}
             </fieldset>
-            <input ref={file} type="file" accept=".txt,.md,.docx" className="file-input" tabIndex={-1} aria-label={t("home.fileHelp")}
-              onChange={(event) => void loadFile(event.target.files?.[0])} />
-            <button type="button" className="btn btn-quiet upload" disabled={busy || reading} onClick={() => file.current?.click()}
-              title={t("home.fileHelp")}><Icon name="attach" />{t("home.upload")}</button>
+            <div className="editor-actions">
+              <button type="button" className="btn btn-quiet" disabled={busy || reading} onClick={loadSample}>
+                <Icon name="pen" />{t("home.loadSample")}
+              </button>
+              <input ref={file} type="file" accept=".txt,.md,.docx" className="file-input" tabIndex={-1} aria-label={t("home.fileHelp")}
+                onChange={(event) => void loadFile(event.target.files?.[0])} />
+              <button type="button" className="btn btn-quiet upload" disabled={busy || reading} onClick={() => file.current?.click()}
+                title={t("home.fileHelp")}><Icon name="attach" />{t("home.upload")}</button>
+            </div>
           </div>
           <div className="field">
             <label className="sr-only" htmlFor="essay">{t("home.label")}</label>
@@ -200,6 +261,9 @@ export function Checker() {
             }} disabled={busy || reading} placeholder={t("home.placeholder")} aria-describedby="word-limits word-count" dir="auto" />
             <span className="limits" id="word-limits">{t(mode === "deep" ? "home.deepLimits" : "home.limits", { n: minimum })}</span>
             <span className="count" id="word-count">{t("home.count", { n: words })}</span>
+          </div>
+          <div className="word-meter" data-state={meterState} aria-hidden="true">
+            <i style={{ width: `${meterPct}%` }} />
           </div>
           {!busy && <p className="gate" role="status">{gate}</p>}
           <div className="editor-foot">
@@ -214,10 +278,9 @@ export function Checker() {
         </form>
         {busy && <StatusBox stage={stage} />}
         <p className="privacy"><Icon name="lock" />{t("home.privacy")}</p>
-        <GoogleNotice />
         {saved && <div className="device-controls"><p>{savedNote}</p>{forgetButton}</div>}
       </div>
-      <SampleCard mode={mode} />
+      <SampleCard mode={mode} hasText={words > 0} onLoadSample={loadSample} />
     </div>
     <DoorSteps />
   </>;
@@ -241,6 +304,20 @@ export function Checker() {
     <Flags result={result} />
   </>;
 
+  const coach = result && saved && text.trim().length > 0 && (
+    <RhetoricalCoach
+      sectionRef={coachRef}
+      essayText={text}
+      mode={resultMode}
+      band={result.band}
+      sentences={result.sentences}
+      signals={result.signals}
+      selectedSentence={coachTarget}
+      enabled={coachEnabled}
+      onApplyRewrite={applyRewrite}
+    />
+  );
+
   const kit = result && saved && <KitSection note={savedNote}>
     <EvidenceKit result={result} mode={resultMode} version={saved.engineVersion} date={saved.createdAt} />
     {forgetButton}
@@ -249,23 +326,28 @@ export function Checker() {
   return <MotionConfig reducedMotion="user">
     <div data-mode={result ? resultMode : mode}>
       <a className="skip" href="#main">{t("chrome.jump")}</a>
-      <Masthead />
+      <Masthead current="check" staff={Boolean(quota?.role && quota.role !== "user")} />
       <main id="main" tabIndex={-1} className="wrap">
         {view}
         {((busy && mode === "deep") || result?.sentences?.length) ? <SentenceHeatmap key={attempt} text={text}
-          sentences={result?.sentences ?? sentences} streaming={busy} /> : null}
+          sentences={result?.sentences ?? sentences} streaming={busy} onCoachSentence={!busy ? coachSentence : undefined} /> : null}
         {result && saved && (resultMode === "deep" ? <>
+          {coach}
           <LensPanel result={result} mode="deep" />
           <Signals result={result} />
           {kit}
         </> : <>
           <Signals result={result} />
+          {coach}
           <LensPanel result={result} mode="quick" onDeep={() => edit("deep")} />
           <Upsell at={saved.createdAt} onDeep={() => edit("deep")} />
           {kit}
         </>)}
       </main>
-      <SiteFooter quota={result && quota ? <>{band(resultMode)}<small>{t("home.quotaNote")}</small></> : undefined}>
+      <SiteFooter
+        quota={result && quota ? <>{band(resultMode)}{!quota.unlimited && <small>{t("home.quotaNote")}</small>}</> : undefined}
+        colophon={<GoogleNotice />}
+      >
         <button type="button" className="link-button" onClick={() => openPanel("how")}>{t("chrome.how")}</button>
       </SiteFooter>
       <InfoDialog panel={panel} dialog={dialog} />

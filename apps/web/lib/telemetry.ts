@@ -1,5 +1,28 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 
+const OPERATIONS = new Set([
+  "checks",
+  "history",
+  "sign-in",
+  "admin",
+  "feedback",
+  "invites",
+  "coach",
+  "spaceship",
+  "lecture",
+]);
+
+export type Operation =
+  | "checks"
+  | "history"
+  | "sign-in"
+  | "admin"
+  | "feedback"
+  | "invites"
+  | "coach"
+  | "spaceship"
+  | "lecture";
+
 // Build a new event from a closed vocabulary. Arbitrary errors, breadcrumbs,
 // request URLs, cookies and component props can all contain submitted text.
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
@@ -16,15 +39,13 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
     event_id: event.event_id && /^[a-f0-9]{32}$/.test(event.event_id) ? event.event_id : undefined,
     tags: {
       category,
-      ...(operation === "checks" || operation === "history" || operation === "sign-in"
-        ? { operation }
-        : {}),
+      ...(typeof operation === "string" && OPERATIONS.has(operation) ? { operation } : {}),
     },
     platform: "javascript",
   };
 }
 
-export async function reportServiceFailure(operation: "checks" | "history" | "sign-in") {
+export async function reportServiceFailure(operation: Operation) {
   if (process.env.SENTRY_DSN) {
     const { captureMessage } = await import("@sentry/nextjs");
     captureMessage("Service request failed", { level: "error", tags: { operation } });

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
-import { viewer } from "../../../lib/server/auth";
+import { viewerEntitlement } from "../../../lib/server/auth";
 import { reportServiceFailure } from "../../../lib/telemetry";
 import { encryptEssay } from "../../../lib/server/envelope";
 import { z } from "zod";
@@ -53,7 +53,8 @@ export async function POST(req: NextRequest) {
 
   const { text, mode, turnstileToken, retryToken } = data;
   try {
-    const owner = await viewer();
+    const entitlement = await viewerEntitlement();
+    const owner = entitlement?.id ?? null;
     if (data.saveText && !owner) return error("auth_required", 401);
     const version = Version.parse(env("ENGINE_VERSION"));
     // A Deep result contains offsets into this exact UTF-16 string.
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
     } else {
       if (!turnstileToken || !(await verifyTurnstile(turnstileToken, ip, mode)))
         return error("turnstile", 403);
-      if (!(await consumeQuota(digest("quota", device.id), digest("ip", ip), mode, Boolean(owner))))
+      if (!(await consumeQuota(digest("quota", device.id), digest("ip", ip), mode, Boolean(owner), Boolean(entitlement?.unlimited))))
         return error("quota", 429);
     }
     const checkId = randomUUID();

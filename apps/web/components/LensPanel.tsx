@@ -1,10 +1,9 @@
 "use client";
-import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CheckResult, Mode } from "@vibechecker/contracts";
 import { lensEvidence, lensIds, lensVendors, sentenceAudit, type LensId } from "../lib/lenses";
 import { Icon } from "./Icons";
-import { LensStamp, cx, type LensShape } from "./Marks";
+import { cx } from "./Marks";
 
 type Lenses = NonNullable<CheckResult["lenses"]>;
 export type LensReading = { label: string; short: string; off: boolean };
@@ -20,14 +19,6 @@ export function useLensReading() {
   };
 }
 
-const visa: Record<LensId, { shape: LensShape; color: string; tilt: number; seed: number }> = {
-  turnitin: { shape: "rect", color: "var(--royal-600)", tilt: -5, seed: 3 },
-  gptzero: { shape: "circle", color: "var(--magenta-600)", tilt: 6, seed: 5 },
-  zerogpt: { shape: "octagon", color: "var(--lilac-700)", tilt: 3, seed: 8 },
-  grammarly: { shape: "oval", color: "var(--royal-600)", tilt: -7, seed: 11 },
-  veriguide: { shape: "hex", color: "var(--magenta-600)", tilt: 4, seed: 13 },
-};
-
 export function LensPanel({ result, mode, onDeep }: { result: CheckResult; mode: Mode; onDeep?: () => void }) {
   const t = useTranslations("lenses");
   const action = useTranslations("result");
@@ -38,7 +29,7 @@ export function LensPanel({ result, mode, onDeep }: { result: CheckResult; mode:
   const source = <a className="text-link" href={`/${locale}/methodology#lenses`}>{t("source")}<Icon name="arrow" /></a>;
   return <section className="section" aria-labelledby="policies-title">
     <div className="section-head">
-      <div><span className="eyebrow">{t("eyebrow")}</span><h2 id="policies-title">{t("title")}</h2></div>
+      <div><h2 id="policies-title">{t("title")}</h2></div>
       <p>{t(lenses ? "intro" : "old")}</p>
     </div>
     {lenses && <ul className={cx("policies", deep ? "visa plates" : "plate")}>
@@ -49,9 +40,6 @@ export function LensPanel({ result, mode, onDeep }: { result: CheckResult; mode:
         const evidence = lensEvidence[id];
         return <li key={id}><details className={cx("lens-row", reading.off && "off")}>
           <summary>
-            {deep && <span className="visa-stamp" style={{ "--r": visa[id].tilt + "deg" } as CSSProperties}>
-              <LensStamp shape={visa[id].shape} vendor={name} value={reading.short} color={visa[id].color} seed={visa[id].seed} />
-            </span>}
             <span className="p-name">{name}</span>
             <span className="p-read">{reading.label}</span>
             <span className="p-gist">{reading.off ? t("quick") : t(`${id}Gist`)}</span>
