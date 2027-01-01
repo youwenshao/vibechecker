@@ -774,6 +774,8 @@ The [Phase 2 verification record](../../docs/plans/phase-2-evidence.md) covers t
 
 ## 12. RFC index (docs/rfcs/)
 
+> Authoritative numbering now lives in [docs/rfcs/README.md](docs/rfcs/README.md): RFC-001 and RFC-002 are retired, RFC-003 to RFC-006 are published, and the unwritten detector topics originally listed as 007–012 below form an unnumbered backlog assigned numbers when drafted.
+
 - **RFC-001 Topology:** Vercel plus one inference service (M6 primary, Modal fallback), with direct streaming. Rejected: Quick mode in Vercel functions, Realtime for interactive progress, Cloudflare Queues.
 - **RFC-002 Engine backend:**
   - MLX for language models on Metal, CUDA and CPU; PyTorch fp32 for encoders.
